@@ -29,7 +29,7 @@ export function TransactionDetailModal({ tx, open, onClose, onRepeat, onReport }
 
   const share = async () => {
     const text = [
-      'AUB Flash — Payment receipt',
+      'AUB — Payment receipt',
       `Amount: ${formatMoney(Math.abs(tx.amount))} ${incoming ? 'received' : 'sent'}`,
       `${incoming ? 'From' : 'To'}: ${tx.counterparty || tx.merchant}`,
       `Date: ${formatDate(tx.createdAt)} at ${formatTime(tx.createdAt)}`,
@@ -39,7 +39,7 @@ export function TransactionDetailModal({ tx, open, onClose, onRepeat, onReport }
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'AUB Flash receipt', text })
+        await navigator.share({ title: 'AUB receipt', text })
         return
       } catch {
         /* user cancelled — fall through to clipboard */

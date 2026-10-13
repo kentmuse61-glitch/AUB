@@ -111,7 +111,7 @@ function AppShell() {
 
         <footer className="mx-auto w-full max-w-[1400px] px-4 pb-24 text-2xs text-muted-foreground sm:px-6 lg:pb-6">
           <p>
-            AUB Flash Bank is a demonstration product. Balances and card numbers shown are simulated and no real funds move.
+            AUB Bank is a demonstration product. Balances and card numbers shown are simulated and no real funds move.
             Licensed by the Bank of Ghana · Deposits protected by the Ghana Deposit Protection Scheme.
           </p>
         </footer>
@@ -331,7 +331,7 @@ function MobileDrawer({ user, unread, onClose, onSignOut }) {
             </span>
             <div>
               <p className="text-sm font-bold tracking-tight">
-                AUB <span className="text-gold-500">Flash</span>
+                AUB <span className="text-gold-500">Bank</span>
               </p>
               <p className="text-2xs text-muted-foreground">{user?.fullName}</p>
             </div>

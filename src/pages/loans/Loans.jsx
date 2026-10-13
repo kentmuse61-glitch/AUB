@@ -375,7 +375,7 @@ export default function Loans() {
                     <ConsentRow
                       checked={consents.credit}
                       onChange={(v) => setConsents((c) => ({ ...c, credit: v }))}
-                      label="I authorise AUB Flash to run a credit check"
+                      label="I authorise AUB to run a credit check"
                       detail="We query the credit reference bureaux to confirm existing commitments."
                     />
                     <ConsentRow
@@ -665,7 +665,7 @@ function EmptyLoanState({ onApply }) {
       </span>
       <h3 className="text-base font-semibold">No active facilities</h3>
       <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
-        You have no loans with AUB Flash. Pre-qualification takes about ten minutes and does not affect your credit score.
+        You have no loans with AUB. Pre-qualification takes about ten minutes and does not affect your credit score.
       </p>
       <Button className="mt-5" onClick={onApply}>
         Explore loan products <ArrowRight className="h-4 w-4" aria-hidden />

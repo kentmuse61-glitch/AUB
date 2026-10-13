@@ -46,7 +46,7 @@ export function Topbar({ user, unread = 0, onOpenMenu, account, onSearch, classN
           <Sparkles className="h-4 w-4 text-gold-400" aria-hidden />
         </span>
         <span className="text-sm font-bold tracking-tight">
-          AUB <span className="text-gold-500">Flash</span>
+          AUB <span className="text-gold-500">Bank</span>
         </span>
       </Link>
 

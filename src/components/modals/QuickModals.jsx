@@ -187,7 +187,7 @@ export function RequestMoneyModal({ open, onClose, onConfirm, account }) {
 export function QrModal({ open, onClose, user, account }) {
   const payload = `AUBPAY|${user?.fullName || ''}|${account?.number || ''}|GHS`
   return (
-    <Modal open={open} onClose={onClose} title="Scan & receive" description="Show this code to anyone with AUB Flash." size="sm">
+    <Modal open={open} onClose={onClose} title="Scan & receive" description="Show this code to anyone with AUB." size="sm">
       <div className="flex flex-col items-center gap-4 py-2">
         <div className="rounded-2xl border border-border bg-white p-4">
           <QrPlaceholder value={payload} />

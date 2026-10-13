@@ -421,7 +421,7 @@ export default function Profile() {
         </Section>
 
         {/* Appearance */}
-        <Section icon={Globe} title="Appearance & accessibility" description="Make AUB Flash work the way you do">
+        <Section icon={Globe} title="Appearance & accessibility" description="Make AUB work the way you do">
           <div className="space-y-1">
             <Switch checked={theme === 'dark'} onChange={toggleTheme} label="Dark mode" description="Easier on the eyes at night" />
             <Switch
@@ -447,7 +447,7 @@ export default function Profile() {
               label="Help centre"
               detail="Guides, FAQs and how-tos"
               action={
-                <Button size="sm" variant="ghost" onClick={() => toast.info('Help centre', 'Opening the AUB Flash knowledge base.')}>
+                <Button size="sm" variant="ghost" onClick={() => toast.info('Help centre', 'Opening the AUB knowledge base.')}>
                   Open <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                 </Button>
               }
@@ -488,7 +488,7 @@ export default function Profile() {
 
       <div className="mt-6 flex justify-center">
         <Button variant="outline" onClick={() => signOut()}>
-          <LogOut className="h-4 w-4" aria-hidden /> Sign out of AUB Flash
+          <LogOut className="h-4 w-4" aria-hidden /> Sign out of AUB
         </Button>
       </div>
 

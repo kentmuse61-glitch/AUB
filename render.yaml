@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────
-#  AUB Flash — Render Blueprint
+#  AUB — Render Blueprint
 #  Render reads this file when you create a Blueprint instance
 #  (Dashboard → New → Blueprint) and provisions everything below
 #  with zero manual config. Spec: https://render.com/docs/blueprint-spec
@@ -7,7 +7,7 @@
 services:
   - type: web
     runtime: static            # pure SPA: built once, served from Render's CDN
-    name: aub-flash
+    name: aub-bank
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     envVars:

@@ -79,7 +79,7 @@ export function Sidebar({ user, unread = 0, onNavigate, className }) {
         {!collapsed ? (
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight text-foreground">
-              AUB <span className="text-gold-500">Flash</span>
+              AUB <span className="text-gold-500">Bank</span>
             </p>
             <p className="truncate text-2xs text-muted-foreground">Executive banking</p>
           </div>

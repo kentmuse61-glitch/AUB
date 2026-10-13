@@ -102,7 +102,7 @@ export default function Login() {
         <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-navy-gradient shadow-soft lg:hidden">
           <Sparkles className="h-5 w-5 text-gold-400" aria-hidden />
         </span>
-        <h1 className="text-2xl font-bold tracking-tight">Sign in to AUB Flash</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Sign in to AUB</h1>
         <p className="mt-1 text-sm text-muted-foreground">Your session locks automatically after 5 minutes of inactivity.</p>
       </div>
 
@@ -111,7 +111,7 @@ export default function Login() {
           label="Email or phone number"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="kwame.boateng@aubflash.gh"
+          placeholder="kwame.boateng@aub.gh"
           error={errors.identifier}
           icon={User}
           autoComplete="username"
@@ -168,7 +168,7 @@ export default function Login() {
       </div>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to AUB Flash?{' '}
+        New to AUB?{' '}
         <Link to="/signup" className="font-semibold text-gold-600 underline-offset-2 hover:underline dark:text-gold-400">
           Open an account
         </Link>

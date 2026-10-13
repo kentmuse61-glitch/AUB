@@ -70,7 +70,7 @@ export function CreditCardVisual({
           <div className="relative flex h-full flex-col justify-between">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/70">AUB Flash</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/70">AUB</p>
                 <p className="mt-0.5 text-sm font-semibold tracking-wide">{profile.name}</p>
               </div>
               <div className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export function CreditCardVisual({
               <span className="text-2xs uppercase tracking-widest text-white/60">CVV</span>
             </div>
             <p className="mt-4 text-[10px] leading-relaxed text-white/60">
-              This card is issued by AUB Flash Bank under licence. Use of this card is subject to the cardholder agreement.
+              This card is issued by AUB Bank under licence. Use of this card is subject to the cardholder agreement.
               Report loss or theft immediately on {`+233 30 200 1440`}.
             </p>
             <div className="mt-3 flex items-center justify-between">

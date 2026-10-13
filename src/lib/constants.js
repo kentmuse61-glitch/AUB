@@ -1,7 +1,7 @@
 /** App-wide constants, taxonomies and mock rate cards. */
 
 export const APP = {
-  name: 'AUB Flash',
+  name: 'AUB',
   brand: 'AUB',
   tagline: 'Executive digital banking',
   country: 'Ghana',
@@ -9,7 +9,7 @@ export const APP = {
   currencySymbol: '₵',
   bankCode: '1440',
   supportPhone: '+233 30 200 1440',
-  supportEmail: 'care@aubflash.gh',
+  supportEmail: 'care@aub.gh',
 }
 
 /** Idle auto-logout window (ms) — spec: 5 minutes. */
@@ -87,7 +87,7 @@ export const ACCOUNT_TYPES = [
 ]
 
 export const GHANA_BANKS = [
-  { code: '0101', name: 'AUB Flash Bank', isAub: true },
+  { code: '0101', name: 'AUB Bank', isAub: true },
   { code: '1301', name: 'Absa Bank Ghana' },
   { code: '2801', name: 'Stanbic Bank Ghana' },
   { code: '2301', name: 'Standard Chartered Ghana' },
@@ -388,7 +388,7 @@ export const CARD_PROFILES = [
 export const VIRTUAL_CARD_PARTNERS = [
   {
     id: 'aub',
-    provider: 'AUB Flash Issuing',
+    provider: 'AUB Issuing',
     network: 'Visa',
     issuanceFee: 0,
     monthlyFee: 0,

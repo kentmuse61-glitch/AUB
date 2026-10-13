@@ -1,5 +1,5 @@
 /**
- * Mock data for AUB Flash.
+ * Mock data for AUB.
  *
  * Everything here is deterministic: dates are generated relative to "today" and
  * numbers come from a seeded PRNG, so the demo looks fresh on every load but never
@@ -30,7 +30,7 @@ export const seedUsers = [
   {
     id: 'u-kwame',
     fullName: 'Kwame Mensah Boateng',
-    email: 'kwame.boateng@aubflash.gh',
+    email: 'kwame.boateng@aub.gh',
     phone: '+233244556677',
     dob: '1990-04-18',
     nationality: 'Ghanaian',
@@ -52,7 +52,7 @@ export const seedUsers = [
   {
     id: 'u-ama',
     fullName: 'Ama Serwaa Owusu',
-    email: 'ama.owusu@aubflash.gh',
+    email: 'ama.owusu@aub.gh',
     phone: '+233201998877',
     dob: '1994-11-02',
     nationality: 'Ghanaian',
@@ -74,7 +74,7 @@ export const seedUsers = [
   {
     id: 'u-yaw',
     fullName: 'Yaw Osei Darko',
-    email: 'yaw.darko@aubflash.gh',
+    email: 'yaw.darko@aub.gh',
     phone: '+233557334411',
     dob: '1986-07-25',
     nationality: 'Ghanaian',
@@ -218,12 +218,12 @@ export const seedTransactions = {
 /* -------------------------------------------------------------------------- */
 
 export const seedBeneficiaries = [
-  { id: 'bn-1', userId: 'u-kwame', name: 'Ama Serwaa Owusu', account: '1440774219083', bank: 'AUB Flash Bank', bankCode: '0101', phone: '+233201998877', nickname: 'Ama (sister)', createdAt: daysAgo(180) },
+  { id: 'bn-1', userId: 'u-kwame', name: 'Ama Serwaa Owusu', account: '1440774219083', bank: 'AUB Bank', bankCode: '0101', phone: '+233201998877', nickname: 'Ama (sister)', createdAt: daysAgo(180) },
   { id: 'bn-2', userId: 'u-kwame', name: 'Yaw Osei Darko', account: '1301556677889', bank: 'Absa Bank Ghana', bankCode: '1301', phone: '+233557334411', nickname: 'Yaw — Agro', createdAt: daysAgo(140) },
-  { id: 'bn-3', userId: 'u-kwame', name: 'Efua Ansah', account: '1440339920118', bank: 'AUB Flash Bank', bankCode: '0101', phone: '+233244889900', nickname: 'Landlady', createdAt: daysAgo(96) },
+  { id: 'bn-3', userId: 'u-kwame', name: 'Efua Ansah', account: '1440339920118', bank: 'AUB Bank', bankCode: '0101', phone: '+233244889900', nickname: 'Landlady', createdAt: daysAgo(96) },
   { id: 'bn-4', userId: 'u-kwame', name: 'Kofi Adjei', account: '2301447788990', bank: 'Standard Chartered Ghana', bankCode: '2301', phone: '+233207766554', nickname: 'Kofi', createdAt: daysAgo(61) },
   { id: 'bn-5', userId: 'u-kwame', name: 'Grace Nyarko', account: 'MTN 0244556677', bank: 'MTN MoMo', bankCode: 'mtn', phone: '+233244556677', nickname: 'Grace MoMo', createdAt: daysAgo(30) },
-  { id: 'bn-6', userId: 'u-ama', name: 'Kwame Mensah Boateng', account: '1440123456789', bank: 'AUB Flash Bank', bankCode: '0101', phone: '+233244556677', nickname: 'Kwame', createdAt: daysAgo(120) },
+  { id: 'bn-6', userId: 'u-ama', name: 'Kwame Mensah Boateng', account: '1440123456789', bank: 'AUB Bank', bankCode: '0101', phone: '+233244556677', nickname: 'Kwame', createdAt: daysAgo(120) },
 ]
 
 /* -------------------------------------------------------------------------- */
@@ -399,7 +399,7 @@ export const seedInvestments = [
 
 const NOUNS = [
   ['transaction', 'Transfer received', 'You received GHS 4,200.00 from Ama Serwaa Owusu.', false, 0.02],
-  ['security', 'New sign-in detected', 'A new device signed in to AUB Flash from Accra, Ghana.', true, 0.05],
+  ['security', 'New sign-in detected', 'A new device signed in to AUB from Accra, Ghana.', true, 0.05],
   ['transaction', 'Bill paid', 'ECG Electricity — GHS 486.20 paid successfully.', false, 0.2],
   ['promotion', 'Executive card upgrade', 'You are pre-approved for the AUB Executive card with unlimited lounge access.', false, 0.4],
   ['transaction', 'Salary credited', 'GHS 42,500.00 credited from Tullow Ghana Ltd.', false, 0.9],
@@ -430,11 +430,11 @@ export const seedNotifications = NOUNS.map(([category, title, body, important, d
 
 export const seedSecurityEvents = [
   { id: 'se-1', userId: 'u-kwame', type: 'sign-in', label: 'Sign-in from new device', device: 'iPhone 16 Pro · Accra, GH', ip: '197.251.14.88', result: 'success', at: daysAgo(0.05) },
-  { id: 'se-2', userId: 'u-kwame', type: 'control', label: 'International transactions enabled', device: 'AUB Flash iOS', ip: '197.251.14.88', result: 'success', at: daysAgo(1.4) },
-  { id: 'se-3', userId: 'u-kwame', type: 'pin', label: 'Transaction PIN changed', device: 'AUB Flash Web · Kumasi, GH', ip: '41.66.203.7', result: 'success', at: daysAgo(4.2) },
+  { id: 'se-2', userId: 'u-kwame', type: 'control', label: 'International transactions enabled', device: 'AUB iOS', ip: '197.251.14.88', result: 'success', at: daysAgo(1.4) },
+  { id: 'se-3', userId: 'u-kwame', type: 'pin', label: 'Transaction PIN changed', device: 'AUB Web · Kumasi, GH', ip: '41.66.203.7', result: 'success', at: daysAgo(4.2) },
   { id: 'se-4', userId: 'u-kwame', type: 'sign-in', label: 'Failed PIN attempt (3 of 5)', device: 'Chrome · Windows', ip: '154.160.9.21', result: 'failed', at: daysAgo(6.7) },
-  { id: 'se-5', userId: 'u-kwame', type: 'export', label: 'Statement exported (PDF)', device: 'AUB Flash Web', ip: '197.251.14.88', result: 'success', at: daysAgo(9.1) },
-  { id: 'se-6', userId: 'u-kwame', type: 'transfer', label: 'High-value transfer authorised', device: 'AUB Flash iOS', ip: '197.251.14.88', result: 'success', at: daysAgo(11.5) },
+  { id: 'se-5', userId: 'u-kwame', type: 'export', label: 'Statement exported (PDF)', device: 'AUB Web', ip: '197.251.14.88', result: 'success', at: daysAgo(9.1) },
+  { id: 'se-6', userId: 'u-kwame', type: 'transfer', label: 'High-value transfer authorised', device: 'AUB iOS', ip: '197.251.14.88', result: 'success', at: daysAgo(11.5) },
 ]
 
 /* -------------------------------------------------------------------------- */

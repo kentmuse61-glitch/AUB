@@ -2,7 +2,7 @@
  * Brand photography registry.
  *
  * Every image ships as a compressed .webp in `public/images` (sources live in
- * `image-sources/`). Captions carry the AUB Flash voice: confident, local,
+ * `image-sources/`). Captions carry the AUB voice: confident, local,
  * executive. Routes are mapped to scenes so no page renders without a photo —
  * `PageHeader` reads this map through `photoForRoute`.
  */
@@ -82,6 +82,6 @@ export function photoForRoute(pathname = '/') {
   const hit = ROUTE_PHOTOS.find(([prefix]) =>
     prefix === '/' ? pathname === '/' : pathname.startsWith(prefix),
   )
-  const [route, image, caption, tagline] = hit || ['/', 'heroAuth', 'AUB Flash.', '']
+  const [route, image, caption, tagline] = hit || ['/', 'heroAuth', 'AUB.', '']
   return { route, ...IMAGES[image], caption, tagline }
 }

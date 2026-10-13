@@ -1,5 +1,5 @@
 /**
- * Browser smoke test for AUB Flash.
+ * Browser smoke test for AUB.
  *
  * Drives the real production bundle with headless Chromium:
  *   1. runs the actual sign-in flow (email + PIN → OTP)
@@ -106,14 +106,14 @@ const goto = async (label, route) => {
   await page.waitForTimeout(500)
 }
 
-console.log(`\nAUB Flash smoke test → ${BASE}\n`)
+console.log(`\nAUB smoke test → ${BASE}\n`)
 
 /* ============================ public routes ============================ */
 console.log('Auth flow')
 
 await step('login page renders', async () => {
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: /Sign in to AUB Flash/i }).waitFor({ timeout: 15000 })
+  await page.getByRole('heading', { name: /Sign in to AUB/i }).waitFor({ timeout: 15000 })
 })
 
 await step('unauthenticated / redirects to /login', async () => {
@@ -123,7 +123,7 @@ await step('unauthenticated / redirects to /login', async () => {
 
 await step('signup page renders', async () => {
   await page.goto(`${BASE}/signup`, { waitUntil: 'networkidle' })
-  await page.getByRole('heading', { name: /Open your AUB Flash account/i }).waitFor({ timeout: 15000 })
+  await page.getByRole('heading', { name: /Open your AUB account/i }).waitFor({ timeout: 15000 })
 })
 
 await step('forgot-PIN page renders', async () => {
@@ -175,7 +175,7 @@ if (WITH_SIGNUP) {
     await page.locator('input[type="checkbox"]').check()
     await create.click()
 
-    await page.getByRole('heading', { name: /Welcome to AUB Flash/i }).waitFor({ timeout: 30000 })
+    await page.getByRole('heading', { name: /Welcome to AUB/i }).waitFor({ timeout: 30000 })
     const welcome = await page.locator('main, body').first().innerText()
     if (!/1440\d{9}/.test(welcome)) throw new Error('no generated 1440 account number on the success screen')
 

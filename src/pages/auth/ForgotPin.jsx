@@ -36,7 +36,7 @@ export default function ForgotPin() {
   const identify = async (event) => {
     event.preventDefault()
     if (!isPhone(phone)) {
-      setError('Enter the phone number registered to your AUB Flash account')
+      setError('Enter the phone number registered to your AUB account')
       return
     }
     setBusy(true)
@@ -44,7 +44,7 @@ export default function ForgotPin() {
     try {
       const normalised = normalizePhone(phone)
       const user = seedUsers.find((u) => normalizePhone(u.phone) === normalised)
-      if (!user) throw new Error('No AUB Flash account is registered to that number.')
+      if (!user) throw new Error('No AUB account is registered to that number.')
       const res = await requestOtp(normalised, 'pin-reset')
       setDevCode(res.devCode)
       setMatchedUser(user)

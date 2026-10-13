@@ -1,4 +1,4 @@
-# AUB Flash
+# AUB
 
 A production-grade, mobile-first digital banking application for **Absolute Universal Bank (AUB) — Ghana**.
 
@@ -35,9 +35,9 @@ All three seeded profiles use PIN **`2580`**.
 
 | Profile | Sign-in | Highlights |
 | --- | --- | --- |
-| **Kwame Mensah Boateng** | `kwame.boateng@aubflash.gh` / `+233244556677` | KYC Tier 3, credit 742, 64 transactions, 3 cards, 2 loans, 1 mortgage, 3 goals, 3 investments |
-| **Ama Serwaa Owusu** | `ama.owusu@aubflash.gh` / `+233201998877` | KYC Tier 2, 38 transactions, 1 card |
-| **Yaw Osei Darko** | `yaw.darko@aubflash.gh` / `+233557334411` | SME profile, 52 transactions |
+| **Kwame Mensah Boateng** | `kwame.boateng@aub.gh` / `+233244556677` | KYC Tier 3, credit 742, 64 transactions, 3 cards, 2 loans, 1 mortgage, 3 goals, 3 investments |
+| **Ama Serwaa Owusu** | `ama.owusu@aub.gh` / `+233201998877` | KYC Tier 2, 38 transactions, 1 card |
+| **Yaw Osei Darko** | `yaw.darko@aub.gh` / `+233557334411` | SME profile, 52 transactions |
 
 The login screen exposes each profile as a one-tap demo chip so a reviewer never has
 to type a phone number. Any new signup receives a generated `1440XXXXXXXXXXXX`

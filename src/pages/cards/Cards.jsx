@@ -426,7 +426,7 @@ export default function Cards() {
                 {partner && !partner.native ? (
                   <p className="mt-2 flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-2xs text-muted-foreground">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" aria-hidden />
-                    Routing to {partner.provider} requires their KYC and their terms. AUB Flash acts as the funding rail only —
+                    Routing to {partner.provider} requires their KYC and their terms. AUB acts as the funding rail only —
                     the card is issued and controlled by {partner.provider}.
                   </p>
                 ) : null}
@@ -513,7 +513,7 @@ export default function Cards() {
               <Scale className="h-4 w-4 text-gold-500" aria-hidden /> Virtual card providers compared
             </CardTitle>
             <CardDescription>
-              Publicly advertised fees from market research, October 2026. AUB Flash issues natively; the others are shown
+              Publicly advertised fees from market research, October 2026. AUB issues natively; the others are shown
               so you can compare before you route a wallet elsewhere.
             </CardDescription>
           </CardHeader>
@@ -566,7 +566,7 @@ export default function Cards() {
                 Verification-free issuers cannot offer chargebacks, deposit insurance or fraud recovery. Treat them as
                 disposable wallets, never as a bank account.
               </Notice>
-              <Notice tone="success" title="What AUB Flash guarantees">
+              <Notice tone="success" title="What AUB guarantees">
                 Native AUB Virtual cards are issued under a Bank of Ghana licence, protected by the Ghana Deposit Protection
                 Scheme, and recoverable within minutes if compromised.
               </Notice>

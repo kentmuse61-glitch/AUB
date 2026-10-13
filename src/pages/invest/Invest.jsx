@@ -288,7 +288,7 @@ export default function Invest() {
             ))}
           </div>
         ) : (
-          <Empty title="No goals yet" description="Create a goal and AUB Flash will round up your spending and auto-save the difference." />
+          <Empty title="No goals yet" description="Create a goal and AUB will round up your spending and auto-save the difference." />
         )
       ) : null}
 

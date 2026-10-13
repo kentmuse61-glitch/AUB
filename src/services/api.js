@@ -1,5 +1,5 @@
 /**
- * Mock API layer for AUB Flash.
+ * Mock API layer for AUB.
  *
  * Every function returns a Promise and simulates realistic network latency,
  * occasional failures and rate limiting. Swap the bodies for `fetch()` calls when
@@ -194,7 +194,7 @@ export async function login({ identifier, pin, rememberDevice = false, deviceId 
   const user = seedUsers.find(
     (u) => u.email.toLowerCase() === String(identifier).toLowerCase() || normalizePhone(u.phone) === normalizePhone(identifier),
   )
-  if (!user) throw new ApiError('No AUB Flash profile found for that email or phone number.', { code: 'NOT_FOUND', status: 404 })
+  if (!user) throw new ApiError('No AUB profile found for that email or phone number.', { code: 'NOT_FOUND', status: 404 })
 
   const attempts = pinAttempts.get(user.id) || 0
   if (attempts >= 5) {
@@ -855,7 +855,7 @@ export async function fetchFxRates() {
  * Build a self-contained printable statement.
  * TODO: real API — GET /v1/statements/:accountId.pdf
  */
-export function buildStatementHtml({ user, account, rows, rangeLabel, generatedBy = 'AUB Flash' }) {
+export function buildStatementHtml({ user, account, rows, rangeLabel, generatedBy = 'AUB' }) {
   const money = (n) => `GHS ${Number(n).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
   const totalIn = rows.filter((r) => r.amount > 0).reduce((a, r) => a + r.amount, 0)
   const totalOut = rows.filter((r) => r.amount < 0).reduce((a, r) => a + Math.abs(r.amount), 0)
@@ -873,7 +873,7 @@ export function buildStatementHtml({ user, account, rows, rangeLabel, generatedB
     )
     .join('')
 
-  return `<!doctype html><html><head><meta charset="utf-8"><title>AUB Flash Statement ${escapeHtml(account?.number || '')}</title>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>AUB Statement ${escapeHtml(account?.number || '')}</title>
 <style>
   @page { size: A4; margin: 14mm; }
   * { box-sizing: border-box; }
@@ -893,8 +893,8 @@ export function buildStatementHtml({ user, account, rows, rangeLabel, generatedB
 <body>
   <header>
     <div>
-      <h1>AUB FLASH BANK</h1>
-      <div class="muted">Executive Digital Banking · Accra, Ghana · care@aubflash.gh</div>
+      <h1>AUB BANK</h1>
+      <div class="muted">Executive Digital Banking · Accra, Ghana · care@aub.gh</div>
     </div>
     <div style="text-align:right">
       <span class="badge">STATEMENT</span>
@@ -919,7 +919,7 @@ export function buildStatementHtml({ user, account, rows, rangeLabel, generatedB
   </table>
   <footer>
     This statement is system-generated and valid without signature. Balances are as at generation time and exclude pending items.
-    AUB Flash Bank is licensed by the Bank of Ghana. Deposits protected by the Ghana Deposit Protection Scheme.
+    AUB Bank is licensed by the Bank of Ghana. Deposits protected by the Ghana Deposit Protection Scheme.
   </footer>
 </body></html>`
 }

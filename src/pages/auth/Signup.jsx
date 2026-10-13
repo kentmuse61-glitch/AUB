@@ -211,7 +211,7 @@ export default function Signup() {
             <CheckCircle2 className="h-11 w-11 text-success" aria-hidden />
           </motion.span>
 
-          <h1 className="text-2xl font-bold tracking-tight">Welcome to AUB Flash, {result.user.fullName.split(' ')[0]}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Welcome to AUB, {result.user.fullName.split(' ')[0]}</h1>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             Two accounts are live and your card can be issued instantly. Everything is protected by your 4-digit PIN.
           </p>
@@ -304,7 +304,7 @@ export default function Signup() {
         <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Already have an account?
         </Link>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight">Open your AUB Flash account</h1>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight">Open your AUB account</h1>
         <p className="mt-1 text-sm text-muted-foreground">Takes about three minutes. You&apos;ll need your Ghana Card.</p>
         <StepProgress steps={STEPS} current={step} className="mt-5" />
       </div>
@@ -486,7 +486,7 @@ export default function Signup() {
                   className="mt-0.5 h-4 w-4 accent-[#D4AF37]"
                 />
                 <span className="text-xs text-muted-foreground">
-                  I confirm the information provided is accurate and I accept the AUB Flash{' '}
+                  I confirm the information provided is accurate and I accept the AUB{' '}
                   <span className="font-medium text-foreground underline underline-offset-2">Terms &amp; Conditions</span>,{' '}
                   <span className="font-medium text-foreground underline underline-offset-2">Privacy Notice</span> and{' '}
                   <span className="font-medium text-foreground underline underline-offset-2">Electronic Banking Agreement</span>.
@@ -583,7 +583,7 @@ export function AuthFrame({ children, wide = false, photo = IMAGES.heroAuth }) {
           </span>
           <div>
             <p className="text-lg font-bold tracking-tight">
-              AUB <span className="text-gold-400">Flash</span>
+              AUB <span className="text-gold-400">Bank</span>
             </p>
             <p className="text-2xs uppercase tracking-[0.2em] text-white/60">Executive digital banking</p>
           </div>

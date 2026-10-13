@@ -154,7 +154,7 @@ export function generateToken(bytes = 32) {
  * over header.payload plus a client-side demo secret.
  * TODO: replace with real API — real JWTs must be minted and verified server-side.
  */
-const DEMO_SIGNING_SECRET = 'aub-flash-demo-secret-do-not-use-in-prod'
+const DEMO_SIGNING_SECRET = 'aub-demo-secret-do-not-use-in-prod'
 
 function b64url(obj) {
   const json = typeof obj === 'string' ? obj : JSON.stringify(obj)

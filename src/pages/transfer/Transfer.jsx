@@ -75,7 +75,7 @@ export default function Transfer() {
       .filter((t) => t.category === 'transfer' && t.amount < 0)
       .forEach((t) => {
         const key = t.receiverAccount || t.counterparty
-        if (!seen.has(key)) seen.set(key, { name: t.receiverName || t.counterparty, account: t.receiverAccount, at: t.createdAt, bank: 'AUB Flash Bank' })
+        if (!seen.has(key)) seen.set(key, { name: t.receiverName || t.counterparty, account: t.receiverAccount, at: t.createdAt, bank: 'AUB Bank' })
       })
     return [...seen.values()].slice(0, 8)
   }, [ledger])
@@ -158,7 +158,7 @@ export default function Transfer() {
         userId: user.id,
         name: recipient.name,
         account: recipient.account,
-        bank: recipient.bank || 'AUB Flash Bank',
+        bank: recipient.bank || 'AUB Bank',
         bankCode: recipient.bankCode || '0101',
         phone: recipient.phone || '',
         nickname: recipient.nickname || recipient.name.split(' ')[0],
@@ -173,7 +173,7 @@ export default function Transfer() {
   const shareReceipt = async () => {
     if (!receipt) return
     const text = [
-      'AUB Flash — Transfer receipt',
+      'AUB — Transfer receipt',
       `Amount: ${formatMoney(receipt.amount)}`,
       `To: ${receipt.recipient?.name}`,
       `Account: ${maskAccount(receipt.recipient?.account || '', 4)}`,
@@ -182,7 +182,7 @@ export default function Transfer() {
     ].join('\n')
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'AUB Flash receipt', text })
+        await navigator.share({ title: 'AUB receipt', text })
         return
       } catch {
         /* cancelled — fall through */
@@ -390,7 +390,7 @@ export default function Transfer() {
                           <button
                             type="button"
                             onClick={() => {
-                              setRecipient({ ...item, bank: item.bank || 'AUB Flash Bank' })
+                              setRecipient({ ...item, bank: item.bank || 'AUB Bank' })
                               setStep(1)
                             }}
                             className="flex w-full items-center gap-3 rounded-xl px-1 py-3 text-left transition-colors hover:bg-muted/70"
@@ -399,7 +399,7 @@ export default function Transfer() {
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-medium">{item.name}</span>
                               <span className="num block truncate text-xs text-muted-foreground">
-                                {maskAccount(item.account, 4)} · {item.bank || 'AUB Flash Bank'}
+                                {maskAccount(item.account, 4)} · {item.bank || 'AUB Bank'}
                               </span>
                             </span>
                             {item.at ? <span className="shrink-0 text-2xs text-muted-foreground">{relativeTime(item.at)}</span> : null}
@@ -498,7 +498,7 @@ export default function Transfer() {
                 <div className="flex items-start gap-2.5 rounded-xl bg-secondary/40 p-3">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden />
                   <p className="text-2xs text-muted-foreground">
-                    Transfers are irreversible once settled. Double-check the recipient before confirming — AUB Flash cannot
+                    Transfers are irreversible once settled. Double-check the recipient before confirming — AUB cannot
                     recall funds sent to the wrong account.
                   </p>
                 </div>
