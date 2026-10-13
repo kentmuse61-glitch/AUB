@@ -1,0 +1,190 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 1rem;
+
+    --background: 210 40% 98%;
+    --foreground: 210 60% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 60% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 60% 12%;
+
+    --primary: 209 74% 17%;
+    --primary-foreground: 45 60% 96%;
+
+    --secondary: 210 40% 95%;
+    --secondary-foreground: 209 74% 17%;
+
+    --muted: 210 30% 95%;
+    --muted-foreground: 210 12% 38%;
+
+    --accent: 45 65% 52%;
+    --accent-foreground: 209 74% 15%;
+
+    --destructive: 0 68% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 62% 30%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 32 92% 40%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
+    --ring: 45 65% 45%;
+  }
+
+  .dark {
+    --background: 210 45% 7%;
+    --foreground: 210 30% 95%;
+
+    --card: 210 40% 10%;
+    --card-foreground: 210 30% 95%;
+
+    --popover: 210 42% 9%;
+    --popover-foreground: 210 30% 95%;
+
+    --primary: 45 65% 55%;
+    --primary-foreground: 209 74% 12%;
+
+    --secondary: 210 32% 16%;
+    --secondary-foreground: 210 30% 95%;
+
+    --muted: 210 32% 15%;
+    --muted-foreground: 212 14% 66%;
+
+    --accent: 45 65% 55%;
+    --accent-foreground: 209 74% 12%;
+
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 52% 45%;
+    --success-foreground: 152 62% 8%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 32 92% 12%;
+
+    --border: 212 25% 20%;
+    --input: 212 25% 22%;
+    --ring: 45 65% 50%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'tnum';
+    overscroll-behavior-y: none;
+  }
+
+  /* Visible, consistent focus rings — WCAG 2.4.7 */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: hsl(45 65% 55% / 0.3);
+  }
+
+  /* Scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-glass-light dark:bg-glass-dark backdrop-blur-xl border border-white/60 dark:border-white/10;
+  }
+  .surface {
+    @apply rounded-2xl border border-border bg-card text-card-foreground shadow-soft;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .skeleton {
+    @apply relative overflow-hidden bg-muted;
+  }
+  .skeleton::after {
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/25 to-transparent;
+    content: '';
+  }
+  .grain::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.25;
+    background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.35) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+}
+
+@layer utilities {
+  .safe-b {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
