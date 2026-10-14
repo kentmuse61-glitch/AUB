@@ -102,7 +102,7 @@ The site assistant provides deterministic automated account guidance, identifies
 
 Existing static site: **https://aub-bank.onrender.com**. Build `npm ci && npm run build`, publish `dist`, Node 22, SPA rewrite to `/index.html`. The Render service and `render.yaml` retain the security headers and hashed-asset/image caching.
 
-Static HTML may remain cached at an edge for up to five minutes after a deployment. Verify the hashed JavaScript entry on the normal homepage, login and admin URLs before running release checks.
+Public/account/auth HTML paths now use explicit `no-store, max-age=0, s-maxage=0` rules, while hashed assets retain immutable caching. An already-cached response from before these rules can still take up to five minutes to expire. Verify all public, customer and owner entry paths serve the current script before release checks.
 
 ```bash
 node scripts/smoke-portal.mjs https://aub-bank.onrender.com

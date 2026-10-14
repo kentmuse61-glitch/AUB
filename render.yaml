@@ -39,3 +39,89 @@ services:
       - path: /images/*
         name: Cache-Control
         value: public, max-age=604800
+
+      # Never cache HTML/auth routes across releases; keep hashed assets cached.
+      - path: /
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /index.html
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /login
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /signup
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /forgot-password
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /reset-password
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /auth/*
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /support
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /privacy
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /terms
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /security
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /dashboard
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /dashboard/*
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /admin
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /admin/*
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /accounts
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /transactions
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /transfer
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /profile
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /loans
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /cards
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /mortgage
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /airtime
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /bills
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /invest
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /notifications
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /verify-otp
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /forgot-pin
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
