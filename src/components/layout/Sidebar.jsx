@@ -2,9 +2,10 @@ import { NavLink } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ChevronsLeft, Sparkles } from 'lucide-react'
 import { cn, initials } from '../../lib/utils.js'
-import { PRIMARY_NAV, SECONDARY_NAV, UTILITY_NAV } from './navConfig.js'
+import { PRIMARY_NAV, SECONDARY_NAV, UTILITY_NAV, ADMIN_NAV } from './navConfig.js'
 import { useUiStore } from '../../store/uiStore.js'
 import { Badge } from '../ui/Badge.jsx'
+import { isAdmin } from '../../lib/access.js'
 
 function NavItem({ item, collapsed, onNavigate }) {
   const Icon = item.icon
@@ -97,6 +98,9 @@ export function Sidebar({ user, unread = 0, onNavigate, className }) {
           collapsed={collapsed}
           onNavigate={onNavigate}
         />
+        {isAdmin(user) ? (
+          <Group title="Administration" items={ADMIN_NAV} collapsed={collapsed} onNavigate={onNavigate} />
+        ) : null}
       </div>
 
       {/* User + collapse */}
@@ -113,7 +117,7 @@ export function Sidebar({ user, unread = 0, onNavigate, className }) {
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-foreground">{user?.fullName}</p>
               <Badge tone="gold" size="sm" className="mt-0.5">
-                KYC Tier {user?.kycTier ?? 2}
+                {isAdmin(user) ? 'Administrator' : `KYC Tier ${user?.kycTier ?? 2}`}
               </Badge>
             </div>
           </div>

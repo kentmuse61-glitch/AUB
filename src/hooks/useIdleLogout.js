@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAuthStore } from '../store/authStore.js'
 import { useUiStore } from '../store/uiStore.js'
+import { useAdminStore } from '../store/adminStore.js'
 
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'visibilitychange']
 
@@ -20,7 +21,8 @@ const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'visib
 export function useIdleLogout({ onWarn, onLock, enabled = true } = {}) {
   const [secondsLeft, setSecondsLeft] = useState(null)
   const warned = useRef(false)
-  const timeoutMs = useUiStore((s) => s.idleTimeoutMs)
+  const minutes = useAdminStore((s) => s.settings.idleMinutes)
+  const timeoutMs = minutes * 60_000
   const warningMs = useUiStore((s) => s.idleWarningMs)
 
   const callbacks = useRef({ onWarn, onLock })
@@ -47,7 +49,7 @@ export function useIdleLogout({ onWarn, onLock, enabled = true } = {}) {
     ACTIVITY_EVENTS.forEach((evt) => window.addEventListener(evt, touch, { passive: true }))
 
     const tick = setInterval(() => {
-      const idleFor = Date.now() - last
+      const idleFor = Date.now() - Math.max(last, useAuthStore.getState().lastActivityAt)
       const remaining = Math.max(0, Math.round((timeoutMs - idleFor) / 1000))
 
       if (idleFor >= timeoutMs - warningMs && idleFor < timeoutMs) {
@@ -65,7 +67,7 @@ export function useIdleLogout({ onWarn, onLock, enabled = true } = {}) {
         useAuthStore.getState().lock('idle')
         callbacks.current.onLock?.()
         toast.warning('Signed out for your security', {
-          description: 'You were inactive for 5 minutes. Sign in again to continue.',
+          description: `You were inactive for ${minutes} minute${minutes === 1 ? '' : 's'}. Unlock to continue.`,
         })
       }
     }, 1000)
@@ -74,7 +76,7 @@ export function useIdleLogout({ onWarn, onLock, enabled = true } = {}) {
       clearInterval(tick)
       ACTIVITY_EVENTS.forEach((evt) => window.removeEventListener(evt, touch))
     }
-  }, [enabled, timeoutMs, warningMs])
+  }, [enabled, timeoutMs, warningMs, minutes])
 
   /** User tapped "Stay signed in". */
   const extend = () => {

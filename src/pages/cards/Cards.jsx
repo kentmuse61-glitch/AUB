@@ -111,6 +111,7 @@ export default function Cards() {
   }
 
   const openReveal = () => {
+    if (selected?.status === 'cancelled') { toast.error('This demo card has been cancelled by staff'); return }
     setPinPurpose(async () => {
       try {
         const res = await revealCard(selected.id)
@@ -274,19 +275,20 @@ export default function Cards() {
                         {selected.type === 'virtual' ? 'Virtual' : 'Physical'} · {selected.network} · expires {selected.expiry}
                       </CardDescription>
                     </div>
-                    <Badge tone={selected.frozen ? 'info' : 'success'}>{selected.frozen ? 'Frozen' : 'Active'}</Badge>
+                    <Badge tone={selected.status === 'cancelled' ? 'destructive' : selected.frozen ? 'info' : 'success'}>{selected.status === 'cancelled' ? 'Cancelled' : selected.frozen ? 'Frozen' : 'Active'}</Badge>
                   </CardHeader>
                   <CardContent>
+                    {selected.adminControlled ? <p className="mb-3 rounded-xl bg-warning/10 px-3 py-2 text-xs text-warning">This demo card is {selected.status} by staff. Contact the administrator to review the hold.</p> : null}
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      <Button variant={selected.frozen ? 'success' : 'outline'} onClick={toggleFreeze} loading={busy} className="h-20 flex-col gap-1">
+                      <Button variant={selected.frozen ? 'success' : 'outline'} onClick={toggleFreeze} disabled={Boolean(selected.adminControlled)} loading={busy} className="h-20 flex-col gap-1">
                         <Snowflake className="h-4 w-4" aria-hidden />
                         <span className="text-2xs">{selected.frozen ? 'Unfreeze' : 'Freeze'}</span>
                       </Button>
-                      <Button variant="outline" onClick={openReveal} className="h-20 flex-col gap-1">
+                      <Button variant="outline" onClick={openReveal} disabled={selected.status === 'cancelled'} className="h-20 flex-col gap-1">
                         <Fingerprint className="h-4 w-4" aria-hidden />
                         <span className="text-2xs">Reveal CVV</span>
                       </Button>
-                      <Button variant="outline" onClick={() => setLimitsOpen(true)} className="h-20 flex-col gap-1">
+                      <Button variant="outline" onClick={() => setLimitsOpen(true)} disabled={selected.status === 'cancelled'} className="h-20 flex-col gap-1">
                         <Settings2 className="h-4 w-4" aria-hidden />
                         <span className="text-2xs">Set limits</span>
                       </Button>
@@ -377,7 +379,7 @@ export default function Cards() {
                 <Sparkles className="h-4 w-4 text-gold-500" aria-hidden /> Virtual card studio
               </CardTitle>
               <CardDescription>
-                Issue an instantly usable card number with its own limits and controls. Perfect for subscriptions, one-off
+                Generate a simulated card number with its own demo limits and controls. Perfect for subscriptions, one-off
                 online purchases and vendor payments.
               </CardDescription>
             </CardHeader>

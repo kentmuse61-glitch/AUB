@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 
-import { RequireAuth, RedirectIfAuthed } from './components/layout/AppShell.jsx'
+import { RequireAuth, RedirectIfAuthed, RequireAdmin } from './components/layout/AppShell.jsx'
 import { useUiStore } from './store/uiStore.js'
 import { useAuthStore } from './store/authStore.js'
 
@@ -26,6 +26,14 @@ const Profile = lazy(() => import('./pages/profile/Profile.jsx'))
 const Notifications = lazy(() => import('./pages/notifications/Notifications.jsx'))
 const Security = lazy(() => import('./pages/security/Security.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
+const AdminOverview = lazy(() => import('./pages/admin/AdminOverview.jsx'))
+const AdminCustomers = lazy(() => import('./pages/admin/AdminCustomers.jsx'))
+const AdminLedger = lazy(() => import('./pages/admin/AdminLedger.jsx'))
+const AdminCredit = lazy(() => import('./pages/admin/AdminCredit.jsx'))
+const AdminCards = lazy(() => import('./pages/admin/AdminCards.jsx'))
+const AdminSecurity = lazy(() => import('./pages/admin/AdminSecurity.jsx'))
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings.jsx'))
 
 function RouteFallback() {
   return (
@@ -118,6 +126,19 @@ export default function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/security" element={<Security />} />
+
+            {/* Staff routes use the same authenticated shell, plus a role gate. */}
+            <Route path="/admin" element={<RequireAdmin />}>
+              <Route element={<AdminLayout />}>
+                <Route index element={<AdminOverview />} />
+                <Route path="customers" element={<AdminCustomers />} />
+                <Route path="ledger" element={<AdminLedger />} />
+                <Route path="credit" element={<AdminCredit />} />
+                <Route path="cards" element={<AdminCards />} />
+                <Route path="security" element={<AdminSecurity />} />
+                <Route path="settings" element={<AdminSettings />} />
+              </Route>
+            </Route>
           </Route>
 
           <Route path="/index.html" element={<Navigate to="/" replace />} />

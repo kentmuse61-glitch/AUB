@@ -9,6 +9,10 @@ import {
   LineChart,
   PiggyBank,
   Receipt,
+  ScrollText,
+  Settings,
+  Gauge,
+  Users,
   ShieldCheck,
   User,
   Wallet,
@@ -34,6 +38,17 @@ export const UTILITY_NAV = [
   { to: '/security', label: 'Security Centre', icon: ShieldCheck },
   { to: '/notifications', label: 'Notifications', icon: Activity },
   { to: '/profile', label: 'Profile', icon: User },
+]
+
+/** Administration console — rendered only for role: admin. */
+export const ADMIN_NAV = [
+  { to: '/admin', label: 'Overview', icon: Gauge, end: true },
+  { to: '/admin/customers', label: 'Customers & KYC', icon: Users },
+  { to: '/admin/ledger', label: 'Ledger', icon: ScrollText },
+  { to: '/admin/credit', label: 'Credit pipeline', icon: Landmark },
+  { to: '/admin/cards', label: 'Card controls', icon: CreditCard },
+  { to: '/admin/security', label: 'Security & audit', icon: ShieldCheck },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
 export const ALL_NAV = [...PRIMARY_NAV, ...SECONDARY_NAV, ...UTILITY_NAV]

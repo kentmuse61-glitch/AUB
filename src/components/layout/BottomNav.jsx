@@ -1,11 +1,16 @@
 import { NavLink } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { cn } from '../../lib/utils.js'
-import { MOBILE_NAV } from './navConfig.js'
+import { MOBILE_NAV, ADMIN_NAV } from './navConfig.js'
+import { useLocation } from 'react-router-dom'
+import { isAdmin } from '../../lib/access.js'
 import { useHaptics } from '../../hooks/useHaptics.js'
 
 /** Five-tab bottom bar for phones. Hidden from `lg` up where the sidebar takes over. */
-export function BottomNav() {
+export function BottomNav({ user }) {
+  const location = useLocation()
+  const adminMode = isAdmin(user) && location.pathname.startsWith('/admin')
+  const items = adminMode ? [ADMIN_NAV[0], { ...ADMIN_NAV[1], label: 'Customers' }, ADMIN_NAV[2], { ...ADMIN_NAV[3], label: 'Credit' }, ADMIN_NAV[6]] : isAdmin(user) ? [...MOBILE_NAV.slice(0, 4), { ...ADMIN_NAV[0], label: 'Admin' }] : MOBILE_NAV
   const haptic = useHaptics()
   return (
     <nav
@@ -13,7 +18,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/92 px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] pt-1.5 backdrop-blur-xl lg:hidden"
     >
       <ul className="flex items-end justify-between">
-        {MOBILE_NAV.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon
           if (item.primary) {
             return (

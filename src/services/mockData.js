@@ -23,7 +23,7 @@ const daysAgo = (n, hour = 10, minute = 30) => {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Users (3 sample identities)                                                */
+/*  Users (customer and staff demo identities)                                                */
 /* -------------------------------------------------------------------------- */
 
 export const seedUsers = [
@@ -93,6 +93,75 @@ export const seedUsers = [
     riskTier: 'Medium',
     creditScore: 705,
   },
+
+  {
+    id: 'u-admin',
+    fullName: 'AUB Admin',
+    email: 'admin@aub.gh',
+    phone: '+233302000001',
+    dob: '1985-01-01',
+    nationality: 'Ghanaian',
+    ghanaCard: 'GHA-100000001-1',
+    address: 'AUB House, 1 Independence Avenue, Accra',
+    city: 'Accra',
+    region: 'Greater Accra',
+    occupation: 'Bank Administrator',
+    employer: 'AUB Bank',
+    monthlyIncome: 0,
+    tin: 'C0000000001',
+    kycTier: 3,
+    kycStatus: 'verified',
+    role: 'admin',
+    createdAt: daysAgo(900, 8, 0),
+    avatarHue: 45,
+    riskTier: 'Low',
+    creditScore: 800,
+  },
+  {
+    id: 'u-efua',
+    fullName: 'Efua Ansah',
+    email: 'efua.ansah@aub.gh',
+    phone: '+233244889900',
+    dob: '1994-09-02',
+    nationality: 'Ghanaian',
+    ghanaCard: 'GHA-300222111-4',
+    address: 'House 24, Ahodwo, Kumasi',
+    city: 'Kumasi',
+    region: 'Ashanti',
+    occupation: 'Landlady & Trader',
+    employer: 'Self-employed',
+    monthlyIncome: 9800,
+    tin: 'C0033221144',
+    kycTier: 1,
+    kycStatus: 'verified',
+    pendingTier: 2,
+    createdAt: daysAgo(210, 11, 30),
+    avatarHue: 320,
+    riskTier: 'Medium',
+    creditScore: 618,
+  },
+  {
+    id: 'u-kojo',
+    fullName: 'Kojo Asante',
+    email: 'kojo.asante@aub.gh',
+    phone: '+233551200344',
+    dob: '2000-02-14',
+    nationality: 'Ghanaian',
+    ghanaCard: 'GHA-777555333-9',
+    address: 'Room 6, Osu Badu Street, Osu, Accra',
+    city: 'Accra',
+    region: 'Greater Accra',
+    occupation: 'Graduate Intern',
+    employer: 'MTN Ghana',
+    monthlyIncome: 3200,
+    tin: 'C0099887766',
+    kycTier: 1,
+    kycStatus: 'pending',
+    createdAt: daysAgo(2, 4, 10),
+    avatarHue: 150,
+    riskTier: 'Medium',
+    creditScore: 590,
+  },
 ]
 
 /* -------------------------------------------------------------------------- */
@@ -103,6 +172,9 @@ const openBalances = {
   'u-kwame': { checking: 248630.55, savings: 186420.18, business: 1204500.72, domiciliary: 18450.4, youth: 0 },
   'u-ama': { checking: 34210.9, savings: 61880.35, business: 0, domiciliary: 2400.0, youth: 0 },
   'u-yaw': { checking: 118940.25, savings: 302115.6, business: 2845000.0, domiciliary: 64200.9, youth: 4120.55 },
+  'u-admin': { checking: 250000.0, savings: 0, business: 0, domiciliary: 0, youth: 0 },
+  'u-efua': { checking: 4200.5, savings: 900.0, business: 0, domiciliary: 0, youth: 0 },
+  'u-kojo': { checking: 1500.0, savings: 0, business: 0, domiciliary: 0, youth: 0 },
 }
 
 export const seedAccounts = seedUsers.flatMap((user) =>
@@ -211,6 +283,8 @@ export const seedTransactions = {
   'u-kwame': buildLedger('u-kwame', 64, 'Kwame Mensah Boateng'),
   'u-ama': buildLedger('u-ama', 38, 'Ama Serwaa Owusu'),
   'u-yaw': buildLedger('u-yaw', 52, 'Yaw Osei Darko'),
+  'u-efua': buildLedger('u-efua', 12, 'Efua Ansah'),
+  'u-kojo': buildLedger('u-kojo', 6, 'Kojo Asante'),
 }
 
 /* -------------------------------------------------------------------------- */
@@ -471,6 +545,44 @@ export const identityDirectory = seedUsers.reduce((acc, u) => {
   acc[u.ghanaCard] = { fullName: u.fullName, dob: u.dob, nationality: u.nationality, photoId: `NCIA-${u.ghanaCard.slice(4, 13)}` }
   return acc
 }, {})
+
+
+/** Loan & mortgage applications awaiting admin decision. */
+export const seedCreditApplications = [
+  { id: 'ca-1', userId: 'u-ama', product: 'Personal Loan', purpose: 'School fees — KNUST', amount: 45000, termMonths: 24, rate: 15.5, dti: 0.31, status: 'pending', submittedAt: daysAgo(0, 6, 20) },
+  { id: 'ca-2', userId: 'u-yaw', product: 'Auto Loan', purpose: 'Delivery vans (2) for SME', amount: 380000, termMonths: 48, rate: 17.9, dti: 0.38, status: 'pending', submittedAt: daysAgo(1, 3, 45) },
+  { id: 'ca-3', userId: 'u-efua', product: 'Mortgage — First Home', purpose: '2-bed apartment, East Legon', amount: 950000, termMonths: 240, rate: 14.9, dti: 0.42, status: 'review', submittedAt: daysAgo(3, 7, 5) },
+  { id: 'ca-4', userId: 'u-kojo', product: 'Debt Consolidation', purpose: 'Consolidate 3 micro-loans', amount: 18500, termMonths: 18, rate: 16.5, dti: 0.44, status: 'review', submittedAt: daysAgo(4, 2, 30) },
+  { id: 'ca-5', userId: 'u-kwame', product: 'Personal Loan', purpose: 'Solar backup for home', amount: 60000, termMonths: 36, rate: 15.5, dti: 0.22, status: 'approved', submittedAt: daysAgo(40, 9, 0) },
+]
+
+/** Effective only within this browser's demonstration database. */
+export const seedAdminSettings = {
+  announcement: '',
+  maintenance: false,
+  idleMinutes: 5,
+  otpSeconds: 300,
+  resendSeconds: 30,
+}
+
+/** Honest control coverage: implemented demo behavior vs production work. */
+export const seedAdminControls = [
+  { pillar: 'Confidentiality', items: [
+    { label: 'Role-gated console', detail: 'Customer sessions are redirected; mock API calls check the active staff role.', state: 'Demo' },
+    { label: 'Restricted card details', detail: 'Staff sees card metadata and last four digits, not CVV or full PAN.', state: 'Implemented' },
+    { label: 'Server-side authorization', detail: 'Required before real customers or private staff access.', state: 'Required' },
+  ] },
+  { pillar: 'Integrity', items: [
+    { label: 'Audited decisions', detail: 'KYC, credit, card and policy changes capture actor, reason and timestamp.', state: 'Demo' },
+    { label: 'Read-only ledger amounts', detail: 'Staff can flag entries but cannot rewrite balances or posted amounts.', state: 'Implemented' },
+    { label: 'Tamper-proof audit', detail: 'LocalStorage history is editable; immutable server records are not connected.', state: 'Required' },
+  ] },
+  { pillar: 'Availability', items: [
+    { label: 'Static site and deep links', detail: 'Render serves the SPA over HTTPS with route rewriting.', state: 'Implemented' },
+    { label: 'Maintenance controls', detail: 'Financial demo operations are paused without blocking staff recovery.', state: 'Demo' },
+    { label: 'Bank-grade recovery', detail: 'Monitoring, tested backups and multi-region recovery need a backend.', state: 'Required' },
+  ] },
+]
 
 export default {
   seedUsers,

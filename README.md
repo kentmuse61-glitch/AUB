@@ -1,14 +1,14 @@
 # AUB
 
-A production-grade, mobile-first digital banking application for **Absolute Universal Bank (AUB) — Ghana**.
+A mobile-first digital banking front-end and staff-console demonstration for **AUB Bank — Ghana**. This is not a licensed banking service or a production financial backend.
 
 Built as a complete front-end reference implementation: every API is mocked behind a
 service layer so the entire surface can be swapped for a real core banking platform
-without touching a single screen.
+while keeping the screen components separate from the gateway integration.
 
 ```
 Stack  React 19 · Vite 8 · Tailwind CSS 3 · Framer Motion · Zustand · TanStack Query
-       React Router 7 · Recharts · lucide-react · sonner · shadcn/ui-style primitives
+       React Router 6 · Recharts · lucide-react · sonner · shadcn/ui-style primitives
 ```
 
 ---
@@ -27,21 +27,73 @@ npm run dev        # http://localhost:5173
 | `npm run preview`   | Serve the production build (binds `0.0.0.0`, port 4173)   |
 | `npm run lint`      | oxlint across `src/` and `scripts/`                       |
 | `npm run smoke`     | Headless-Chromium end-to-end test. `--skip-idle` skips the 5-minute idle wait; `--with-signup` also onboards a brand-new identity |
-| `npm run verify`    | lint → build → smoke, in one go                           |
+| `npm run smoke:admin` | Staff-console browser journeys and role restrictions |
+| `npm run test:admin` | Isolated mock API authorization, validation and data-integrity checks |
+| `npm run verify`    | lint → admin API tests → build → customer smoke → admin smoke |
 
 ### Demo accounts
 
-All three seeded profiles use PIN **`2580`**.
+All seeded demo identities use the public PIN **`2580`**. The staff demo uses the same PIN; this is not a private owner credential.
 
 | Profile | Sign-in | Highlights |
 | --- | --- | --- |
+| **AUB Admin** | `admin@aub.gh` / `+233302000001` | Staff role; lands on `/admin`; seven console sections |
 | **Kwame Mensah Boateng** | `kwame.boateng@aub.gh` / `+233244556677` | KYC Tier 3, credit 742, 64 transactions, 3 cards, 2 loans, 1 mortgage, 3 goals, 3 investments |
 | **Ama Serwaa Owusu** | `ama.owusu@aub.gh` / `+233201998877` | KYC Tier 2, 38 transactions, 1 card |
 | **Yaw Osei Darko** | `yaw.darko@aub.gh` / `+233557334411` | SME profile, 52 transactions |
+| **Efua Ansah** | `efua.ansah@aub.gh` / `+233244889900` | Pending Tier 2 upgrade for staff review |
+| **Kojo Asante** | `kojo.asante@aub.gh` / `+233551200344` | Pending initial KYC review |
 
 The login screen exposes each profile as a one-tap demo chip so a reviewer never has
-to type a phone number. Any new signup receives a generated `1440XXXXXXXXXXXX`
+to type a phone number. Any new signup receives a generated `1440XXXXXXXXX`
 account, a 6-digit OTP (surfaced in-app for the demo) and a confetti handover.
+
+---
+
+## Admin access
+
+1. Open **https://aub-bank.onrender.com/login**.
+2. Select **AUB Admin**, or enter **admin@aub.gh** and PIN **2580**.
+3. Sign in and tap the six-digit **demo OTP** shown on the verification screen.
+4. You arrive at **/admin**. On phones, the drawer and admin bottom bar also expose staff tools.
+
+| Route | Staff controls |
+| --- | --- |
+| `/admin` | Customer counts, GHS deposits, settled ledger volume, staff activity |
+| `/admin/customers` | Identity review, KYC approve/reject with reasons, customer suspend/restore |
+| `/admin/ledger` | Full paginated ledger, search, customer/status/date filters, detail review, flag/resolve, CSV |
+| `/admin/credit` | Loan and mortgage pipeline, approval, reasoned decline |
+| `/admin/cards` | Card metadata, freeze/unfreeze, reasoned cancellation; no full PAN or CVV in the staff snapshot |
+| `/admin/security` | CIA coverage (demo vs required production controls), customer/security events, staff audit, CSV |
+| `/admin/settings` | Announcement, maintenance mode, validated idle and OTP policies |
+
+Customer-role sessions are redirected away from every staff route. Mock staff API
+reads and writes check the active administrator role too; a locked session unmounts
+staff content until PIN unlock. Signup always assigns a customer role and profile
+edits cannot change an identity or role.
+
+**Important: these are UI and mock-service gates, not secure server-side RBAC.**
+The public PIN and displayed OTP are for reviewing the demonstration. Anyone with
+this public demo account can explore it. Do not use real identity documents,
+customer information, cards or funds here.
+
+`aub.bank` is the shared demonstration database **on this browser**. Customer
+signups, issued cards, ledger updates and new credit applications enter the staff
+view. KYC decisions, credit decisions and card holds also appear on the customer's
+next demo sign-in. `aub.admin` keeps settings and up to 1,000 timestamped staff
+actions. Decisions and their audit event are committed together. Local history can
+be edited or cleared; it is not an immutable compliance log. Nothing syncs between
+devices or browsers.
+
+Maintenance pauses customer financial mock API operations but does not lock out
+staff recovery. The saved idle timeout drives the actual watchdog; new OTPs use
+the saved expiry and the UI uses the saved resend cooldown. Posted ledger amounts
+cannot be rewritten from the console. Adverse actions require a reason and a
+confirmation dialog. CSV text fields are neutralized against spreadsheet formulas.
+
+Private owner-only staff access needs a backend with server-authorized staff roles,
+unique credentials, real MFA, a shared database and append-only audit storage. The
+integration boundary is `src/services/adminApi.js` (`TODO: replace with real API`).
 
 ---
 
@@ -239,22 +291,20 @@ Post-deploy verification from this repo:
 
 ```bash
 node scripts/smoke.mjs https://aub-bank.onrender.com --with-signup --skip-idle
+node scripts/smoke-admin.mjs https://aub-bank.onrender.com
+node scripts/admin-unit.mjs
 ```
 
 ## Verification
 
 ```bash
-npm run verify           # lint → build → smoke
+npm run verify           # lint → API tests → build → both browser suites
 ```
 
-Last run on this tree:
-
-```
-npm run lint     →  0 warnings, 0 errors   (oxlint, 105 rules, 70 files)
-npm run build    →  ✓ 3003 modules transformed, no warnings
-npm run smoke    →  30 checks passed
-                    no console errors, page errors or failed requests
-```
+The verification gates cover customer journeys, staff journeys, mock API permission
+checks, policy validation, export safety and responsive layouts. The staff suite
+also advances the browser clock to verify the configured idle deadline without
+waiting several real minutes.
 
 The smoke suite is the real gate: it drives the production bundle in headless
 Chromium, so it exercises the same code a browser would.
@@ -322,7 +372,7 @@ screen rendering a success burst — before it ever reached a user.
 **Real in this build:** tokens kept out of persistent storage, PIN stored only as
 a hash, masked PANs and account numbers in the UI, a 60-second CVV exposure
 window, rate limiting on authentication, idle lock, device tracking, audit trail,
-Luhn-valid card generation, and a single mutation path for balances.
+Luhn-valid **simulated** card generation, and a single customer mutation path for balances. Staff views are role-gated in the UI and mock service, not protected by server RBAC.
 
 **Demo-only — must not ship as-is:**
 - `DEMO_SIGNING_SECRET` in `src/lib/crypto.js` is a hard-coded client-side
@@ -331,8 +381,8 @@ Luhn-valid card generation, and a single mutation path for balances.
 - Biometric unlock uses the WebAuthn ceremony's *shape* without a real
   authenticator attestation.
 - The OTP code is displayed in the UI so a reviewer can complete the flow.
-- All data is in `localStorage`; a real deployment scopes it per session and
-  encrypts at rest.
+- Sample data and salted PIN hashes are stored in `localStorage`; in-memory session tokens are excluded. Browser storage can be inspected or altered. A real deployment needs a server database and appropriate encryption/access controls.
+- Audit history, device information and banking products are simulated. No deposit protection, bank licence, real card issuance or verified uptime is claimed.
 
 Every one of these is marked with a `// TODO` at the point of use.
 

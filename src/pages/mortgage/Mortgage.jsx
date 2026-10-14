@@ -1,3 +1,4 @@
+import { ApplicationUpdates } from '../../components/lending/ApplicationUpdates.jsx'
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {AreaChart as AreaChartIcon, ArrowRight, Building, Calculator, Check, Home, Info, Percent, Scale, Wallet} from 'lucide-react'
@@ -160,6 +161,8 @@ export default function Mortgage() {
           ) : null
         }
       />
+
+      <ApplicationUpdates mortgage />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,420px)_1fr]">
         {/* Calculator */}

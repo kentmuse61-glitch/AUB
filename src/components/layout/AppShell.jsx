@@ -15,8 +15,10 @@ import { useOnlineStatus } from '../../hooks/useOnlineStatus.js'
 import { useAuthStore } from '../../store/authStore.js'
 import { useTxStore } from '../../store/txStore.js'
 import { useUiStore } from '../../store/uiStore.js'
+import { useAdminStore } from '../../store/adminStore.js'
 import {relativeTime} from '../../lib/utils.js'
-import { ALL_NAV } from './navConfig.js'
+import { ALL_NAV, ADMIN_NAV } from './navConfig.js'
+import { isAdmin } from '../../lib/access.js'
 
 /* -------------------------------------------------------------------------- */
 /*  Route guard                                                                */
@@ -29,13 +31,26 @@ import { ALL_NAV } from './navConfig.js'
  *                   layout never flashes unauthorised data
  */
 export function RequireAuth() {
+  const { user, status, accessToken } = useAuth()
+  const location = useLocation()
+
+  if (!user || !['authenticated', 'locked'].includes(status) || (status === 'authenticated' && !accessToken)) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  }
+  return <AppShell />
+}
+
+/** Administration console gate: signed-in administrators only. */
+export function RequireAdmin() {
   const { user, status } = useAuth()
   const location = useLocation()
 
   if (status === 'anonymous' || !user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
-  return <AppShell />
+  if (status !== 'authenticated') return null
+  if (!isAdmin(user)) return <Navigate to="/" replace />
+  return <Outlet />
 }
 
 /** Redirects signed-in users away from auth pages. */
@@ -49,8 +64,8 @@ export function RedirectIfAuthed({ children }) {
    * account numbers must still get to render.
    */
   useEffect(() => {
-    const { status, accessToken } = useAuthStore.getState()
-    if (status === 'authenticated' && accessToken) navigate('/', { replace: true })
+    const { status, accessToken, user } = useAuthStore.getState()
+    if (status === 'authenticated' && accessToken) navigate(isAdmin(user) ? '/admin' : '/', { replace: true })
   }, [navigate])
 
   return children
@@ -77,6 +92,8 @@ function AppShell() {
     onLock: () => setDrawerOpen(false),
   })
 
+  const announcement = useAdminStore((st) => st.settings.announcement)
+  const maintenance = useAdminStore((st) => st.settings.maintenance)
   return (
     <div className="flex min-h-dvh bg-background">
       <Sidebar user={user} unread={unread} />
@@ -106,17 +123,30 @@ function AppShell() {
         <IdleWarning secondsLeft={secondsLeft} onExtend={extend} onLock={() => useAuthStore.getState().lock('idle')} />
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 overflow-x-clip px-4 pb-28 pt-5 sm:px-6 lg:pb-10">
-          <Outlet />
+          {announcement ? (
+            <div
+              role="status"
+              className="mb-4 rounded-2xl border border-gold-500/40 bg-gold-500/10 px-4 py-2.5 text-xs font-medium text-foreground"
+            >
+              {announcement}
+            </div>
+          ) : null}
+          {maintenance ? (
+            <div role="status" className="mb-4 rounded-xl border border-warning/30 bg-warning/10 px-4 py-2.5 text-xs">
+              <strong>Demo maintenance mode.</strong> Customer financial actions are paused. Statements and account information remain available.
+            </div>
+          ) : null}
+          {!isLocked ? <Outlet /> : <div className="min-h-[60vh]" aria-hidden />}
         </main>
 
         <footer className="mx-auto w-full max-w-[1400px] px-4 pb-24 text-2xs text-muted-foreground sm:px-6 lg:pb-6">
           <p>
             AUB Bank is a demonstration product. Balances and card numbers shown are simulated and no real funds move.
-            Licensed by the Bank of Ghana · Deposits protected by the Ghana Deposit Protection Scheme.
+            This demonstration is not a licensed banking service and does not offer deposit protection.
           </p>
         </footer>
 
-        <BottomNav />
+        <BottomNav user={user} />
       </div>
 
       <AnimatePresence>{isLocked ? <LockScreen user={user} /> : null}</AnimatePresence>
@@ -206,6 +236,7 @@ function LockScreen({ user }) {
   const unlock = useAuthStore((s) => s.unlock)
   const biometricEnabled = useAuthStore((s) => s.biometricEnabled)
   const lockedReason = useAuthStore((s) => s.lockedReason)
+  const idleMinutes = useAdminStore((s) => s.settings.idleMinutes)
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -264,7 +295,7 @@ function LockScreen({ user }) {
           <h2 className="text-lg font-semibold tracking-tight">Session locked</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {lockedReason === 'idle'
-              ? 'You were inactive for 5 minutes. Enter your PIN to continue.'
+              ? `You were inactive for ${idleMinutes} minutes. Enter your PIN to continue.`
               : 'Enter your PIN to restore your session.'}
           </p>
         </div>
@@ -342,7 +373,7 @@ function MobileDrawer({ user, unread, onClose, onSignOut }) {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {ALL_NAV.map((item) => {
+          {(isAdmin(user) ? [...ALL_NAV, ...ADMIN_NAV] : ALL_NAV).map((item) => {
             const Icon = item.icon
             return (
               <button
@@ -376,7 +407,7 @@ function MobileDrawer({ user, unread, onClose, onSignOut }) {
             <LogOut className="h-4 w-4" aria-hidden /> Sign out
           </Button>
           <p className="mt-2 flex items-center justify-center gap-1.5 text-2xs text-muted-foreground">
-            <Wifi className="h-3 w-3" aria-hidden /> Session auto-locks after 5 minutes idle
+            <Wifi className="h-3 w-3" aria-hidden /> Session auto-lock enabled
           </p>
         </div>
       </motion.aside>

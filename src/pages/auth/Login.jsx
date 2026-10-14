@@ -10,6 +10,7 @@ import Input from '../../components/ui/Input.jsx'
 import { Switch } from '../../components/ui/primitives.jsx'
 import { useAuthStore } from '../../store/authStore.js'
 import { useUserStore } from '../../store/userStore.js'
+import { useAdminStore } from '../../store/adminStore.js'
 import { useTxStore } from '../../store/txStore.js'
 import { login, DEMO_PIN, biometricChallenge } from '../../services/api.js'
 import { seedUsers } from '../../services/mockData.js'
@@ -22,6 +23,7 @@ import { cn } from '../../lib/utils.js'
  * routes to /verify-otp for a one-time passcode.
  */
 export default function Login() {
+  const idleMinutes = useAdminStore((s) => s.settings.idleMinutes)
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from || '/'
@@ -60,11 +62,11 @@ export default function Login() {
         return
       }
 
-      useUserStore.setState({ kycTier: user.kycTier, kycStatus: 'verified' })
+      useUserStore.setState({ kycTier: user.kycTier, kycStatus: user.kycStatus })
       useTxStore.getState().hydrate(user.id)
       await establishSession(user, { pin, rememberDevice: remember })
       toast.success('Signed in', `Welcome back, ${user.fullName.split(' ')[0]}`)
-      navigate(from, { replace: true })
+      navigate(user.role === 'admin' ? '/admin' : from, { replace: true })
     } catch (error) {
       setErrors({ pin: error.message })
       setPin('')
@@ -103,7 +105,7 @@ export default function Login() {
           <Sparkles className="h-5 w-5 text-gold-400" aria-hidden />
         </span>
         <h1 className="text-2xl font-bold tracking-tight">Sign in to AUB</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Your session locks automatically after 5 minutes of inactivity.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Your session locks automatically after {idleMinutes} minutes of inactivity.</p>
       </div>
 
       <form onSubmit={submit} className="space-y-4" noValidate>
@@ -145,10 +147,10 @@ export default function Login() {
         </p>
         <p className="mt-1 text-2xs text-muted-foreground">
           Tap a profile to fill the form. Every sample account uses PIN{' '}
-          <code className="num rounded bg-secondary px-1 py-0.5 font-semibold">{DEMO_PIN}</code>.
+          <code className="num rounded bg-secondary px-1 py-0.5 font-semibold">{DEMO_PIN}</code>. The Admin profile opens the staff demonstration, not a private staff account.
         </p>
         <div className="mt-3 grid gap-2">
-          {seedUsers.map((user) => (
+          {seedUsers.filter((u) => u.role === 'admin' || ['u-kwame', 'u-ama', 'u-yaw'].includes(u.id)).map((user) => (
             <button
               key={user.id}
               type="button"
@@ -160,7 +162,7 @@ export default function Login() {
                 <span className="block truncate text-2xs text-muted-foreground">{user.email}</span>
               </span>
               <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-2xs font-medium text-secondary-foreground">
-                Tier {user.kycTier}
+                {user.role === 'admin' ? 'Admin' : `Tier ${user.kycTier}`}
               </span>
             </button>
           ))}

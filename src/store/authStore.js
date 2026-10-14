@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { signToken, decodeToken, isTokenExpired, generateToken, hashPin, randomHex } from '../lib/crypto.js'
 import { ACCESS_TOKEN_TTL_MS, REFRESH_TOKEN_TTL_MS } from '../lib/constants.js'
+import { effectiveCustomer } from '../lib/access.js'
 
 /**
  * Session state.
@@ -51,7 +52,7 @@ export const useAuthStore = create(
       async establishSession(user, { pin, rememberDevice = false, deviceId = null } = {}) {
         const now = Date.now()
         const accessToken = await signToken(
-          { sub: user.id, email: user.email, name: user.fullName, tier: user.kycTier },
+          { sub: user.id, email: user.email, name: user.fullName, tier: user.kycTier, role: user.role || 'customer' },
           ACCESS_TOKEN_TTL_MS,
         )
         const refreshToken = generateToken(32)
@@ -85,7 +86,7 @@ export const useAuthStore = create(
         }
         const now = Date.now()
         const accessToken = await signToken(
-          { sub: get().user?.id, email: get().user?.email, name: get().user?.name },
+          { sub: get().user?.id, email: get().user?.email, name: get().user?.fullName, role: get().user?.role || 'customer', tier: get().user?.kycTier },
           ACCESS_TOKEN_TTL_MS,
         )
         set({ accessToken, accessExpiresAt: now + ACCESS_TOKEN_TTL_MS, lastActivityAt: now, status: 'authenticated' })
@@ -117,11 +118,14 @@ export const useAuthStore = create(
       async unlock(pin) {
         const { pinHash, pinSalt, user } = get()
         if (!pinHash) return false
+        const reviewed = effectiveCustomer(user)
+        if (reviewed?.status === 'suspended' || reviewed?.kycStatus === 'rejected') return false
         const candidate = await hashPin(pin, pinSalt)
         if (candidate !== pinHash) return false
         const now = Date.now()
-        const accessToken = await signToken({ sub: user?.id, email: user?.email, tier: user?.kycTier }, ACCESS_TOKEN_TTL_MS)
+        const accessToken = await signToken({ sub: user?.id, email: user?.email, tier: user?.kycTier, role: user?.role || 'customer' }, ACCESS_TOKEN_TTL_MS)
         set({
+          user: reviewed,
           status: 'authenticated',
           accessToken,
           refreshToken: generateToken(32),
@@ -152,7 +156,7 @@ export const useAuthStore = create(
       setBiometric: (enabled) => set({ biometricEnabled: enabled }),
       setTwoFactor: (enabled) => set({ twoFactorEnabled: enabled }),
 
-      updateUser: (patch) => set((s) => ({ user: s.user ? { ...s.user, ...patch } : s.user })),
+      updateUser: (patch) => set((s) => ({ user: s.user ? { ...s.user, ...patch, id: s.user.id, role: s.user.role || 'customer' } : s.user })),
 
       /** Hard sign-out: wipe secrets *and* identity. */
       signOut() {

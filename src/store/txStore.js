@@ -3,7 +3,6 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import {
   seedTransactions,
   seedBeneficiaries,
-  seedCards,
   seedLoans,
   seedMortgages,
   seedGoals,
@@ -11,6 +10,8 @@ import {
   seedNotifications,
 } from '../services/mockData.js'
 import { useUserStore } from './userStore.js'
+import { useBankStore } from './bankStore.js'
+import { effectiveCard } from '../lib/access.js'
 import {
   sendTransfer,
   buyAirtime,
@@ -54,19 +55,19 @@ export const useTxStore = create(
       hydrate(userId) {
         if (!userId || get().hydratedUser === userId) return
         const existing = get().byUser[userId]
-        const seeded = seedTransactions[userId] || []
+        const seeded = useBankStore.getState().ledgers[userId] || seedTransactions[userId] || []
         set({
           hydratedUser: userId,
           byUser: { ...get().byUser, [userId]: existing?.length ? existing : seeded },
-          beneficiaries: get().beneficiaries.length
+          beneficiaries: get().beneficiaries.some((b) => b.userId === userId)
             ? get().beneficiaries
             : seedBeneficiaries.filter((b) => b.userId === userId),
-          cards: get().cards.length ? get().cards : seedCards.filter((c) => c.userId === userId),
-          loans: get().loans.length ? get().loans : seedLoans.filter((l) => l.userId === userId),
-          mortgages: get().mortgages.length ? get().mortgages : seedMortgages.filter((m) => m.userId === userId),
-          goals: get().goals.length ? get().goals : seedGoals.filter((g) => g.userId === userId),
-          investments: get().investments.length ? get().investments : seedInvestments.filter((i) => i.userId === userId),
-          notifications: get().notifications.length
+          cards: useBankStore.getState().cards.filter((c) => c.userId === userId).map(effectiveCard),
+          loans: get().loans.some((row) => row.userId === userId) ? get().loans : seedLoans.filter((l) => l.userId === userId),
+          mortgages: get().mortgages.some((row) => row.userId === userId) ? get().mortgages : seedMortgages.filter((m) => m.userId === userId),
+          goals: get().goals.some((row) => row.userId === userId) ? get().goals : seedGoals.filter((g) => g.userId === userId),
+          investments: get().investments.some((row) => row.userId === userId) ? get().investments : seedInvestments.filter((i) => i.userId === userId),
+          notifications: get().notifications.some((row) => row.userId === userId)
             ? get().notifications
             : seedNotifications.filter((n) => n.userId === userId),
         })
@@ -272,7 +273,7 @@ export const useTxStore = create(
 
       async freezeCard(cardId, frozen) {
         const previous = get().cards
-        set((s) => ({ cards: s.cards.map((c) => (c.id === cardId ? { ...c, frozen } : c)) }))
+        set((s) => ({ cards: s.cards.map((c) => (c.id === cardId ? { ...c, frozen, status: frozen ? 'frozen' : 'active' } : c)) }))
         try {
           await toggleFreeze(cardId, frozen)
           return { ok: true }

@@ -28,7 +28,7 @@ import { KeyValue, StatTile, Switch } from '../../components/ui/primitives.jsx'
 import { Progress } from '../../components/ui/Progress.jsx'
 import { useAuthStore } from '../../store/authStore.js'
 import { useUserStore } from '../../store/userStore.js'
-import { useUiStore } from '../../store/uiStore.js'
+import { useAdminStore } from '../../store/adminStore.js'
 import { SECURITY_CONTROLS } from '../../lib/constants.js'
 import { cn, relativeTime } from '../../lib/utils.js'
 
@@ -54,7 +54,8 @@ export default function Security() {
   const removeDevice = useUserStore((s) => s.removeDevice)
   const recordEvent = useUserStore((s) => s.recordEvent)
 
-  const idleTimeoutMs = useUiStore((s) => s.idleTimeoutMs)
+  const idleMinutes = useAdminStore((s) => s.settings.idleMinutes)
+  const idleTimeoutMs = idleMinutes * 60_000
 
   const [pinModal, setPinModal] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -76,7 +77,7 @@ export default function Security() {
   )
 
   const enabledCount =
-    SECURITY_CONTROLS.reduce((sum, pillar) => sum + pillar.items.filter((i) => i.always || controlState[mapControl(i.id)]).length, 0)
+    SECURITY_CONTROLS.reduce((sum, pillar) => sum + pillar.items.filter((i) => !i.planned && (i.always || controlState[mapControl(i.id)])).length, 0)
   const totalCount = SECURITY_CONTROLS.reduce((sum, p) => sum + p.items.length, 0)
   const posture = Math.round((enabledCount / totalCount) * 100)
 
@@ -116,7 +117,7 @@ export default function Security() {
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Security posture" value={`${posture}%`} tone={posture >= 80 ? 'success' : 'warning'} sub={`${enabledCount} of ${totalCount} controls active`} />
+        <StatTile label="Demo control coverage" value={`${posture}%`} tone={posture >= 80 ? 'success' : 'warning'} sub={`${enabledCount} of ${totalCount} demo controls represented`} />
         <StatTile label="Session lifetime" value={`${idleTimeoutMs / 60000} min`} sub="Idle auto-logout" />
         <StatTile label="Trusted devices" value={String(devices.filter((d) => d.trusted).length || 1)} sub={`${devices.length} total`} />
         <StatTile label="Failed attempts (30d)" value={String(failedEvents)} tone={failedEvents ? 'destructive' : 'success'} sub="Lockout after 5" />
@@ -126,13 +127,13 @@ export default function Security() {
         <CardContent className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-[220px] flex-1">
-              <p className="text-sm font-semibold">Overall posture</p>
+              <p className="text-sm font-semibold">Demonstration coverage</p>
               <p className="mt-0.5 text-2xs text-muted-foreground">
                 {posture >= 90
-                  ? 'Excellent. Every recommended control is active.'
+                  ? 'Demo controls are represented. This is not a production security rating.'
                   : posture >= 70
-                    ? 'Good. A couple of optional controls would strengthen this profile.'
-                    : 'Fair. Review the recommendations below.'}
+                    ? 'Demo controls are represented. Server-side protection is still required.'
+                    : 'Production controls are not connected. Review the planned safeguards below.'}
               </p>
             </div>
             <div className="w-full max-w-md">
@@ -146,7 +147,7 @@ export default function Security() {
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
         {SECURITY_CONTROLS.map((pillar, index) => {
           const Icon = PILLAR_ICON[pillar.pillar] || ShieldCheck
-          const active = pillar.items.filter((i) => i.always || controlState[mapControl(i.id)]).length
+          const active = pillar.items.filter((i) => !i.planned && (i.always || controlState[mapControl(i.id)])).length
           return (
             <motion.section
               key={pillar.pillar}
@@ -167,14 +168,14 @@ export default function Security() {
                   </span>
                 </div>
                 <p className="relative mt-3 text-2xs text-white/75">
-                  {active}/{pillar.items.length} controls active
+                  {active}/{pillar.items.length} demo controls represented
                 </p>
               </div>
 
               <CardContent className="divide-y divide-border p-0">
                 {pillar.items.map((item) => {
                   const key = mapControl(item.id)
-                  const on = Boolean(item.always || controlState[key])
+                  const on = Boolean(!item.planned && (item.always || controlState[key]))
                   return (
                     <div key={item.id} className="flex items-start gap-3 px-5 py-3.5">
                       <span
@@ -206,7 +207,7 @@ export default function Security() {
                         />
                       ) : (
                         <Badge tone="outline" size="sm">
-                          Always on
+                          {item.planned ? 'Planned' : on ? 'Demo' : 'Not connected'}
                         </Badge>
                       )}
                     </div>
@@ -282,7 +283,7 @@ export default function Security() {
               <Row
                 icon={Fingerprint}
                 label="Biometric unlock"
-                detail={biometricEnabled ? 'WebAuthn assertion active' : 'Not enabled'}
+                detail={biometricEnabled ? 'Simulated check enabled; real WebAuthn is not connected' : 'Demo check disabled'}
                 action={<Switch checked={biometricEnabled} onChange={setBiometric} label="Biometric unlock" />}
               />
               <Row

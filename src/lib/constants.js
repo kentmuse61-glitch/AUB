@@ -524,39 +524,30 @@ export const NOTIFICATION_CHANNELS = [
 
 export const SECURITY_CONTROLS = [
   {
-    pillar: 'Confidentiality',
-    icon: 'Lock',
-    tone: 'from-navy-600 to-navy-900',
-    items: [
-      { id: 'pin', label: '4-digit transaction PIN', detail: 'Never stored in plain text — SHA-256 with per-device salt.', always: true },
-      { id: 'biometric', label: 'Biometric unlock', detail: 'WebAuthn / Touch ID / Face ID for app entry and confirmations.' },
-      { id: 'twofa', label: 'Two-factor authentication', detail: 'OTP on every new device, transfer above GHS 2,000 and card reveal.' },
-      { id: 'masking', label: 'Data masking in UI', detail: 'PAN, phone and account numbers masked until explicitly revealed.' },
-      { id: 'encryption', label: 'AES-256 at rest · TLS 1.3 in transit', detail: 'Ledger data encrypted device-side; transport pinned to TLS 1.3.', always: true },
+    pillar: 'Confidentiality', icon: 'Lock', tone: 'from-navy-600 to-navy-900', items: [
+      { id: 'pin', label: 'Hashed demo PIN', detail: 'SHA-256 with a per-device salt. Client-side storage is not a production secrets vault.', always: true },
+      { id: 'biometric', label: 'Biometric simulation', detail: 'A simulated device check; real WebAuthn / Touch ID / Face ID is not connected.' },
+      { id: 'twofa', label: 'Demo OTP challenge', detail: 'New sign-ins use a simulated OTP displayed on-screen, not a real SMS message.' },
+      { id: 'masking', label: 'Sensitive data masking', detail: 'Phone, account and card details are masked until an explicit review.', always: true },
+      { id: 'encryption', label: 'Production encryption at rest', detail: 'Required for real data. This demo stores sample data in localStorage, not an encrypted banking database.', planned: true },
     ],
   },
   {
-    pillar: 'Integrity',
-    icon: 'ShieldCheck',
-    tone: 'from-emerald-600 to-emerald-900',
-    items: [
-      { id: 'immutable', label: 'Append-only transaction ledger', detail: 'Entries are hashed and chained; balances are derived, never edited.', always: true },
-      { id: 'checksum', label: 'Per-entry HMAC verification', detail: 'Every mutation is signed and re-verified on read.', always: true },
-      { id: 'maker', label: 'Maker–checker approvals', detail: 'Business transfers above GHS 10,000 need a second approver.' },
-      { id: 'audit', label: 'Tamper-evident audit log', detail: 'Every sign-in, control change and export is logged with device fingerprint.' },
-      { id: 'reconcile', label: 'Nightly reconciliation', detail: 'Ledger balanced against the core banking system at 00:05 GMT.' },
+    pillar: 'Integrity', icon: 'ShieldCheck', tone: 'from-emerald-600 to-emerald-900', items: [
+      { id: 'immutable', label: 'Immutable financial ledger', detail: 'A server-side append-only ledger is required before real money movement.', planned: true },
+      { id: 'checksum', label: 'Server-verified ledger signatures', detail: 'Production HMAC verification and reconciliation are not connected.', planned: true },
+      { id: 'maker', label: 'Maker–checker approvals', detail: 'A second independent staff approver requires a backend and distinct staff accounts.', planned: true },
+      { id: 'audit', label: 'Local demo audit history', detail: 'Staff decisions are timestamped, but browser history is editable and is not tamper-proof.', always: true },
+      { id: 'reconcile', label: 'Core banking reconciliation', detail: 'No core banking system or settlement feed is connected.', planned: true },
     ],
   },
   {
-    pillar: 'Availability',
-    icon: 'Activity',
-    tone: 'from-gold-500 to-gold-800',
-    items: [
-      { id: 'offline', label: 'Offline mode with retry queue', detail: 'Read-only balances and queued actions when the network drops.' },
-      { id: 'ratelimit', label: 'Rate limiting & lockout', detail: '5 failed PIN attempts locks the account for 15 minutes.', always: true },
-      { id: 'session', label: '5-minute idle auto-logout', detail: 'Session keys live in memory only and are wiped on idle.', always: true },
-      { id: 'backup', label: 'Multi-region failover', detail: 'Active-active replication across two data centres.', always: true },
-      { id: 'status', label: 'Live status page', detail: '99.98% uptime over the trailing 90 days.' },
+    pillar: 'Availability', icon: 'Activity', tone: 'from-gold-500 to-gold-800', items: [
+      { id: 'offline', label: 'Offline indication', detail: 'Retained demo data and an offline banner; real financial requests cannot settle offline.', always: true },
+      { id: 'ratelimit', label: 'Demo rate limits & lockout', detail: 'Five failed PIN attempts trigger a local 15-minute lockout; it can be bypassed by resetting browser state.', always: true },
+      { id: 'session', label: 'Idle session lock', detail: 'Session tokens are held in memory and cleared on idle. The administrator sets the local demo timeout.', always: true },
+      { id: 'backup', label: 'Multi-region recovery', detail: 'Production backups, failover and recovery testing are not connected.', planned: true },
+      { id: 'status', label: 'Monitored service status', detail: 'No bank-grade monitoring or verified uptime record is available for this demo.', planned: true },
     ],
   },
 ]

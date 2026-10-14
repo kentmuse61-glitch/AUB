@@ -614,10 +614,10 @@ export function AuthFrame({ children, wide = false, photo = IMAGES.heroAuth }) {
 
         <div className="relative flex items-center gap-6 text-2xs text-white/55">
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Bank of Ghana licensed
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Banking demonstration
           </span>
           <span className="flex items-center gap-1.5">
-            <Lock className="h-3.5 w-3.5" aria-hidden /> TLS 1.3 · AES-256
+            <Lock className="h-3.5 w-3.5" aria-hidden /> Demo data · No real funds
           </span>
         </div>
       </aside>

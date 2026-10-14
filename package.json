@@ -9,7 +9,9 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "lint": "oxlint",
     "smoke": "node scripts/smoke.mjs",
-    "verify": "npm run lint && npm run build && npm run smoke"
+    "verify": "npm run lint && npm run test:admin && npm run build && npm run smoke -- --with-signup --skip-idle && npm run smoke:admin",
+    "smoke:admin": "node scripts/smoke-admin.mjs",
+    "test:admin": "node scripts/admin-unit.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.1",

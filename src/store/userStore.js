@@ -24,7 +24,7 @@ export const useUserStore = create(
       /** TODO: real API — hydrate from GET /v1/accounts */
       async loadAccounts(userId, { force = false } = {}) {
         if (!userId) return []
-        if (get().accountsLoaded && !force) return get().accounts
+        if (get().accountsLoaded && !force && get().accounts.every((a) => a.userId === userId)) return get().accounts
         try {
           const remote = await fetchAccounts(userId)
           const accounts = remote.length ? remote : seedAccounts.filter((a) => a.userId === userId)

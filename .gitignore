@@ -26,3 +26,5 @@ dist-ssr
 # local artifacts — never deployed
 aub-flash-dist.zip
 shot-*.png
+
+aub-bank-dist.zip

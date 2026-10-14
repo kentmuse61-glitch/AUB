@@ -7,6 +7,8 @@ import { useUiStore } from '../../store/uiStore.js'
 import { Button } from '../ui/Button.jsx'
 import Avatar from '../ui/Avatar.jsx'
 import { QrModal } from '../modals/QuickModals.jsx'
+import { isAdmin } from '../../lib/access.js'
+import { Badge } from '../ui/Badge.jsx'
 
 /** Sticky header: wordmark, global search, notifications, theme, avatar. */
 export function Topbar({ user, unread = 0, onOpenMenu, account, onSearch, className }) {
@@ -21,7 +23,7 @@ export function Topbar({ user, unread = 0, onOpenMenu, account, onSearch, classN
     event.preventDefault()
     if (!query.trim()) return
     onSearch?.(query)
-    navigate(`/transactions?q=${encodeURIComponent(query.trim())}`)
+    navigate(`${isAdmin(user) ? '/admin/ledger' : '/transactions'}?q=${encodeURIComponent(query.trim())}`)
   }
 
   return (
@@ -45,7 +47,7 @@ export function Topbar({ user, unread = 0, onOpenMenu, account, onSearch, classN
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-gradient">
           <Sparkles className="h-4 w-4 text-gold-400" aria-hidden />
         </span>
-        <span className="text-sm font-bold tracking-tight">
+        <span className="whitespace-nowrap text-sm font-bold tracking-tight">
           AUB <span className="text-gold-500">Bank</span>
         </span>
       </Link>
@@ -90,7 +92,7 @@ export function Topbar({ user, unread = 0, onOpenMenu, account, onSearch, classN
         <Link
           to="/notifications"
           aria-label={`Notifications, ${unread} unread`}
-          className="relative rounded-xl p-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className={cn("relative rounded-xl p-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground", isAdmin(user) && "hidden sm:block")}
         >
           <Bell className="h-5 w-5" aria-hidden />
           {unread > 0 ? (
@@ -127,6 +129,7 @@ export function Topbar({ user, unread = 0, onOpenMenu, account, onSearch, classN
         >
           <Avatar name={user?.fullName} size="sm" />
           <span className="hidden text-sm font-medium lg:block">{user?.fullName?.split(' ')[0]}</span>
+          {isAdmin(user) ? <Badge tone="gold" size="sm" className="hidden sm:inline-flex">Admin</Badge> : null}
         </Link>
       </div>
 

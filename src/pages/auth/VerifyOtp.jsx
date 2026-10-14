@@ -10,7 +10,8 @@ import { useAuthStore } from '../../store/authStore.js'
 import { useUserStore } from '../../store/userStore.js'
 import { useTxStore } from '../../store/txStore.js'
 import { requestOtp, verifyOtp } from '../../services/api.js'
-import { OTP_LENGTH, OTP_RESEND_SECONDS } from '../../lib/constants.js'
+import { useAdminStore } from '../../store/adminStore.js'
+import { OTP_LENGTH } from '../../lib/constants.js'
 import { cn } from '../../lib/utils.js'
 
 /**
@@ -28,7 +29,8 @@ export default function VerifyOtp() {
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(''))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [seconds, setSeconds] = useState(OTP_RESEND_SECONDS)
+  const resendSeconds = useAdminStore((s) => s.settings.resendSeconds)
+  const [seconds, setSeconds] = useState(resendSeconds)
   const [devCode, setDevCode] = useState(null)
   const inputs = useRef([])
   const submitted = useRef(false)
@@ -69,12 +71,13 @@ export default function VerifyOtp() {
           navigate('/login', { replace: true })
           return
         }
-        useUserStore.setState({ kycTier: pendingUser.kycTier, kycStatus: 'verified' })
+        useUserStore.setState({ kycTier: pendingUser.kycTier, kycStatus: pendingUser.kycStatus })
         useTxStore.getState().hydrate(pendingUser.id)
         await establishSession(pendingUser, { pin: draft.pin, rememberDevice: draft.rememberDevice })
         useAuthStore.getState().clearOnboardingDraft()
         toast.success('Signed in', `Welcome back, ${pendingUser.fullName.split(' ')[0]}`)
-        navigate(draft.from || '/', { replace: true })
+        const role = useAuthStore.getState().user?.role
+        navigate(draft.from && draft.from !== '/' ? draft.from : role === 'admin' ? '/admin' : '/', { replace: true })
       } catch (err) {
         setError(err.message)
         setDigits(Array(OTP_LENGTH).fill(''))
@@ -135,7 +138,7 @@ export default function VerifyOtp() {
     try {
       const res = await requestOtp(destination, purpose)
       setDevCode(res.devCode)
-      setSeconds(OTP_RESEND_SECONDS)
+      setSeconds(resendSeconds)
       setDigits(Array(OTP_LENGTH).fill(''))
       submitted.current = false
       setError('')

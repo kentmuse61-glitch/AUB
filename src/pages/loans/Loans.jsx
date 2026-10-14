@@ -1,3 +1,4 @@
+import { ApplicationUpdates } from '../../components/lending/ApplicationUpdates.jsx'
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -152,9 +153,9 @@ export default function Loans() {
             <div className="mt-5 rounded-2xl bg-secondary/40 p-4 text-left">
               <p className="text-xs font-semibold">What happens next</p>
               <ol className="mt-2 space-y-1.5 text-2xs text-muted-foreground">
-                <li>1. Our credit team verifies your income and existing commitments.</li>
-                <li>2. You&apos;ll get a call to confirm the offer and disbursement account.</li>
-                <li>3. Funds land in your AUB account within one working day of acceptance.</li>
+                <li>1. An administrator reviews this application in the staff demo console.</li>
+                <li>2. The demo decision appears in your application updates on this browser.</li>
+                <li>3. No real loan is created and no funds are disbursed.</li>
               </ol>
             </div>
 
@@ -417,6 +418,8 @@ export default function Loans() {
           ) : null
         }
       />
+
+      <ApplicationUpdates />
 
       {loans.length ? (
         <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -7,7 +7,7 @@
  *
  * TODO: replace with real API — search this file for `TODO: real API`.
  */
-import {seedUsers, seedAccounts, seedTransactions, seedCards, seedLoans, seedMortgages, seedGoals, seedInvestments, seedNotifications, seedSecurityEvents, seedDevices, identityDirectory, fxRates} from './mockData.js'
+import {seedUsers, seedLoans, seedMortgages, seedGoals, seedInvestments, seedNotifications, seedSecurityEvents, seedDevices, identityDirectory, fxRates} from './mockData.js'
 import { LOAN_PRODUCTS, MORTGAGE_PRODUCTS, CARD_PROFILES, ACCESS_TOKEN_TTL_MS, REFRESH_TOKEN_TTL_MS, KYC_TIERS } from '../lib/constants.js'
 import {
   randomHex,
@@ -25,6 +25,10 @@ import {
 } from '../lib/crypto.js'
 import { sleep } from '../lib/utils.js'
 import { isGhanaCard, luhnValid, normalizePhone } from '../lib/validate.js'
+import { useBankStore } from '../store/bankStore.js'
+import { useAdminStore } from '../store/adminStore.js'
+import { useAuthStore } from '../store/authStore.js'
+import { effectiveCustomer, effectiveCard, isAdmin } from '../lib/access.js'
 
 /* -------------------------------------------------------------------------- */
 /*  Infrastructure                                                             */
@@ -57,6 +61,14 @@ async function respond(payload, { speed = 'fast', failRate = 0 } = {}) {
     throw new ApiError('The switch did not respond. No funds were moved.', { code: 'GATEWAY_TIMEOUT', status: 504, retryable: true })
   }
   return payload
+}
+
+/** Demo policy guard. Production MUST enforce these rules on the backend. */
+export function assertFinancialAccess() {
+  const session = useAuthStore.getState()
+  if (session.status !== 'authenticated' || !session.accessToken) throw new ApiError('Unlock your session before continuing.', { code: 'NO_SESSION', status: 401 })
+  if (effectiveCustomer(session.user)?.status === 'suspended') throw new ApiError('This demo account is suspended.', { code: 'SUSPENDED', status: 403 })
+  if (useAdminStore.getState().settings.maintenance && !isAdmin(session.user)) throw new ApiError('Demo maintenance is active. Please try again after the administrator ends maintenance.', { code: 'MAINTENANCE', status: 503 })
 }
 
 /** Simple in-memory rate limiter: max `limit` calls per `windowMs` per key. */
@@ -151,9 +163,11 @@ export async function verifyIdentity({ ghanaCard, fullName, dob }) {
  */
 export async function signup(profile) {
   rateLimit('signup', 5, 60_000)
+  const { pin, ...safeProfile } = profile
   const user = {
+    ...safeProfile,
     id: `u-${randomHex(4)}`,
-    ...profile,
+    role: 'customer',
     kycTier: profile.kycTier ?? 2,
     kycStatus: 'verified',
     createdAt: new Date().toISOString(),
@@ -161,7 +175,7 @@ export async function signup(profile) {
     avatarHue: Math.floor(Math.random() * 360),
   }
   const salt = randomHex(8)
-  const pinHash = await hashPin(profile.pin, salt)
+  const pinHash = await hashPin(pin, salt)
 
   const accounts = ['checking', 'savings'].map((kind) => ({
     id: `${user.id}-${kind}`,
@@ -181,6 +195,7 @@ export async function signup(profile) {
 
   const tokens = issueTokens(user)
   await respond(null, { speed: 'medium' })
+  useBankStore.getState().registerCustomer(user, accounts, { salt, pinHash })
   return { user, accounts, transactions: [], salt, pinHash, tokens }
 }
 
@@ -191,20 +206,26 @@ export async function signup(profile) {
 export async function login({ identifier, pin, rememberDevice = false, deviceId }) {
   rateLimit(`login:${identifier}`, 10, 60_000)
 
-  const user = seedUsers.find(
-    (u) => u.email.toLowerCase() === String(identifier).toLowerCase() || normalizePhone(u.phone) === normalizePhone(identifier),
+  const record = useBankStore.getState().customers.find(
+    (u) => u.email.toLowerCase() === String(identifier).trim().toLowerCase() || normalizePhone(u.phone) === normalizePhone(identifier),
   )
+  const user = effectiveCustomer(record)
   if (!user) throw new ApiError('No AUB profile found for that email or phone number.', { code: 'NOT_FOUND', status: 404 })
 
-  const attempts = pinAttempts.get(user.id) || 0
-  if (attempts >= 5) {
+  if (user.status === 'suspended') throw new ApiError('This demo account is suspended. Contact the administrator to restore access.', { code: 'SUSPENDED', status: 403 })
+  if (user.kycStatus === 'rejected') throw new ApiError('Identity review was rejected. Contact the administrator for assistance.', { code: 'KYC_REJECTED', status: 403 })
+  const failure = pinAttempts.get(user.id) || { count: 0, lockedUntil: 0 }
+  const attempts = failure.lockedUntil && failure.lockedUntil <= Date.now() ? 0 : failure.count
+  if (failure.lockedUntil > Date.now()) {
     throw new ApiError('Account temporarily locked after 5 failed attempts. Try again in 15 minutes or reset your PIN.', {
       code: 'LOCKED',
       status: 423,
     })
   }
-  if (pin !== DEMO_PIN) {
-    pinAttempts.set(user.id, attempts + 1)
+  const credential = useBankStore.getState().credentials[user.id]
+  const pinValid = credential ? (await hashPin(pin, credential.salt)) === credential.pinHash : pin === DEMO_PIN
+  if (!pinValid) {
+    pinAttempts.set(user.id, { count: attempts + 1, lockedUntil: attempts + 1 >= 5 ? Date.now() + 15 * 60_000 : 0 })
     throw new ApiError(`Incorrect PIN. ${4 - attempts} attempt${4 - attempts === 1 ? '' : 's'} remaining before lockout.`, {
       code: 'BAD_PIN',
       status: 401,
@@ -212,7 +233,7 @@ export async function login({ identifier, pin, rememberDevice = false, deviceId 
   }
   pinAttempts.delete(user.id)
 
-  const requiresOtp = !rememberDevice || deviceId !== `trusted-${user.id}`
+  const requiresOtp = isAdmin(user) || !rememberDevice || deviceId !== `trusted-${user.id}`
   const tokens = issueTokens(user, { deviceId })
   await respond(null, { speed: 'medium' })
   return { user, tokens, requiresOtp }
@@ -225,9 +246,10 @@ export async function login({ identifier, pin, rememberDevice = false, deviceId 
 export async function requestOtp(destination, purpose = 'login') {
   rateLimit(`otp:${destination}`, 3, 120_000)
   const code = String(100000 + Math.floor(Math.random() * 900000))
-  otpStore.set(`${destination}:${purpose}`, { code, expiresAt: Date.now() + 5 * 60_000 })
+  const expiresInSeconds = useAdminStore.getState().settings.otpSeconds
+  otpStore.set(`${destination}:${purpose}`, { code, expiresAt: Date.now() + expiresInSeconds * 1000 })
   await respond(null, { speed: 'fast' })
-  return { masked: maskDestination(destination), purpose, devCode: code, expiresInSeconds: 300 }
+  return { masked: maskDestination(destination), purpose, devCode: code, expiresInSeconds }
 }
 
 function maskDestination(destination) {
@@ -292,11 +314,12 @@ export async function biometricChallenge() {
 
 /** TODO: real API — GET /v1/accounts */
 export async function fetchAccounts(userId) {
-  return respond(seedAccounts.filter((a) => a.userId === userId), { speed: 'medium' })
+  return respond(useBankStore.getState().accounts.filter((a) => a.userId === userId), { speed: 'medium' })
 }
 
 /** TODO: real API — POST /v1/accounts */
 export async function openAccount(userId, typeId) {
+  assertFinancialAccess()
   rateLimit(`open-account:${userId}`, 3, 60_000)
   const account = {
     id: `${userId}-${typeId}-${randomHex(3)}`,
@@ -324,7 +347,7 @@ export async function openAccount(userId, typeId) {
  * TODO: real API — GET /v1/transactions?accountId=&from=&to=&category=&q=&page=
  */
 export async function fetchTransactions(userId, { accountId, from, to, category, query, page = 1, pageSize = 25 } = {}) {
-  let rows = [...(seedTransactions[userId] || [])]
+  let rows = [...(useBankStore.getState().ledgers[userId] || [])]
 
   if (accountId && accountId !== 'all') rows = rows.filter((t) => t.accountId === accountId)
   if (from) rows = rows.filter((t) => new Date(t.createdAt) >= new Date(from))
@@ -349,7 +372,7 @@ export async function fetchTransactions(userId, { accountId, from, to, category,
 
 /** TODO: real API — GET /v1/transactions/:id */
 export async function fetchTransaction(id) {
-  const all = Object.values(seedTransactions).flat()
+  const all = Object.values(useBankStore.getState().ledgers).flat()
   const tx = all.find((t) => t.id === id)
   if (!tx) throw new ApiError('That transaction could not be found.', { code: 'NOT_FOUND', status: 404 })
   return respond(tx, { speed: 'fast' })
@@ -357,7 +380,7 @@ export async function fetchTransaction(id) {
 
 /** Aggregated spending analytics. TODO: real API — GET /v1/analytics/spending */
 export async function fetchSpendingAnalytics(userId, range = 'weekly') {
-  const rows = seedTransactions[userId] || []
+  const rows = useBankStore.getState().ledgers[userId] || []
   const buckets =
     range === 'weekly'
       ? Array.from({ length: 7 }, (_, i) => {
@@ -408,6 +431,7 @@ export async function fetchSpendingAnalytics(userId, range = 'weekly') {
  * Returns a receipt. `failRate` exists so the UI's failure path is testable.
  */
 export async function sendTransfer({ fromAccount, toAccount, amount, note, beneficiary, mode = 'bank' }) {
+  assertFinancialAccess()
   if (offline) throw new ApiError('You are offline. The transfer has been queued.', { code: 'OFFLINE', status: 0, retryable: true })
   const value = Number(amount)
   if (!Number.isFinite(value) || value <= 0) throw new ApiError('Enter an amount greater than zero.', { code: 'BAD_AMOUNT' })
@@ -436,6 +460,7 @@ export async function sendTransfer({ fromAccount, toAccount, amount, note, benef
 
 /** TODO: real API — POST /v1/airtime */
 export async function buyAirtime({ network, phone, amount, accountId }) {
+  assertFinancialAccess()
   const value = Number(amount)
   if (!Number.isFinite(value) || value < 1) throw new ApiError('Minimum airtime purchase is GHS 1.00.', { code: 'BAD_AMOUNT' })
   await respond(null, { speed: 'medium', failRate: 0.03 })
@@ -456,6 +481,7 @@ export async function buyAirtime({ network, phone, amount, accountId }) {
 
 /** TODO: real API — POST /v1/bills */
 export async function payBill({ billerId, billerName, reference, amount, accountId }) {
+  assertFinancialAccess()
   const value = Number(amount)
   if (!Number.isFinite(value) || value < 1) throw new ApiError('Enter an amount of at least GHS 1.00.', { code: 'BAD_AMOUNT' })
   await respond(null, { speed: 'slow', failRate: 0.05 })
@@ -492,6 +518,7 @@ export async function validateBillerReference(billerId, reference) {
 
 /** TODO: real API — POST /v1/requests */
 export async function requestMoney({ fromName, fromPhone, amount, note }) {
+  assertFinancialAccess()
   await respond(null, { speed: 'medium' })
   return {
     id: `rq-${randomHex(5)}`,
@@ -507,6 +534,7 @@ export async function requestMoney({ fromName, fromPhone, amount, note }) {
 
 /** TODO: real API — POST /v1/deposits */
 export async function addMoney({ method, amount, accountId }) {
+  assertFinancialAccess()
   await respond(null, { speed: 'medium' })
   return {
     id: `tx-${randomHex(6)}`,
@@ -527,7 +555,7 @@ export async function addMoney({ method, amount, accountId }) {
 
 /** TODO: real API — GET /v1/cards */
 export async function fetchCards(userId) {
-  return respond(seedCards.filter((c) => c.userId === userId), { speed: 'medium' })
+  return respond(useBankStore.getState().cards.filter((c) => c.userId === userId).map(effectiveCard), { speed: 'medium' })
 }
 
 /**
@@ -536,8 +564,9 @@ export async function fetchCards(userId) {
  */
 export async function revealCard(cardId) {
   rateLimit(`reveal:${cardId}`, 5, 300_000)
-  const card = seedCards.find((c) => c.id === cardId)
+  const card = useBankStore.getState().cards.find((c) => c.id === cardId)
   if (!card) throw new ApiError('Card not found.', { code: 'NOT_FOUND', status: 404 })
+  if (effectiveCard(card).status === 'cancelled') throw new ApiError('This card was cancelled by staff.', { code: 'CARD_CANCELLED', status: 403 })
   const rnd = seededRandom(cardId.split('').reduce((a, c) => a + c.charCodeAt(0), 0))
   const pan = generatePan({ network: card.network, rnd })
   const cvv = generateCvv(rnd)
@@ -552,6 +581,7 @@ export async function revealCard(cardId) {
  * TODO: real API — POST /v1/cards/virtual  (PCI-DSS compliant issuing partner)
  */
 export async function issueVirtualCard({ profileId = 'aub-virtual', partnerId = 'aub', label, holder, network }) {
+  assertFinancialAccess()
   rateLimit('issue-card', 6, 300_000)
   const profile = CARD_PROFILES.find((p) => p.id === profileId) || CARD_PROFILES[3]
   const net = network || profile.network
@@ -561,6 +591,7 @@ export async function issueVirtualCard({ profileId = 'aub-virtual', partnerId = 
 
   const card = {
     id: `card-${randomHex(5)}`,
+    userId: useAuthStore.getState().user?.id,
     profileId,
     partnerId,
     holder: (holder || 'AUB CARDHOLDER').toUpperCase().slice(0, 24),
@@ -591,12 +622,15 @@ export async function updateCard(cardId, patch) {
 
 /** TODO: real API — POST /v1/cards/:id/freeze */
 export async function toggleFreeze(cardId, frozen) {
+  const hold = useAdminStore.getState().cardActions[cardId]
+  if (hold && hold.status !== 'active') throw new ApiError('This card is controlled by the administrator. Contact support to remove the hold.', { code: 'ADMIN_HOLD', status: 403 })
   await respond(null, { speed: 'fast' })
   return { id: cardId, frozen }
 }
 
 /** TODO: real API — POST /v1/cards/physical */
 export async function requestPhysicalCard({ profileId, delivery, address }) {
+  assertFinancialAccess()
   await respond(null, { speed: 'medium' })
   return { id: `req-${randomHex(5)}`, profileId, delivery, address, eta: '3–5 working days', status: 'processing' }
 }
@@ -669,15 +703,24 @@ export async function prequalify({ productId, amount, termMonths, monthlyIncome 
 
 /** Submit a lending application. TODO: real API — POST /v1/lending/applications */
 export async function submitApplication(payload) {
+  assertFinancialAccess()
   await respond(null, { speed: 'slow' })
-  return {
-    id: `app-${randomHex(5)}`,
+  const current = useAuthStore.getState().user
+  const application = {
     ...payload,
+    id: `app-${randomHex(5)}`,
+    userId: current.id,
+    product: payload.productName || payload.product || 'Credit application',
+    purpose: payload.purpose || (payload.product === 'mortgage' ? 'Home purchase' : 'Customer lending request'),
+    termMonths: Number(payload.termMonths || Number(payload.termYears || 20) * 12),
+    dti: payload.income ? Number(payload.monthlyPayment || 0) / Number(payload.income) : null,
     status: 'under-review',
     submittedAt: new Date().toISOString(),
     decisionBy: new Date(Date.now() + 86_400_000).toISOString(),
     reference: generateReference('APP'),
   }
+  useBankStore.getState().addApplication(application)
+  return application
 }
 
 /** TODO: real API — GET /v1/lending/loans */
@@ -727,6 +770,7 @@ export async function fetchGoals(userId) {
 
 /** TODO: real API — POST /v1/savings/goals/:id/contribute */
 export async function contributeToGoal(goalId, amount) {
+  assertFinancialAccess()
   await respond(null, { speed: 'fast' })
   return { goalId, amount: Number(amount), at: new Date().toISOString() }
 }
@@ -738,6 +782,7 @@ export async function fetchInvestments(userId) {
 
 /** TODO: real API — POST /v1/investments */
 export async function buyInvestment({ productId, name, principal, rate, termDays, accountId }) {
+  assertFinancialAccess()
   await respond(null, { speed: 'slow' })
   return {
     id: `inv-${randomHex(5)}`,
@@ -808,13 +853,15 @@ export async function updateProfile(userId, patch) {
 /** TODO: real API — POST /v1/kyc/upgrade */
 export async function upgradeKyc(userId, targetTier) {
   await respond(null, { speed: 'slow' })
-  return {
-    userId,
-    kycTier: targetTier,
-    kycStatus: 'verified',
-    limit: KYC_TIERS[targetTier]?.limit ?? 5000,
-    verifiedAt: new Date().toISOString(),
-  }
+  const record = useBankStore.getState().customers.find((u) => u.id === userId)
+  const user = effectiveCustomer(record)
+  if (!user || targetTier !== user.kycTier + 1 || targetTier > 3) throw new ApiError('Invalid KYC upgrade request.', { code: 'INVALID_TIER', status: 422 })
+  useBankStore.getState().captureCustomer({ ...user, pendingTier: targetTier })
+  const ops = useAdminStore.getState()
+  const kycDecisions = { ...ops.kycDecisions }
+  delete kycDecisions[userId]
+  useAdminStore.setState({ kycDecisions, revision: ops.revision + 1 })
+  return { userId, kycTier: user.kycTier, kycStatus: user.kycStatus, pendingTier: targetTier, limit: KYC_TIERS[user.kycTier]?.limit || 5000 }
 }
 
 /** TODO: real API — GET /v1/credit/score */
@@ -918,8 +965,8 @@ export function buildStatementHtml({ user, account, rows, rangeLabel, generatedB
     <tbody>${body || '<tr><td colspan="7">No transactions in this period.</td></tr>'}</tbody>
   </table>
   <footer>
-    This statement is system-generated and valid without signature. Balances are as at generation time and exclude pending items.
-    AUB Bank is licensed by the Bank of Ghana. Deposits protected by the Ghana Deposit Protection Scheme.
+    This is a sample statement for demonstration, not a valid bank statement. Balances are simulated and exclude pending items.
+    DEMONSTRATION ONLY — simulated transactions and balances. Not proof of funds; no deposit protection or banking licence is represented.
   </footer>
 </body></html>`
 }

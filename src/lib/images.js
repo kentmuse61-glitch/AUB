@@ -55,6 +55,12 @@ export const IMAGES = {
 
 /** Route → scene + caption. Order matters: longest prefix wins. */
 const ROUTE_PHOTOS = [
+  ['/admin/security', 'security', 'Oversight with accountability.', 'Staff audit · Session controls · Risk review'],
+  ['/admin/ledger', 'statement', 'Every entry, reviewed with care.', 'Read-only ledger · Review flags · Exports'],
+  ['/admin/cards', 'card', 'Controls that protect the customer.', 'Freeze · Restore · Cancel'],
+  ['/admin/credit', 'shop', 'Responsible capital, clear decisions.', 'Loan and mortgage review pipeline'],
+  ['/admin/customers', 'team', 'Know your customers. Protect their trust.', 'Identity review · KYC · Customer access'],
+  ['/admin', 'desk', 'One workspace. Clear oversight.', 'AUB Bank · Staff demonstration'],
   ['/accounts', 'desk', 'Every account, one clear picture.', 'Current · Savings · Domiciliary · SME'],
   ['/transfer', 'market', 'Money that moves like Accra does.', 'AUB-to-AUB settles in seconds'],
   ['/transactions', 'statement', 'A ledger you can actually read.', 'Search, export, repeat, dispute'],
@@ -71,7 +77,7 @@ const ROUTE_PHOTOS = [
   ['/login', 'heroAuth', 'Welcome back.', ''],
   ['/verify-otp', 'heroAuth', 'One code, and you are in.', ''],
   ['/forgot-pin', 'heroAuth', 'It happens. Reset in a minute.', ''],
-  ['/', 'team', 'Built in Accra, for Ghana.', 'Licensed by the Bank of Ghana'],
+  ['/', 'team', 'Built in Accra, for Ghana.', 'Banking demonstration · No real funds'],
 ]
 
 /**

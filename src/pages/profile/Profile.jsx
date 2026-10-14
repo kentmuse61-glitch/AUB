@@ -135,9 +135,9 @@ export default function Profile() {
     setSaving(true)
     try {
       const res = await upgradeKyc(user.id, kycTier + 1)
-      setKyc(res.kycTier, 'verified')
-      useAuthStore.getState().updateUser({ kycTier: res.kycTier })
-      toast.success(`Upgraded to ${KYC_TIERS[res.kycTier].name}`, `Your new limit is GHS ${res.limit.toLocaleString()}.`)
+      setKyc(res.kycTier, res.kycStatus)
+      useAuthStore.getState().updateUser({ pendingTier: res.pendingTier })
+      toast.success('Upgrade submitted for staff review', { description: 'Your current limits remain in place until an administrator approves the request.' })
       setKycModal(false)
     } catch (error) {
       toast.error('Upgrade failed', error.message)
@@ -206,7 +206,7 @@ export default function Profile() {
               <Badge tone="gold" size="lg">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden /> {tier.name} · {tier.label}
               </Badge>
-              <StatusBadge status="verified" />
+              <StatusBadge status={user.kycStatus || 'verified'} />
               {credit ? (
                 <Badge tone="outline" size="lg">
                   Credit score {credit.score} · {credit.band}
@@ -257,8 +257,8 @@ export default function Profile() {
               <KeyValue label="Status" value={<StatusBadge status="verified" />} />
             </dl>
             {nextTier && kycTier < 3 ? (
-              <Button className="w-full" variant="outline" onClick={() => setKycModal(true)}>
-                Upgrade to {nextTier.name} — GHS {nextTier.limit.toLocaleString()} limit
+              <Button className="w-full" variant="outline" disabled={Boolean(user.pendingTier)} onClick={() => setKycModal(true)}>
+                {user.pendingTier ? `Tier ${user.pendingTier} upgrade awaiting staff review` : `Upgrade to ${nextTier.name} — GHS ${nextTier.limit.toLocaleString()} limit`}
                 <ChevronRight className="h-4 w-4" aria-hidden />
               </Button>
             ) : (
