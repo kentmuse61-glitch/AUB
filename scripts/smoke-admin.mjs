@@ -96,6 +96,8 @@ for (const [label, route] of routes) {
     assert.equal(/AUB\s+Flash|aubflash/i.test(main), false)
     const image = page.locator('main img').first()
     await image.waitFor()
+    // A route may render before its lazily loaded CDN photo finishes decoding.
+    await page.waitForFunction(() => { const img = document.querySelector('main img'); return Boolean(img?.complete && img.naturalWidth > 0) }, null, { timeout: 15000 })
     assert.equal(await image.evaluate((img) => img.complete && img.naturalWidth > 0), true)
   })
 }

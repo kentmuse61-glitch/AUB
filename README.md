@@ -287,6 +287,12 @@ The production home is a Render static site driven entirely by the Render API
 - `render.yaml` in this repo mirrors all of the above for Blueprint installs
   on any other Render workspace.
 
+Render/CDN HTML can remain on the prior release for up to five minutes. Before
+post-deploy tests, ensure `/`, `/login` and `/admin` serve the same new hashed
+JavaScript entry. A mixed rollout can otherwise reload an older application
+version while switching profiles. Images are lazy-loaded; the browser suite waits
+for actual image decoding instead of assuming a fixed 450 ms CDN response.
+
 Post-deploy verification from this repo:
 
 ```bash
