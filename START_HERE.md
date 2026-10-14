@@ -1,0 +1,144 @@
+# Connect your AUB accounts — no new paid hosting
+
+## What is ready
+
+- Public AUB homepage, privacy/terms pages, and support.
+- WhatsApp Business support: **+233 53 909 6310**.
+- An automated **website** assistant with human handoff.
+- Supabase sign-in, email verification, owner MFA, customer review, an internal-credit ledger, requests, transfers, advances, credit returns and account support conversations.
+- Database security setup designates **tlbutly@gmail.com** as the owner **only after email verification**. Owner operations additionally require an authenticator code.
+
+**What is not connected yet:** your Supabase project and real email delivery. Registration and sign-in remain closed. There are no shared sample accounts, admin PINs, fabricated OTPs, preset balances or usable payment cards.
+
+AUB credits are **non-redeemable internal accounting units with no cash value**. Deposits/top-ups allocate units; withdrawals return units. Do not accept or send real money through this system.
+
+---
+
+## 1. Create your project
+
+1. Open **https://supabase.com/dashboard**.
+2. Sign up using **tlbutly@gmail.com** so you control the project and receive its setup messages.
+3. Create a **Free** project named **AUB**. Do not select a paid plan unless you choose to do so later.
+4. Choose an appropriate available region and save the database password privately in your password manager. **Do not send it in chat.**
+5. Wait for the project to finish provisioning.
+
+No project or paid resource has been created by the assistant on your behalf.
+
+## 2. Apply the database setup
+
+In your Supabase project:
+
+1. Open **SQL Editor → New query**.
+2. Open this project file:
+
+   **`supabase/migrations/202610140001_aub_accounts.sql`**
+
+3. Copy the complete file, paste it into the editor, and click **Run**.
+
+Use a new project or review the migration before applying it to an existing one. It creates only `aub_` account tables/functions and the private `aub_private` schema. No sample customer or balance is inserted. Registration stays closed by default.
+
+The migration adds database access policies, role-checked functions, balanced ledger posting, anti-overdraft checks, retry protection, customer approval, credit requests and private support messages. Direct customer writes to balances, roles or audit records are not granted.
+
+## 3. Send only the public connection settings
+
+Open your project's **Connect** dialog (or **Settings → API**).
+
+Send these two values:
+
+```text
+Project URL: https://YOUR-PROJECT.supabase.co
+Public publishable key: sb_publishable_...
+```
+
+The older **anon** key is also supported. Do **not** send any of these:
+
+- `sb_secret_...` or a service-role key
+- database password or connection string
+- your Gmail password
+- SMTP password or private API credentials
+
+The project URL and publishable key are intentionally public. They do not grant staff power: database permissions do. I can then configure the existing Render site with:
+
+```text
+VITE_SUPABASE_URL
+VITE_SUPABASE_PUBLISHABLE_KEY
+```
+
+Only these public settings enter the website bundle. The build rejects private Supabase keys.
+
+## 4. Configure account URLs and real email verification
+
+In **Authentication → URL Configuration**, set:
+
+```text
+Site URL: https://aub-bank.onrender.com/auth/callback
+Redirect URLs:
+  https://aub-bank.onrender.com/auth/callback
+  https://aub-bank.onrender.com/reset-password
+```
+
+Keep **Confirm email enabled** and require a strong account password (at least 12 characters). Configure authenticator/TOTP enrollment and verification in the MFA settings.
+
+**Before accepting outside customers, configure custom SMTP in Supabase.** Its default email sender is restricted to project-team addresses, is heavily rate-limited, and is not intended for public customer authentication. It may be enough for your first owner invitation if this Gmail address is a project-team member; it is not enough to promise delivery to real external users.
+
+Choose a transactional email provider you control and enter its private SMTP credentials **directly in Supabase's Authentication → SMTP settings**, not in this chat or frontend code. Provider fees, free-tier limits and sender-domain verification are your choice. No additional paid email service has been activated.
+
+Official instructions:
+- https://supabase.com/docs/guides/auth/auth-smtp
+- https://supabase.com/docs/guides/auth/auth-mfa
+
+Test verification and password recovery with an external address before opening registration. Configure email rate limits and abuse protection. Do not disable email confirmation to work around delivery problems.
+
+## 5. Activate your owner account
+
+After the site's public project settings are connected:
+
+1. In **Authentication → Users**, invite **tlbutly@gmail.com**.
+2. Open the actual invitation email in your Gmail inbox. This proves mailbox access; simply typing the address never grants ownership.
+3. The link opens the AUB callback page. Set a new, unique **AUB account password**—not your Gmail password.
+4. Continue to **https://aub-bank.onrender.com/admin**.
+5. Choose **Set up my authenticator**, scan the QR with your authenticator app, and enter its current six-digit code.
+6. Owner records and controls unlock only after the provider verifies that code.
+
+If this email already has a verified Supabase Auth user in the project, the migration bootstraps its owner role. If an invitation encounters an existing account, use the actual password-recovery email rather than inventing another owner account or manually bypassing verification.
+
+Keep access to your Supabase project and arrange recovery for your authenticator before launch. Losing the factor requires controlled recovery through the project operator; there is no public backdoor PIN.
+
+## 6. Open registration only when ready
+
+In **Owner → Settings**, open customer registration after:
+
+- owner sign-in and MFA work;
+- external verification and password-recovery emails arrive;
+- database permission checks and customer isolation have been tested in your project;
+- backups/recovery, capacity, support and monitoring are appropriate;
+- the operator's business/privacy information and any applicable legal requirements have been reviewed.
+
+A Supabase Free project is a starting point, not a bank-grade uptime or backup guarantee. Review its actual plan limits before relying on it for public accounts.
+
+Customers verify their email, then remain **pending** until you approve them. Approval creates a zero-balance internal-credit account. You can issue internal units to the treasury, allocate them to approved users, decide credit requests, and reply to their account support conversations.
+
+No browser-stored records from the old app are imported or trusted as real balances or roles.
+
+## WhatsApp: what works now
+
+The public button opens **https://wa.me/233539096310** with a generic greeting. Website assistant conversations are not automatically forwarded there.
+
+The automated guidance runs **on the website**. Replies inside the WhatsApp Business phone app are handled there. A full automated WhatsApp bot requires an approved WhatsApp Business Platform/Cloud API provider and server-side credentials. That connection has not been created, and no messaging fees have been authorized.
+
+---
+
+## Verification
+
+```bash
+npm ci
+npm run lint
+npm test                 # PostgreSQL permission/ledger tests, isolated from real customer data
+npm run build
+npm run preview
+npm run smoke             # public homepage + closed-registration/security gates
+```
+
+The SQL test database contains test fixtures only. There is no test-data or credential fallback in the public application.
+
+**Current activation status: homepage and support ready; private account services await your project and authentication setup.**

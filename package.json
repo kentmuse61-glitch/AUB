@@ -1,19 +1,19 @@
 {
   "name": "aub-bank",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "lint": "oxlint",
-    "smoke": "node scripts/smoke.mjs",
-    "verify": "npm run lint && npm run test:admin && npm run build && npm run smoke -- --with-signup --skip-idle && npm run smoke:admin",
-    "smoke:admin": "node scripts/smoke-admin.mjs",
-    "test:admin": "node scripts/admin-unit.mjs"
+    "test": "node scripts/test-ledger.mjs",
+    "smoke": "node scripts/smoke-portal.mjs",
+    "verify": "npm run lint && npm test && npm run build && npm run smoke"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.109.0",
     "@tanstack/react-query": "^5.104.1",
     "clsx": "^2.1.1",
     "framer-motion": "^14.0.0",
@@ -27,6 +27,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.10",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",

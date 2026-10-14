@@ -4,11 +4,11 @@ import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 
-import App from './App.jsx'
-import { startDemoSync } from './lib/demoSync.js'
+import App from './portal/PortalApp.jsx'
+import { removeLegacyState } from './portal/lib/session.js'
 import './styles/globals.css'
 
-startDemoSync()
+removeLegacyState()
 
 const queryClient = new QueryClient({
   defaultOptions: {

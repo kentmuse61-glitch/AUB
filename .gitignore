@@ -28,3 +28,7 @@ aub-flash-dist.zip
 shot-*.png
 
 aub-bank-dist.zip
+
+.env
+.env.*
+!.env.example
