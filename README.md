@@ -70,3 +70,5 @@ The website verification route is `/verify`. Login/signup/recovery copy was simp
 Use **AUB_AUTH_EMAIL_SETUP.html** (local copy helper) and **supabase/email-templates/README.md**. Full external email delivery and real inbox verification must be tested after saving the hosted templates. Automated tests never create a user or send email and do not claim to verify real inbox delivery.
 
 `npm run smoke:branding -- [baseURL]` checks concise copy, layouts, form safety, missing/invalid branded links, no auto-consumption and controlled error handling. Its test token and mocked provider response are isolated QA fixtures, not runtime authentication shortcuts.
+
+Email requests retain the existing `/auth/callback` return target for compatibility until the operator saves the hosted templates. The new AUB templates independently use `/verify` and the real token hash; this avoids making existing mail flows depend on a not-yet-updated redirect allowlist.

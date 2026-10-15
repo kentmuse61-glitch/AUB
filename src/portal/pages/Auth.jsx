@@ -74,7 +74,9 @@ export default function Auth() {
         replace
       />
     );
-  const verifyUrl = () => `${location.origin}/verify`;
+  // Preserve the already-supported return target until hosted email templates are saved.
+  // Branded templates independently link to /verify with their one-time TokenHash.
+  const verifyUrl = () => `${location.origin}/auth/callback`;
   const submit = async (e) => {
     e.preventDefault();
     setError("");
