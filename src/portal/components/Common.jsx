@@ -30,9 +30,9 @@ export function SetupNotice({ title = "Account access is being connected" }) {
       >
         <p className="text-xs font-semibold">Why you cannot log in yet</p>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          No connected authentication project or verified owner account exists
-          for this site yet. Designating an email address is not account
-          activation.
+          Account services could not be verified in this session. The project
+          may need configuration, database setup or a connection retry. A
+          designated email by itself is not a verified AUB account.
         </p>
         <ol className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
           <li>1. Create your free Supabase project.</li>

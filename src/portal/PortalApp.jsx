@@ -77,6 +77,7 @@ export default function PortalApp() {
             {[
               "/login",
               "/signup",
+              "/owner-setup",
               "/forgot-password",
               "/reset-password",
               "/auth/callback",

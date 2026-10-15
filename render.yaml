@@ -131,3 +131,6 @@ services:
       - path: /training
         name: Cache-Control
         value: no-store, max-age=0, s-maxage=0
+      - path: /owner-setup
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0

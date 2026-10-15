@@ -9,6 +9,7 @@ const BASE = (
   args.find((arg) => !arg.startsWith("--")) || "http://localhost:4190"
 ).replace(/\/$/, "");
 const shots = args.includes("--screenshots");
+const CONNECTED = args.includes("--connected");
 const root = path.join(homedir(), ".cache/ms-playwright");
 const folder = fs
   .readdirSync(root)
@@ -47,6 +48,7 @@ const publicRoutes = [
   "/",
   "/login",
   "/signup",
+  "/owner-setup",
   "/support",
   "/privacy",
   "/terms",
@@ -112,13 +114,31 @@ await step(
   },
 );
 await step(
-  "unconfigured sign-in and registration collect no customer details",
+  CONNECTED
+    ? "connected sign-in is available while public customer registration stays closed"
+    : "unconfigured sign-in and registration collect no customer details",
   async () => {
-    for (const route of ["/login", "/signup"]) {
-      await page.goto(BASE + route, { waitUntil: "networkidle" });
+    if (CONNECTED) {
+      await page.goto(BASE + "/login", { waitUntil: "networkidle" });
+      await page.getByLabel("AUB password", { exact: true }).waitFor();
+      assert.ok(
+        (await page.locator("main").innerText()).includes(
+          "Secure account database connected",
+        ),
+      );
+      assert.equal(
+        await page.getByLabel("Email address", { exact: true }).inputValue(),
+        "",
+      );
+      assert.ok(
+        await page
+          .getByRole("link", { name: "Activate owner account", exact: true })
+          .count(),
+      );
+      await page.goto(BASE + "/signup", { waitUntil: "networkidle" });
       await page
         .getByRole("heading", {
-          name: "Account access is being connected",
+          name: "Customer registration is currently closed",
           exact: true,
         })
         .waitFor();
@@ -130,11 +150,54 @@ await step(
           .count(),
         0,
       );
-      assert.ok(
-        (await page.locator("main").innerText()).includes(
-          "No personal information is collected",
-        ),
+      await page.goto(BASE + "/owner-setup", { waitUntil: "networkidle" });
+      await page
+        .getByLabel("Designated owner email", { exact: true })
+        .waitFor();
+      assert.equal(
+        await page
+          .getByRole("button", {
+            name: "Send owner verification email",
+            exact: true,
+          })
+          .isDisabled(),
+        true,
       );
+      assert.equal(
+        await page
+          .getByLabel("Create an AUB password", { exact: true })
+          .getAttribute("minlength"),
+        "12",
+      );
+      await page.goto(BASE + "/auth/callback", { waitUntil: "networkidle" });
+      await page
+        .getByRole("heading", {
+          name: "Open your AUB email link first",
+          exact: true,
+        })
+        .waitFor();
+      assert.equal(
+        await page.locator('main input[type="password"]').count(),
+        0,
+      );
+    } else {
+      for (const route of ["/login", "/signup"]) {
+        await page.goto(BASE + route, { waitUntil: "networkidle" });
+        await page
+          .getByRole("heading", {
+            name: "Account access is being connected",
+            exact: true,
+          })
+          .waitFor();
+        assert.equal(
+          await page
+            .locator(
+              'main input[type="email"],main input[type="password"],main input[type="tel"]',
+            )
+            .count(),
+          0,
+        );
+      }
     }
   },
 );

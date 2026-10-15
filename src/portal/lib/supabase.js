@@ -65,6 +65,18 @@ const messages = {
 };
 export function friendlyError(error) {
   const text = error?.message || String(error);
+  if (/email.*not confirmed/i.test(text))
+    return "Verify the AUB email before signing in. Use the link in your AUB confirmation email; never send it to chat or support.";
+  if (/invalid login credentials/i.test(text))
+    return "Email or AUB password not recognized. Your Supabase dashboard/Gmail password is not automatically an AUB password. Activate your owner account or use AUB password recovery.";
+  if (
+    /email address.*not authorized|email.*rate limit|rate.*email|over_email_send_rate_limit/i.test(
+      text,
+    )
+  )
+    return "The project could not send this email. Its default sender is team-address-only and rate-limited. Check Auth email delivery/SMTP, or wait before retrying; do not disable email confirmation.";
+  if (/database error saving new user/i.test(text))
+    return "The account could not be created. Public registration is closed; owner activation requires the designated owner email and an installed AUB schema.";
   return (
     Object.entries(messages).find(([code]) => text.includes(code))?.[1] || text
   );

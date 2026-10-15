@@ -4,7 +4,7 @@ A mobile-first public homepage and Supabase-backed account platform for **non-re
 
 ## Current status
 
-The homepage, WhatsApp Business link and automated website guidance are ready. The user has not created the Supabase project yet. **Registration and private sign-in are closed** until the project, database migration and authentication settings are connected. No paid resources have been provisioned.
+The homepage, WhatsApp Business link and automated website guidance are ready. The user has created the Supabase project and installed the migration. Live checks confirm schema version 1, required email confirmation and denied anonymous profile/owner access. **Sign-in and owner activation are available; public customer registration remains closed.** The owner must personally create/verify the application account and complete MFA. No owner signup/email/inference/private-data operation is executed by automated release tests. No paid resources have been provisioned.
 
 See **START_HERE.md** for the owner's activation steps.
 
@@ -19,11 +19,11 @@ See **START_HERE.md** for the owner's activation steps.
 - Actual model generation could not be verified in the sandbox because the model host returned a human-verification challenge. UI, consent, unsupported-device handling, failure reporting and guide behavior are tested; do not describe inference as verified on every device.
 - Upstream notices are included in **public/THIRD_PARTY_NOTICES.txt**.
 
-**`/training` is an explicit, public staff-evaluation workspace, not a private bank login.** The user selected staff-only evaluation and confirmed no authentication project was created. It uses fictional customer nicknames and local test funds only. Practice persona switching does not alter Supabase authentication or grant any real role.
+**`/training` is an explicit, public staff-evaluation workspace, not a private bank login.** The user selected staff-only cash-workflow evaluation. The separate private credit-account project is now connected, but that does not convert fictional evaluation records into real money or bank authorization. It uses fictional customer nicknames and local test funds only. Practice persona switching does not alter Supabase authentication or grant any real role.
 
 Practice flow: create fictional customer → approve access → record unique EVAL- receipt → approve deposit → switch to customer → request withdrawal/hold → staff approve (not paid) → reject/release or explicitly record simulated settlement. Methods and references are evaluation-only. No real cash is accepted, no real payout occurs and no data is posted to Supabase. Test exports are visibly marked. Integer cents, balanced postings, duplicate receipt/settlement prevention and hold consistency are checked; local storage is not a production ledger.
 
-`aub.staff-evaluation.v1` holds only these fictional local records. Never import them as real deposits or liabilities. Real customer/owner routes stay closed until the actual backend is connected and verified.
+`aub.staff-evaluation.v1` holds only these fictional local records. Never import them as real deposits or liabilities. Real customer/owner routes require their actual verified Auth session; the private project is now connected. Public customer registration remains closed and owner MFA is mandatory.
 
 ## Stack
 
@@ -69,7 +69,7 @@ The real account path has no shared admin PIN, displayed sign-in OTP, seeded acc
 
 Public:
 - `/` — homepage
-- `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/auth/callback`
+- `/signup`, `/login`, `/owner-setup`, `/forgot-password`, `/reset-password`, `/auth/callback`
 - `/support`, `/terms`, `/privacy`, `/security`
 
 Approved/pending customer account:
@@ -127,3 +127,22 @@ node scripts/smoke-portal.mjs https://aub-bank.onrender.com
 ```
 
 Do not represent AUB credits as Ghana cedis, bank deposits, redeemable currency or proof of real funds. Configure backups, recovery, email abuse protection, operational monitoring and the applicable legal/privacy requirements before accepting real users.
+
+## Connected owner activation
+
+`/owner-setup` allows the designated owner to create an application Auth account even while public customer registration is closed. The PostgreSQL signup trigger, not the URL or client metadata, checks which address can use that bootstrap path. It does not grant ownership before email confirmation; privileged operations still require MFA `aal2`.
+
+The form sends credentials directly to the configured Supabase Auth endpoint. Passwords are never provided to the assistant. No automated test submits a real signup or sends mail. Existing verified accounts are not assigned a new password by an activation retry.
+
+A private optional link-confirmation form accepts only HTTPS `/auth/v1/verify` links from this project's exact origin, then submits the one-time token hash to Supabase's `verifyOtp`. It never fetches a pasted arbitrary URL, logs it or stores it persistently. Invitation/recovery proofs lead to password setup. Email links must not be pasted into the robot or agent chat.
+
+Before public onboarding configure actual SMTP, project redirect URLs, anti-abuse limits and recovery. The default sender may reject external addresses or be rate-limited. Confirmation must not be disabled as a workaround.
+
+Connected release checks:
+
+```bash
+node scripts/smoke-portal.mjs https://aub-bank.onrender.com --connected
+node scripts/smoke-robot-training.mjs https://aub-bank.onrender.com --connected
+```
+
+These check connected unauthenticated UI and deny paths, not actual mailbox delivery or successful owner MFA. The owner must complete those private steps themselves.

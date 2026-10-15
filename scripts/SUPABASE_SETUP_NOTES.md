@@ -3,7 +3,7 @@
 Use START_HERE.md, not a pasted private key.
 
 The only browser configuration is the project URL and public publishable/anon key.
-The current site intentionally fails closed with neither configured.
+The project and schema are now connected with public configuration. Missing/invalid configuration still fails closed; owner identity and MFA must be completed by the owner.
 
 The SQL migration is the backend: Supabase Postgres RPCs plus RLS; no paid API server is required for this initial internal-credit scope.
 

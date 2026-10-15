@@ -9,6 +9,7 @@ const args = process.argv.slice(2),
     args.find((x) => !x.startsWith("--")) || "http://localhost:4190"
   ).replace(/\/$/, ""),
   shots = args.includes("--screenshots");
+const CONNECTED = args.includes("--connected");
 const root = path.join(homedir(), ".cache/ms-playwright"),
   dir = fs
     .readdirSync(root)
@@ -131,7 +132,7 @@ await check(
       .getByRole("button", { name: "Why can’t I log in?", exact: true })
       .click();
     await page
-      .getByText("authentication database has not been connected yet", {
+      .getByText("AUB application account—not just", {
         exact: false,
       })
       .waitFor();
@@ -148,7 +149,7 @@ await check(
       .click();
     await page.waitForURL(BASE + "/assistant");
     await page
-      .getByText("authentication database has not been connected yet", {
+      .getByText("AUB application account—not just", {
         exact: false,
       })
       .waitFor();
@@ -426,10 +427,23 @@ await check(
     assert.equal((await book()).tillCents, 60000);
     await page.goto(BASE + "/admin", { waitUntil: "networkidle" });
     await page.waitForURL(BASE + "/login");
-    await page
-      .getByText("Why you cannot log in yet", { exact: true })
-      .waitFor();
-    assert.equal(await page.locator('main input[type="password"]').count(), 0);
+    if (CONNECTED) {
+      await page.getByLabel("AUB password", { exact: true }).waitFor();
+      assert.equal(
+        await page
+          .getByRole("heading", { name: "Verify owner access", exact: true })
+          .count(),
+        0,
+      );
+    } else {
+      await page
+        .getByText("Why you cannot log in yet", { exact: true })
+        .waitFor();
+      assert.equal(
+        await page.locator('main input[type="password"]').count(),
+        0,
+      );
+    }
   },
 );
 for (const [name, width, height] of [

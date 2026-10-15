@@ -20,9 +20,10 @@ export const ARTICLES = [
       /log.?in|sign.?in|cannot enter|can.t enter|ceo|admin|owner|password|supabase|database|setup|connect.*account/i,
     ],
     answer:
-      "Your private login is unavailable because the authentication database has not been connected yet. Typing the owner email does not create or verify an account.\n\n**Shortest activation path:**\n1. Create your free Supabase project.\n2. Run the supplied AUB database setup SQL.\n3. Provide the Project URL and public publishable key, then verify the owner invitation email and set up an authenticator.\n\nNever share a Gmail password, database password, service-role key or verification code. You can use the separate staff evaluation workspace while setup is pending.",
+      "Private AUB access requires an AUB application account—not just a Supabase dashboard login or a typed owner email.\n\n**First owner sign-in:**\n1. Open **Activate owner account** and use the designated owner email.\n2. Choose your own AUB password, then verify the actual email sent by Supabase. If its return address is not configured, confirm your own AUB email link privately on that page.\n3. Sign in and complete the authenticator check before owner controls open.\n\nPublic customer registration remains closed until the verified owner opens it. Never send passwords, email confirmation links, private keys or verification codes to this robot or support. If account services are unavailable, check the project configuration and AUB SQL setup.",
     actions: [
-      { label: "Login & setup help", href: "/login#setup" },
+      { label: "Activate owner account", href: "/owner-setup" },
+      { label: "Login & setup help", href: "/login" },
       { label: "Use staff evaluation", href: "/training" },
     ],
   },
@@ -119,7 +120,7 @@ export const ARTICLES = [
 ];
 
 export function sensitiveInput(text) {
-  return /\b\d{13,19}\b|GHA-\d|(?:password|otp|pin|secret|api.key)\s*[:=]\s*\S+|sb_secret_|github_pat_/i.test(
+  return /\b\d{13,19}\b|GHA-\d|(?:password|otp|pin|secret|api.key)\s*[:=]\s*\S+|sb_secret_|github_pat_|[?&#](?:token|token_hash|access_token|refresh_token|code)=/i.test(
     text,
   );
 }
@@ -204,6 +205,7 @@ export function safeChatHref(value) {
     "/training",
     "/assistant",
     "/login",
+    "/owner-setup",
     "/signup",
     "/support",
     "/security",
