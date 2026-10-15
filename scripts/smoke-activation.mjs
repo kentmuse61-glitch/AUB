@@ -81,9 +81,9 @@ try {
     async () => {
       await page.goto(BASE + "/login", { waitUntil: "networkidle" });
       await page.getByLabel("Email address", { exact: true }).waitFor();
-      await page.getByLabel("Password", { exact: true }).waitFor();
+      await page.getByLabel("AUB password", { exact: true }).waitFor();
       assert.equal(
-        await page.getByLabel("Password", { exact: true }).inputValue(),
+        await page.getByLabel("AUB password", { exact: true }).inputValue(),
         "",
       );
       assert.equal(
@@ -101,7 +101,7 @@ try {
     "owner guidance targets this project and the current website callback",
     async () => {
       await page
-        .getByText("First owner sign-in? Finish the invitation setup", {
+        .getByText("Email return URLs and dashboard invitations", {
           exact: true,
         })
         .click();
@@ -126,7 +126,7 @@ try {
       await page.goto(BASE + "/signup", { waitUntil: "networkidle" });
       await page
         .getByRole("heading", {
-          name: "Account requests are currently closed",
+          name: "Customer registration is currently closed",
           exact: true,
         })
         .waitFor();
@@ -145,7 +145,7 @@ try {
         await page.goto(BASE + route, { waitUntil: "networkidle" });
         await page
           .getByRole("heading", {
-            name: "Open your verified email link first",
+            name: "Open your AUB email link first",
             exact: true,
           })
           .waitFor();

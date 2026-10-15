@@ -10,6 +10,17 @@
 
 The database setup does **not** create a password or prove ownership of your email address. We have not signed in to your owner account, read your inbox or verified an authenticator for you.
 
+## Fastest first-owner activation
+
+1. Open **https://aub-bank.onrender.com/owner-setup**.
+2. Enter **tlbutly@gmail.com**, your name, and a new unique **AUB application password** of at least 12 characters. Do not enter your Gmail or Supabase dashboard password. Accept the terms and request the actual verification email.
+3. Confirm that email. If its return URL is not configured, privately paste your own AUB confirmation link into **Confirm an AUB email link** on that website—not in this chat. The site validates this project's exact confirmation endpoint and Supabase must still verify the token.
+4. Sign in using your AUB password and complete the authenticator check.
+
+If the account already exists, activation does not replace its password. Use the existing AUB password or the genuine recovery email. No automated release check creates an owner account, sends email or verifies a mailbox for you.
+
+The dashboard settings below are recommended for normal email return URLs and are also an alternative way to invite the owner.
+
 ## 1. Set the email return URLs
 
 Open:

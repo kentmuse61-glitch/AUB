@@ -20,9 +20,10 @@ export const ARTICLES = [
       /log.?in|sign.?in|cannot enter|can.t enter|ceo|admin|owner|password|supabase|database|setup|connect.*account/i,
     ],
     answer:
-      "Your private login is unavailable because the authentication database has not been connected yet. Typing the owner email does not create or verify an account.\n\n**Shortest activation path:**\n1. Create your free Supabase project.\n2. Run the supplied AUB database setup SQL.\n3. Provide the Project URL and public publishable key, then verify the owner invitation email and set up an authenticator.\n\nNever share a Gmail password, database password, service-role key or verification code. You can use the separate staff evaluation workspace while setup is pending.",
+      "Private AUB access requires an AUB application account—not just a Supabase dashboard login or a typed owner email.\n\n**First owner sign-in:**\n1. Open **Activate owner account** and use the designated owner email.\n2. Choose your own AUB password, then verify the actual email sent by Supabase. If its return address is not configured, confirm your own AUB email link privately on that page.\n3. Sign in and complete the authenticator check before owner controls open.\n\nPublic customer registration remains closed until the verified owner opens it. Never send passwords, email confirmation links, private keys or verification codes to this robot or support. If account services are unavailable, check the project configuration and AUB SQL setup.",
     actions: [
-      { label: "Login & setup help", href: "/login#setup" },
+      { label: "Activate owner account", href: "/owner-setup" },
+      { label: "Login & setup help", href: "/login" },
       { label: "Use staff evaluation", href: "/training" },
     ],
   },
@@ -119,7 +120,7 @@ export const ARTICLES = [
 ];
 
 export function sensitiveInput(text) {
-  return /\b\d{13,19}\b|GHA-\d|(?:password|otp|pin|secret|api.key)\s*[:=]\s*\S+|sb_secret_|github_pat_/i.test(
+  return /\b\d{13,19}\b|GHA-\d|(?:password|otp|pin|secret|api.key)\s*[:=]\s*\S+|sb_secret_|github_pat_|[?&#](?:token|token_hash|access_token|refresh_token|code)=/i.test(
     text,
   );
 }
@@ -193,16 +194,15 @@ export function groundReply(text, previousArticle, connection) {
   if (docs[0].id === "login" && connection?.connected) {
     return {
       text:
-        "The **AUB database is connected**. Sign-in now uses your actual registered AUB account, not a practice persona or a shared CEO PIN.\n\nIf this is the first owner sign-in:\n1. Set the project’s Site URL and allowed redirect URLs to the AUB callback and password-recovery pages.\n2. Invite the designated owner email from Supabase Authentication → Users.\n3. Open the actual invitation email, set a unique AUB password, and verify an authenticator in the owner console.\n\nDatabase setup alone does not create or verify an owner account. If your account already exists, use its password or the genuine recovery email. Never share Gmail passwords, private keys or verification codes. Customer registration remains " +
+        "The **AUB database is connected**. Private access requires an **AUB application account—not just** a Supabase dashboard login or a typed email.\n\n**First owner sign-in:**\n1. Open **Activate owner account** and use the designated owner email.\n2. Choose a unique AUB password—not your Gmail password—and verify the actual confirmation email sent by Supabase. If its return address is unconfigured, confirm your own AUB link privately on that page.\n3. Sign in and complete the authenticator check before owner controls open.\n\nDatabase setup alone does not create or verify an owner account. If it already exists, use its existing AUB password or the genuine recovery email. Never send passwords, confirmation links, private keys or verification codes to this robot or support. Customer registration remains " +
         (connection.registration_open
           ? "subject to verified email and owner approval."
           : "closed by the owner."),
       articleId: "login",
-      sources: [
-        { title: "Private sign-in and owner invitation", href: "/login#setup" },
-      ],
+      sources: [{ title: "Why private login is closed", href: "/login#setup" }],
       actions: [
-        { label: "Open sign-in & owner setup", href: "/login#setup" },
+        { label: "Activate owner account", href: "/owner-setup" },
+        { label: "Sign in", href: "/login" },
         { label: "Use staff evaluation", href: "/training" },
       ],
     };
@@ -221,6 +221,7 @@ export function safeChatHref(value) {
     "/training",
     "/assistant",
     "/login",
+    "/owner-setup",
     "/signup",
     "/support",
     "/security",

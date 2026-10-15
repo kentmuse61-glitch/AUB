@@ -6,13 +6,10 @@ import { homedir } from "node:os";
 
 const args = process.argv.slice(2),
   BASE = (
-    args.find((x) => !x.startsWith("--")) || "http://localhost:4173"
+    args.find((x) => !x.startsWith("--")) || "http://localhost:4190"
   ).replace(/\/$/, ""),
   shots = args.includes("--screenshots");
 const CONNECTED = args.includes("--connected");
-const LOGIN_EXPLANATION = CONNECTED
-  ? "AUB database is connected"
-  : "authentication database has not been connected yet";
 const root = path.join(homedir(), ".cache/ms-playwright"),
   dir = fs
     .readdirSync(root)
@@ -135,7 +132,7 @@ await check(
       .getByRole("button", { name: "Why can’t I log in?", exact: true })
       .click();
     await page
-      .getByText(LOGIN_EXPLANATION, {
+      .getByText("AUB application account—not just", {
         exact: false,
       })
       .waitFor();
@@ -152,18 +149,13 @@ await check(
       .click();
     await page.waitForURL(BASE + "/assistant");
     await page
-      .getByText(LOGIN_EXPLANATION, {
+      .getByText("AUB application account—not just", {
         exact: false,
       })
       .waitFor();
     assert.ok(
       await page
-        .getByRole("link", {
-          name: CONNECTED
-            ? "Private sign-in and owner invitation"
-            : "Why private login is closed",
-          exact: true,
-        })
+        .getByRole("link", { name: "Why private login is closed", exact: true })
         .count(),
     );
     const input = page.getByRole("textbox", {
@@ -436,10 +428,12 @@ await check(
     await page.goto(BASE + "/admin", { waitUntil: "networkidle" });
     await page.waitForURL(BASE + "/login");
     if (CONNECTED) {
-      await page.getByLabel("Email address", { exact: true }).waitFor();
+      await page.getByLabel("AUB password", { exact: true }).waitFor();
       assert.equal(
-        await page.getByLabel("Password", { exact: true }).inputValue(),
-        "",
+        await page
+          .getByRole("heading", { name: "Verify owner access", exact: true })
+          .count(),
+        0,
       );
     } else {
       await page

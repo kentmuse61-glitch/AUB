@@ -66,9 +66,9 @@ export function SetupNotice({
       >
         <p className="text-xs font-semibold">Why you cannot log in yet</p>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          No connected authentication project or verified owner account exists
-          for this site yet. Designating an email address is not account
-          activation.
+          Account services could not be verified in this session. The project
+          may need configuration, database setup or a connection retry. A
+          designated email by itself is not a verified AUB account.
         </p>
         <ol className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
           <li>1. Create your free Supabase project.</li>
@@ -112,7 +112,7 @@ export function OwnerSetupGuide() {
       className="mt-6 rounded-2xl border border-border bg-card p-4"
     >
       <summary className="cursor-pointer text-sm font-semibold">
-        First owner sign-in? Finish the invitation setup
+        Email return URLs and dashboard invitations
       </summary>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         The database is connected. This does not create a password or prove

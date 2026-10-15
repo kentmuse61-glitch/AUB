@@ -33,4 +33,5 @@ aub-bank-dist.zip
 .env.*
 !.env.example
 
+# local activation copy helper (not a public application endpoint)
 AUB_DATABASE_SETUP.html

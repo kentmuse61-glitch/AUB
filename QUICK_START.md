@@ -22,19 +22,23 @@ This is public staff evaluation, not a verified bank login. **Use fictional nick
 
 No payout provider or actual bank account is used. Test records are saved only in your browser and can be reset. Exports are marked as evaluation.
 
-## Why your real admin/CEO login is closed
+## Finish your private owner activation
 
-The Supabase project and AUB schema are now connected. Designating **tlbutly@gmail.com** still does not create a password or prove mailbox ownership. See **OWNER_SIGN_IN.md** to configure callback URLs and complete the actual owner invitation and authenticator. The practice persona switch does not grant access to real customer records.
+Your Supabase project and AUB schema have now been checked: the account database responds, email confirmation is required, and anonymous customer/owner access is denied. Public customer registration remains closed.
 
-**For a fresh installation only (already completed for this project):**
+1. Open **https://aub-bank.onrender.com/owner-setup**.
+2. Use **tlbutly@gmail.com** and choose a new unique **AUB password**, at least 12 characters. This is not your Gmail or Supabase dashboard password. Accept the terms and send the verification email.
+3. Confirm the actual AUB email. If its return URL is unconfigured, privately paste your own AUB confirmation link into **Confirm an AUB email link** on that page. Never send it to chat or support. Only this project's actual link is accepted; it must still be verified by Supabase.
+4. Sign in at **https://aub-bank.onrender.com/login** with your AUB password.
+5. Set up an authenticator when prompted. Owner controls remain locked until its code is verified by Supabase and the database receives an `aal2` session.
 
-1. Create a **Free Supabase project** at https://supabase.com/dashboard.
-2. In its SQL Editor, run `supabase/migrations/202610140001_aub_accounts.sql` from this project.
-3. Send only the **Project URL** and **public publishable key**. Then complete the owner email invitation and authenticator setup.
+If you already have an AUB Auth account, use its existing password or **Forgot AUB password**; submitting activation does not replace an existing password. A Supabase dashboard login by itself is not an AUB app account.
 
-Do not share a Gmail/database password, service-role key, private API key or verification code. Full instructions, including email delivery, are in **START_HERE.md**.
+The assistant has not created an account, chosen a password, sent an email or verified mailbox ownership on your behalf. Do not send passwords, confirmation links, private keys or verification codes in chat.
 
-The connected account code currently represents non-redeemable AUB credits. Do not convert those records into real cash deposits. Real cash banking would require the proper authorized institution, a separately reviewed cash ledger, operational controls and connected settlement methods.
+Supabase's default sender is restricted and rate-limited. If your designated owner address is not an allowed project-team address, configure real SMTP or the project team's access in your own dashboard. Do not disable confirmation to get around delivery. Detailed email/redirect setup is in **START_HERE.md**.
+
+The connected account schema remains non-redeemable AUB credits, not real cash deposits. Staff evaluation is still fictional local data.
 
 ## Robot modes
 

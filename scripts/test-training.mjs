@@ -11,6 +11,8 @@ import {
   safeChatHref,
   sensitiveInput,
 } from "../src/portal/robot/knowledge.js";
+import { parseAubVerificationLink } from "../src/portal/lib/verification.js";
+
 let book = emptyTrainingBook(),
   passed = 0;
 const staff = { role: "staff" };
@@ -224,7 +226,7 @@ await test("the robot refuses balance changes and protects sensitive input", () 
   assert.match(groundReply("approve my account now").text, /cannot approve/);
   assert.match(
     groundReply("Why can I not log in as CEO?").text,
-    /database has not been connected/,
+    /AUB application account/,
   );
   assert.equal(sensitiveInput("password=my-secret"), true);
   assert.match(groundReply("password=my-secret").text, /will not send/);
@@ -244,7 +246,7 @@ await test("connected robot guidance does not claim the database is missing or a
   });
   assert.match(reply.text, /database is connected/);
   assert.doesNotMatch(reply.text, /database has not been connected/);
-  assert.match(reply.text, /actual invitation email/);
+  assert.match(reply.text, /actual confirmation email/);
   assert.match(reply.text, /does not create or verify an owner account/);
 });
 await test("model-rendered links cannot introduce arbitrary phishing or tracking URLs", () => {
@@ -254,5 +256,42 @@ await test("model-rendered links cannot introduce arbitrary phishing or tracking
   assert.equal(safeChatHref("/training"), "/training");
   assert.ok(safeChatHref("https://wa.me/233539096310"));
   assert.equal(safeChatHref("https://wa.me/11111111111"), null);
+});
+await test("email proof is accepted only for this project and never fetched as an arbitrary URL", () => {
+  const project = "https://example-project.supabase.co";
+  const token = "unit-test-token-hash-not-a-real-credential";
+  assert.deepEqual(
+    parseAubVerificationLink(
+      project + "/auth/v1/verify?token=" + token + "&type=signup",
+      project,
+    ),
+    { token_hash: token, type: "signup" },
+  );
+  assert.throws(() =>
+    parseAubVerificationLink(
+      "https://attacker.example/auth/v1/verify?token=" + token + "&type=signup",
+      project,
+    ),
+  );
+  assert.throws(() =>
+    parseAubVerificationLink(
+      "http://example-project.supabase.co/auth/v1/verify?token=" +
+        token +
+        "&type=signup",
+      project,
+    ),
+  );
+  assert.throws(() =>
+    parseAubVerificationLink(
+      project + "/auth/v1/verify?token=short&type=signup",
+      project,
+    ),
+  );
+  assert.throws(() =>
+    parseAubVerificationLink(
+      project + "/auth/v1/verify?token=" + token + "&type=unsupported",
+      project,
+    ),
+  );
 });
 console.log(`\n${passed} evaluation/robot checks passed.\n`);
