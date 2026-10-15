@@ -56,9 +56,13 @@ const check = async (name, fn) => {
   }
 };
 const book = () =>
-  page.evaluate(
-    () =>
-      JSON.parse(localStorage.getItem("aub.staff-evaluation.v1")).state.book,
+  page.evaluate(() =>
+    (() => {
+      const state = JSON.parse(
+        localStorage.getItem("aub.staff-evaluation.v1"),
+      ).state;
+      return state.books ? state.books[state.currency || "GHS"] : state.book;
+    })(),
   );
 const decision = async (reason) => {
   const d = page.getByRole("dialog");

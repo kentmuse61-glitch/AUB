@@ -82,7 +82,8 @@ export default function Support() {
         <ShieldCheck className="h-5 w-5 shrink-0 text-gold-600" />
         <p className="text-sm leading-relaxed text-muted-foreground">
           Do not send real money, bank details, government IDs or card numbers
-          to obtain AUB credits. Internal credits cannot be exchanged for cash.{" "}
+          to obtain GHS/USD test balances. Currency-denominated test funds
+          cannot be exchanged for cash.{" "}
           <Link to="/terms" className="font-semibold underline">
             Read the terms.
           </Link>

@@ -1,286 +1,325 @@
 import { useState } from "react";
-import { useLocation, Link, useOutletContext } from "react-router-dom";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  Download,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-} from "lucide-react";
+import { Link, useLocation, useOutletContext } from "react-router-dom";
+import { ArrowRight, Download, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useAction } from "../lib/usePortal.js";
 import { rpc } from "../lib/supabase.js";
-import { credit, date } from "../lib/config.js";
+import { money, CURRENCIES } from "../lib/currency.js";
+import { date } from "../lib/config.js";
 import { panel } from "../components/Common.jsx";
+import CurrencySelect from "../components/CurrencySelect.jsx";
+import CurrencyLedgerNotice from "../components/CurrencyLedgerNotice.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Input } from "../../components/ui/Input.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { downloadCsv } from "../../lib/exportCsv.js";
 
 export default function CustomerWorkspace() {
-  const { snapshot } = useOutletContext();
-  const path = useLocation().pathname;
-  if (path.endsWith("/transfer")) return <Transfer snapshot={snapshot} />;
-  if (path.endsWith("/requests")) return <Requests snapshot={snapshot} />;
-  if (path.endsWith("/transactions"))
-    return <Transactions rows={snapshot.transactions} />;
+  const { snapshot } = useOutletContext(),
+    path = useLocation().pathname;
+  const [currency, setCurrency] = useState("GHS");
   if (path.endsWith("/profile")) return <Profile profile={snapshot.profile} />;
-  return <Overview snapshot={snapshot} />;
-}
-function Overview({ snapshot }) {
-  const [hidden, setHidden] = useState(false);
-  const approved = snapshot.profile.status === "approved";
-  const outstanding = snapshot.advances.reduce(
-    (sum, a) => sum + Number(a.outstanding),
-    0,
+  const wallet = snapshot.wallets?.find((w) => w.currency === currency);
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          Ghana cedi (₵) and US dollar ($) accounts are separate. No automatic
+          exchange or real payout is connected.
+        </p>
+        <CurrencySelect value={currency} onChange={setCurrency} />
+      </div>
+      <CurrencyLedgerNotice ready={snapshot.currency_ready} />
+      {path.endsWith("/transfer") ? (
+        <Transfer
+          key={currency}
+          snapshot={snapshot}
+          wallet={wallet}
+          currency={currency}
+        />
+      ) : path.endsWith("/requests") ? (
+        <Requests key={currency} snapshot={snapshot} currency={currency} />
+      ) : path.endsWith("/transactions") ? (
+        <Transactions
+          rows={snapshot.transactions.filter((t) => t.currency === currency)}
+          currency={currency}
+        />
+      ) : (
+        <Overview snapshot={snapshot} wallet={wallet} currency={currency} />
+      )}
+    </div>
   );
+}
+function Overview({ snapshot, wallet, currency }) {
+  const [hidden, setHidden] = useState(false);
   return (
     <div className="space-y-5">
-      {!approved ? (
+      {snapshot.profile.status !== "approved" ? (
         <div className={panel}>
           <ShieldCheck className="h-6 w-6 text-gold-600" />
           <h2 className="mt-3 text-xl font-semibold">
             Your account is awaiting owner review
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Your email is verified. Credit access remains closed until your
-            account is approved. You can contact support and update your minimum
-            profile details.
+          <p className="mt-3 text-sm text-muted-foreground">
+            Currency account access remains closed until approval. You can
+            update contact details and use account support.
           </p>
         </div>
       ) : null}
-      <div className="relative overflow-hidden rounded-3xl bg-navy-800 p-6 text-white sm:p-8">
-        <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-gold-500/20 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-white/60">Available internal credits</p>
-            <button
-              aria-label={hidden ? "Show balance" : "Hide balance"}
-              onClick={() => setHidden((v) => !v)}
-              className="rounded-lg p-2 hover:bg-white/10"
-            >
-              {hidden ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
-                <Eye className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-          <p className="num mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            {hidden
-              ? "••••••"
-              : snapshot.wallet
-                ? credit(snapshot.wallet.balance)
-                : "Account not activated"}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {CURRENCIES.map((c) => {
+          const a = snapshot.wallets?.find((w) => w.currency === c.code);
+          return (
+            <div className={panel} key={c.code}>
+              <p className="text-xs font-medium text-muted-foreground">
+                {c.name} · {c.code}
+              </p>
+              <p className="num mt-3 text-2xl font-semibold">
+                {a ? money(a.balance, c.code) : "Account not activated"}
+              </p>
+              <p className="mt-2 text-[10px] text-warning">
+                Evaluation funds only
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      <div className="rounded-3xl bg-navy-800 p-6 text-white">
+        <div className="flex justify-between gap-3">
+          <p className="text-xs text-white/60">
+            Available {currency} test balance
           </p>
-          <p className="num mt-4 text-xs text-white/60">
-            {snapshot.wallet?.account_number ||
-              "An AUB account ID is created after approval"}
+          <button
+            onClick={() => setHidden((v) => !v)}
+            aria-label={hidden ? "Show balance" : "Hide balance"}
+            className="rounded-lg p-2 hover:bg-white/10"
+          >
+            {hidden ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+        <p className="num mt-3 text-3xl font-bold">
+          {hidden
+            ? "••••••"
+            : wallet
+              ? money(wallet.available, currency)
+              : "Currency account unavailable"}
+        </p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <p className="text-xs text-white/60">
+            Held: {wallet ? money(wallet.held, currency) : "—"}
           </p>
-          <p className="mt-2 text-2xs text-gold-300">
-            Non-redeemable · No cash value
+          <p className="num break-all text-xs text-white/60">
+            {wallet?.account_number ||
+              "Created after currency setup and approval"}
           </p>
         </div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          [
-            "Credit requests",
-            snapshot.requests.filter((r) => r.status === "pending").length,
-          ],
-          ["Credit advances outstanding", credit(outstanding)],
-          ["Recorded transactions", snapshot.transactions.length],
-        ].map(([label, value]) => (
-          <div key={label} className={panel}>
-            <p className="text-xs text-muted-foreground">{label}</p>
-            <p className="num mt-3 text-xl font-semibold">{value}</p>
-          </div>
-        ))}
+        <p className="mt-3 text-[10px] text-gold-300">
+          Test funds · no cash collection or payment is activated
+        </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Link
           to="/dashboard/transfer"
-          className={`${panel} flex items-center justify-between`}
+          className={`${panel} flex items-center justify-between text-sm font-semibold`}
         >
-          <span className="flex items-center gap-3 text-sm font-semibold">
-            <ArrowLeftRight className="h-5 w-5 text-gold-600" />
-            Transfer AUB credits
-          </span>
+          Transfer within a currency
           <ArrowRight className="h-4 w-4" />
         </Link>
         <Link
           to="/dashboard/requests"
-          className={`${panel} flex items-center justify-between`}
+          className={`${panel} flex items-center justify-between text-sm font-semibold`}
         >
-          <span className="text-sm font-semibold">
-            Request a top-up or credit return
-          </span>
+          Deposit / advance / withdrawal requests
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
-      <Transactions rows={snapshot.transactions.slice(0, 5)} compact />
+      <Transactions
+        rows={snapshot.transactions
+          .filter((t) => t.currency === currency)
+          .slice(0, 5)}
+        currency={currency}
+        compact
+      />
     </div>
   );
 }
-function Transfer({ snapshot }) {
-  const { execute, busy } = useAction();
-  const [recipient, setRecipient] = useState("");
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
-  const [resolved, setResolved] = useState(null);
-  const [error, setError] = useState("");
-  const [reference, setReference] = useState(null);
-  const [key, setKey] = useState(() => crypto.randomUUID());
-  const approved = snapshot.profile.status === "approved" && snapshot.wallet;
+function Transfer({ snapshot, wallet, currency }) {
+  const { execute, busy } = useAction(),
+    [recipient, setRecipient] = useState(""),
+    [amount, setAmount] = useState(""),
+    [note, setNote] = useState(""),
+    [resolved, setResolved] = useState(null),
+    [error, setError] = useState(""),
+    [posted, setPosted] = useState(null),
+    [key, setKey] = useState(() => crypto.randomUUID());
+  const allowed =
+    snapshot.currency_ready && snapshot.profile.status === "approved" && wallet;
   const lookup = async () => {
     setError("");
     try {
-      setResolved(await rpc("aub_lookup", { p_account: recipient }));
+      setResolved(
+        await rpc("aub_money_lookup", {
+          p_account: recipient,
+          p_currency: currency,
+        }),
+      );
     } catch (e) {
       setError(e.message);
-      setResolved(null);
-    }
-  };
-  const send = async (e) => {
-    e.preventDefault();
-    if (!resolved) return;
-    const result = await execute(
-      "aub_transfer",
-      {
-        p_account: resolved.account_number,
-        p_amount: amount,
-        p_note: note,
-        p_key: key,
-      },
-      "AUB credits transferred",
-    );
-    if (result.ok) {
-      setReference(result.data);
-      setKey(crypto.randomUUID());
-      setAmount("");
       setResolved(null);
     }
   };
   return (
     <section className={`${panel} max-w-2xl`}>
       <h2 className="text-base font-semibold">
-        Transfer to an approved AUB account
+        Transfer {currency} test funds
       </h2>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        Available: {credit(snapshot.wallet?.balance)}. Only internal units move;
-        no bank or Mobile Money transfer is made.
+      <p className="mt-2 text-xs text-muted-foreground">
+        Available: {wallet ? money(wallet.available, currency) : "Unavailable"}.
+        Recipient must have an approved account in the same currency. No FX or
+        real bank transfer occurs.
       </p>
-      {!approved ? (
-        <p className="mt-4 text-sm text-warning">
-          Your account must be approved first.
-        </p>
-      ) : null}
-      <form onSubmit={send} className="mt-5 space-y-4">
+      <form
+        className="mt-5 space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!resolved) return;
+          const r = await execute(
+            "aub_money_transfer",
+            {
+              p_account: resolved.account_number,
+              p_currency: currency,
+              p_amount: amount,
+              p_note: note,
+              p_key: key,
+            },
+            "Evaluation transfer posted",
+          );
+          if (r.ok) {
+            setPosted(r.data);
+            setKey(crypto.randomUUID());
+            setAmount("");
+            setResolved(null);
+          }
+        }}
+      >
         <Input
-          label="Recipient AUB account ID"
-          placeholder="AUB-0000100001"
+          label={`Recipient ${currency} account ID`}
           value={recipient}
           onChange={(e) => {
             setRecipient(e.target.value);
             setResolved(null);
           }}
           required
-          disabled={!approved}
+          disabled={!allowed}
         />
         <Button
-          variant="outline"
           size="sm"
+          variant="outline"
           onClick={lookup}
-          disabled={!approved || !recipient.trim()}
+          disabled={!allowed || !recipient}
         >
           Check recipient
         </Button>
         {resolved ? (
-          <p className="rounded-xl bg-success/10 p-3 text-sm">
-            Recipient: <strong>{resolved.name}</strong> ·{" "}
-            {resolved.account_number}
+          <p className="rounded-xl bg-success/10 p-3 text-xs">
+            {resolved.name} · {resolved.currency} · {resolved.account_number}
           </p>
         ) : null}
         <Input
-          label="Amount (AUB credits)"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          label={`Amount (${currency})`}
           type="number"
           min="0.01"
           max="10000000"
           step="0.01"
           required
-          disabled={!approved}
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          disabled={!allowed}
         />
         <Input
           label="Note (optional)"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={500}
-          disabled={!approved}
+          disabled={!allowed}
         />
         {error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-xs text-destructive">
             {error}
           </p>
         ) : null}
-        <Button type="submit" loading={busy} disabled={!approved || !resolved}>
-          Confirm credit transfer
+        <Button type="submit" disabled={!allowed || !resolved} loading={busy}>
+          Confirm {currency} test transfer
         </Button>
       </form>
-      {reference ? (
-        <p
-          role="status"
-          className="mt-5 break-all rounded-xl bg-success/10 p-3 text-xs"
-        >
-          Posted transaction: {reference}
+      {posted ? (
+        <p role="status" className="num mt-5 break-all text-xs text-success">
+          Posted evaluation transaction: {posted}
         </p>
       ) : null}
     </section>
   );
 }
-function Requests({ snapshot }) {
-  const { execute, busy } = useAction();
-  const [kind, setKind] = useState("topup");
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
-  const [key, setKey] = useState(() => crypto.randomUUID());
-  const approved = snapshot.profile.status === "approved";
-  const submit = async (e) => {
-    e.preventDefault();
-    const result = await execute(
-      "aub_submit_request",
-      { p_kind: kind, p_amount: amount, p_note: note, p_key: key },
-      "Request sent for owner review",
-    );
-    if (result.ok) {
-      setAmount("");
-      setNote("");
-      setKey(crypto.randomUUID());
-    }
-  };
+function Requests({ snapshot, currency }) {
+  const { execute, busy } = useAction(),
+    [kind, setKind] = useState("topup"),
+    [amount, setAmount] = useState(""),
+    [note, setNote] = useState(""),
+    [key, setKey] = useState(() => crypto.randomUUID());
+  const allowed =
+    snapshot.currency_ready && snapshot.profile.status === "approved";
+  const rows = snapshot.requests.filter((r) => r.currency === currency),
+    advances = snapshot.advances.filter((a) => a.currency === currency);
   return (
     <div className="space-y-5">
       <section className={panel}>
         <h2 className="text-base font-semibold">
-          Make an internal credit request
+          {currency} evaluation requests
         </h2>
-        <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-2">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Withdrawal requests hold available funds immediately. Approval is not
+          settlement. No real payout is connected.
+        </p>
+        <form
+          className="mt-4 grid gap-4 sm:grid-cols-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const r = await execute(
+              "aub_money_request",
+              {
+                p_kind: kind,
+                p_currency: currency,
+                p_amount: amount,
+                p_note: note,
+                p_key: key,
+              },
+              "Evaluation request sent for review",
+            );
+            if (r.ok) {
+              setAmount("");
+              setNote("");
+              setKey(crypto.randomUUID());
+            }
+          }}
+        >
           <label className="text-sm font-medium">
             Request type
             <select
+              className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3"
               value={kind}
               onChange={(e) => setKind(e.target.value)}
-              disabled={!approved}
-              className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
+              disabled={!allowed}
             >
-              <option value="topup">Top-up / internal deposit</option>
-              <option value="advance">AUB credit advance</option>
-              <option value="withdrawal">Withdrawal / return credits</option>
+              <option value="topup">Deposit / top-up test funds</option>
+              <option value="advance">Evaluation advance</option>
+              <option value="withdrawal">Withdrawal request / hold</option>
             </select>
           </label>
           <Input
-            label="Amount (AUB credits)"
+            label={`Amount (${currency})`}
             type="number"
             min="0.01"
             max="10000000"
@@ -288,116 +327,107 @@ function Requests({ snapshot }) {
             required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            disabled={!approved}
+            disabled={!allowed}
           />
           <Input
             label="Purpose / note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={500}
+            disabled={!allowed}
             containerClassName="sm:col-span-2"
-            disabled={!approved}
           />
           <div className="sm:col-span-2">
-            <Button type="submit" loading={busy} disabled={!approved}>
-              Send for owner approval
+            <Button type="submit" loading={busy} disabled={!allowed}>
+              Submit {currency} request
             </Button>
-            {!approved ? (
-              <p className="mt-3 text-xs text-warning">
-                Your account must be approved before credit requests are
-                available.
-              </p>
-            ) : null}
           </div>
         </form>
       </section>
       <section className={panel}>
-        <h2 className="text-base font-semibold">Your requests</h2>
+        <h2 className="text-base font-semibold">Requests in {currency}</h2>
         <div className="mt-4 space-y-3">
-          {snapshot.requests.length ? (
-            snapshot.requests.map((r) => (
-              <div
-                key={r.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border p-3"
-              >
-                <div>
-                  <p className="text-sm font-semibold capitalize">
-                    {r.kind} · {credit(r.amount)}
+          {rows.map((r) => (
+            <div
+              key={r.id}
+              className="flex flex-wrap justify-between gap-3 rounded-xl border border-border p-3"
+            >
+              <div>
+                <p className="text-sm font-semibold capitalize">
+                  {r.kind} · {money(r.amount, r.currency)}
+                </p>
+                <p className="mt-2 text-2xs text-muted-foreground">
+                  {date(r.created_at)} · {r.decision_reason}
+                </p>
+                {r.settlement_reference ? (
+                  <p className="mt-2 text-xs">
+                    Evaluation settlement: {r.settlement_reference}
                   </p>
-                  <p className="mt-1 text-2xs text-muted-foreground">
-                    {date(r.created_at)}
-                  </p>
-                  {r.decision_reason ? (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {r.decision_reason}
-                    </p>
-                  ) : null}
-                </div>
-                <Badge
-                  tone={
-                    r.status === "approved"
-                      ? "success"
-                      : r.status === "declined"
-                        ? "destructive"
-                        : "warning"
-                  }
-                >
-                  {r.status}
-                </Badge>
+                ) : null}
               </div>
-            ))
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No requests submitted.
-            </p>
-          )}
+              <Badge
+                tone={
+                  r.status === "settled"
+                    ? "success"
+                    : r.status === "declined"
+                      ? "destructive"
+                      : "warning"
+                }
+              >
+                {r.kind === "withdrawal" && r.status === "approved"
+                  ? "Approved · not paid"
+                  : r.status}
+              </Badge>
+            </div>
+          ))}
         </div>
+        {!rows.length ? (
+          <p className="mt-4 text-sm text-muted-foreground">
+            No currency requests available.
+          </p>
+        ) : null}
       </section>
       <section className={panel}>
         <h2 className="text-base font-semibold">
-          Outstanding internal advances
+          Outstanding evaluation advances · {currency}
         </h2>
-        {snapshot.advances.length ? (
-          snapshot.advances.map((a) => <Repayment key={a.id} advance={a} />)
-        ) : (
+        {advances.map((a) => (
+          <Repayment key={a.id} advance={a} />
+        ))}
+        {!advances.length ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            No internal credit advances.
+            No advances in this currency.
           </p>
-        )}
+        ) : null}
       </section>
     </div>
   );
 }
 function Repayment({ advance }) {
-  const { execute, busy } = useAction();
-  const [amount, setAmount] = useState("");
-  const [key, setKey] = useState(() => crypto.randomUUID());
+  const { execute, busy } = useAction(),
+    [amount, setAmount] = useState(""),
+    [key, setKey] = useState(() => crypto.randomUUID());
   return (
     <form
+      className="mt-4 grid items-end gap-3 border-t border-border pt-4 sm:grid-cols-[1fr_180px_auto]"
       onSubmit={async (e) => {
         e.preventDefault();
-        const result = await execute(
-          "aub_repay",
+        const r = await execute(
+          "aub_money_repay",
           { p_advance: advance.id, p_amount: amount, p_key: key },
-          "Credit repayment recorded",
+          "Evaluation repayment recorded",
         );
-        if (result.ok) {
+        if (r.ok) {
           setAmount("");
           setKey(crypto.randomUUID());
         }
       }}
-      className="mt-4 grid items-end gap-3 border-t border-border pt-4 sm:grid-cols-[1fr_180px_auto]"
     >
-      <div>
-        <p className="text-sm font-semibold">
-          Outstanding: {credit(advance.outstanding)}
-        </p>
-        <p className="mt-1 text-2xs text-muted-foreground">
-          Internal units, not a real-money loan.
-        </p>
-      </div>
+      <p className="text-sm font-semibold">
+        Outstanding: {money(advance.outstanding, advance.currency)}
+      </p>
       <Input
-        label="Repay credits"
+        label={`Repay (${advance.currency})`}
         type="number"
         min="0.01"
         max={advance.outstanding}
@@ -412,17 +442,19 @@ function Repayment({ advance }) {
         loading={busy}
         disabled={Number(advance.outstanding) === 0}
       >
-        Repay
+        Repay test advance
       </Button>
     </form>
   );
 }
-export function Transactions({ rows, compact = false }) {
+export function Transactions({ rows, compact = false, currency }) {
+  const currencies = [...new Set(rows.map((t) => t.currency))];
   return (
     <section className={panel}>
       <div className="flex flex-wrap justify-between gap-3">
         <h2 className="text-base font-semibold">
-          {compact ? "Recent activity" : "Your transaction records"}
+          {compact ? "Recent activity" : "Currency transaction records"}
+          {currency ? ` · ${currency}` : ""}
         </h2>
         {!compact ? (
           <Button
@@ -431,30 +463,54 @@ export function Transactions({ rows, compact = false }) {
             disabled={!rows.length}
             onClick={() =>
               downloadCsv(
-                "aub-credit-transactions.csv",
-                ["Time", "Reference", "Type", "Amount AUB credits", "Note"],
+                "aub-evaluation-currency-ledger.csv",
+                [
+                  "EVALUATION ONLY",
+                  "Time",
+                  "Reference",
+                  "Currency",
+                  "Type",
+                  "Signed amount",
+                  "Note",
+                ],
                 rows.map((t) => [
+                  "TEST FUNDS",
                   t.created_at,
                   t.reference,
+                  t.currency,
                   t.kind,
-                  Number(t.delta ?? t.amount),
+                  String(t.delta ?? t.amount),
                   t.note,
                 ]),
               )
             }
           >
-            <Download className="h-3.5 w-3.5" /> Export CSV
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
           </Button>
         ) : null}
       </div>
+      {currencies.length > 1 ? (
+        <p className="mt-2 text-xs text-warning">
+          Currencies are listed separately; no combined total or conversion is
+          calculated.
+        </p>
+      ) : null}
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[550px] text-left text-xs">
+        <table className="w-full min-w-[640px] text-left text-xs">
           <thead>
             <tr className="border-b border-border text-muted-foreground">
-              <th className="pb-3 pr-3 font-medium">Posted</th>
-              <th className="pb-3 pr-3 font-medium">Reference</th>
-              <th className="pb-3 pr-3 font-medium">Movement</th>
-              <th className="pb-3 text-right font-medium">AUB credits</th>
+              {[
+                "Posted",
+                "Reference",
+                "Currency",
+                "Movement",
+                "Signed amount",
+              ].map((title) => (
+                <th key={title} className="pb-3 pr-3 font-medium">
+                  {title}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -464,16 +520,16 @@ export function Transactions({ rows, compact = false }) {
                   {date(t.created_at)}
                 </td>
                 <td className="num py-3 pr-3">{t.reference}</td>
+                <td className="py-3 pr-3">
+                  <Badge tone="navy" size="sm">
+                    {t.currency}
+                  </Badge>
+                </td>
                 <td className="py-3 pr-3 capitalize">
                   {t.kind.replaceAll("_", " ")}
                 </td>
-                <td
-                  className={`num py-3 text-right font-semibold ${Number(t.delta) > 0 ? "text-success" : ""}`}
-                >
-                  {Number(t.delta ?? t.amount).toLocaleString("en-GH", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                <td className="num whitespace-nowrap py-3 text-right font-semibold">
+                  {money(t.delta ?? t.amount, t.currency)}
                 </td>
               </tr>
             ))}
@@ -481,25 +537,26 @@ export function Transactions({ rows, compact = false }) {
         </table>
       </div>
       {!rows.length ? (
-        <p className="py-6 text-sm text-muted-foreground">
-          No recorded credit movements.
+        <p className="py-5 text-sm text-muted-foreground">
+          No currency movements available.
         </p>
       ) : null}
     </section>
   );
 }
 function Profile({ profile }) {
-  const { execute, busy } = useAction();
-  const [name, setName] = useState(profile.full_name);
-  const [phone, setPhone] = useState(profile.phone || "");
+  const { execute, busy } = useAction(),
+    [name, setName] = useState(profile.full_name),
+    [phone, setPhone] = useState(profile.phone || "");
   return (
     <section className={`${panel} max-w-2xl`}>
       <h2 className="text-base font-semibold">Your minimum account details</h2>
       <p className="mt-2 text-xs text-muted-foreground">
-        Email and permission changes are not editable here. Do not submit
-        identity-document or payment-card information.
+        Email, account permissions and balances are not editable here. Do not
+        submit identity-document or card information.
       </p>
       <form
+        className="mt-5 space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           execute(
@@ -508,7 +565,6 @@ function Profile({ profile }) {
             "Profile details saved",
           );
         }}
-        className="mt-5 space-y-4"
       >
         <Input
           label="Full name"
@@ -526,7 +582,7 @@ function Profile({ profile }) {
           maxLength={25}
         />
         <Input label="Verified account email" value={profile.email} readOnly />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex gap-2">
           <Badge tone="navy">{profile.status}</Badge>
           <Badge tone="outline">{profile.role}</Badge>
         </div>

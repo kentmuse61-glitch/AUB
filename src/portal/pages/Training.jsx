@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
+import CurrencySelect from "../components/CurrencySelect.jsx";
 import { useTraining } from "../training/store.js";
 import { available, testMoney } from "../training/ledger.js";
 import { SupportingPhoto, panel } from "../components/Common.jsx";
@@ -26,8 +27,12 @@ import { downloadCsv } from "../../lib/exportCsv.js";
 import { date } from "../lib/config.js";
 
 export default function Training() {
-  const book = useTraining((s) => s.book),
-    actor = useTraining((s) => s.actor),
+  const currency = useTraining((s) => s.currency);
+  const setCurrency = useTraining((s) => s.setCurrency);
+  const books = useTraining((s) => s.books);
+  const book = books[currency];
+  const fmt = (value) => testMoney(value, currency);
+  const actor = useTraining((s) => s.actor),
     setActor = useTraining((s) => s.setActor),
     run = useTraining((s) => s.run),
     reset = useTraining((s) => s.reset);
@@ -99,6 +104,45 @@ export default function Training() {
           customer information, accept deposits or send real money through this
           workspace.
         </p>
+      </div>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-border bg-card p-4">
+        <div>
+          <p className="text-sm font-semibold">
+            Cedi and dollar practice accounts
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Separate GHS (₵) and USD ($) balances. No exchange rate or automatic
+            conversion is configured.
+          </p>
+        </div>
+        <CurrencySelect
+          label="Practice account currency"
+          value={currency}
+          onChange={(code) => {
+            setCurrency(code);
+            setDepositAmount("");
+            setWithdrawAmount("");
+            setReceipt(`EVAL-${code}-RCPT-001`);
+            setSettlement(`EVAL-${code}-PAYOUT-001`);
+            setConfirmReceipt(false);
+            setDialog(null);
+          }}
+        />
+      </div>
+      <div className="mb-5 grid gap-3 sm:grid-cols-2">
+        {["GHS", "USD"].map((code) => (
+          <div
+            key={code}
+            className="rounded-xl border border-border bg-card p-3"
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {code} test cash till
+            </p>
+            <p className="num mt-1 text-lg font-semibold">
+              {testMoney(books[code].tillCents, code)}
+            </p>
+          </div>
+        ))}
       </div>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -186,7 +230,7 @@ export default function Training() {
         <>
           <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              ["Practice cash till", testMoney(book.tillCents), Landmark],
+              ["Practice cash till", fmt(book.tillCents), Landmark],
               ["Fictional customers", String(book.customers.length), Users],
               ["Pending test receipts", String(pendingDeposits), Receipt],
               ["Unsettled withdrawals", String(pendingWithdrawals), Wallet],
@@ -316,7 +360,7 @@ export default function Training() {
                             Total · test
                           </dt>
                           <dd className="num mt-1 font-semibold">
-                            {testMoney(c.balanceCents)}
+                            {fmt(c.balanceCents)}
                           </dd>
                         </div>
                         <div>
@@ -324,7 +368,7 @@ export default function Training() {
                             Held · test
                           </dt>
                           <dd className="num mt-1 font-semibold">
-                            {testMoney(c.heldCents)}
+                            {fmt(c.heldCents)}
                           </dd>
                         </div>
                         <div>
@@ -332,7 +376,7 @@ export default function Training() {
                             Available · test
                           </dt>
                           <dd className="num mt-1 font-semibold">
-                            {testMoney(available(c))}
+                            {fmt(available(c))}
                           </dd>
                         </div>
                       </dl>
@@ -441,7 +485,7 @@ export default function Training() {
                     </select>
                   </label>
                   <Input
-                    label="Test cash amount (GHS)"
+                    label={`Test cash amount (${currency})`}
                     type="number"
                     min="0.01"
                     max="1000000"
@@ -488,7 +532,7 @@ export default function Training() {
                     >
                       <div className="flex flex-wrap justify-between gap-2">
                         <p className="text-sm font-semibold">
-                          {names[d.customerId]} · {testMoney(d.cents)}
+                          {names[d.customerId]} · {fmt(d.cents)}
                         </p>
                         <Badge
                           size="sm"
@@ -575,9 +619,7 @@ export default function Training() {
             ].map(([name, value]) => (
               <div key={name} className="rounded-xl bg-secondary p-4">
                 <p className="text-xs text-muted-foreground">{name}</p>
-                <p className="num mt-2 text-2xl font-semibold">
-                  {testMoney(value)}
-                </p>
+                <p className="num mt-2 text-2xl font-semibold">{fmt(value)}</p>
               </div>
             ))}
           </div>
@@ -596,7 +638,7 @@ export default function Training() {
             className="mt-5 grid items-end gap-3 sm:grid-cols-[1fr_auto]"
           >
             <Input
-              label="Practice withdrawal amount (GHS)"
+              label={`Practice withdrawal amount (${currency})`}
               type="number"
               min="0.01"
               max="1000000"
@@ -641,7 +683,7 @@ export default function Training() {
                 <div className="flex flex-wrap justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold">
-                      {names[r.customerId]} · {testMoney(r.cents)}
+                      {names[r.customerId]} · {fmt(r.cents)}
                     </p>
                     <p className="num mt-2 text-2xs text-muted-foreground">
                       {r.reference} · {date(r.createdAt)}
@@ -795,10 +837,10 @@ export default function Training() {
                         {names[e.account] || e.account}
                       </td>
                       <td className="num py-3 pr-3">
-                        {e.deltaCents > 0 ? testMoney(e.deltaCents) : "—"}
+                        {e.deltaCents > 0 ? fmt(e.deltaCents) : "—"}
                       </td>
                       <td className="num py-3 pr-3">
-                        {e.deltaCents < 0 ? testMoney(-e.deltaCents) : "—"}
+                        {e.deltaCents < 0 ? fmt(-e.deltaCents) : "—"}
                       </td>
                       <td className="py-3 capitalize">
                         {e.kind.replaceAll("_", " ")}

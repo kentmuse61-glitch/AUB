@@ -8,8 +8,8 @@ const sections = {
     intro: "Understand the purpose and boundaries of the AUB account platform.",
     items: [
       [
-        "Internal credits, not money",
-        "AUB credits are non-redeemable internal accounting units with no cash value. They are not Ghana cedis, bank deposits, e-money, a security or legal tender. AUB does not claim a banking licence or deposit protection.",
+        "Currency denominations and test funds",
+        "GHS/USD test balances are non-redeemable internal accounting units with no cash value. They are denominated in Ghana cedi or US dollar for evaluation, not backed deposits, redeemable funds or legal tender in this platform. AUB does not claim a banking licence or deposit protection.",
       ],
       [
         "Top-ups, advances and withdrawals",
@@ -29,7 +29,7 @@ const sections = {
       ],
       [
         "Responsible use",
-        "Do not impersonate anyone, submit passwords or ID documents in support chat, attempt to access another account, or misrepresent AUB credits as redeemable funds.",
+        "Do not impersonate anyone, submit passwords or ID documents in support chat, attempt to access another account, or misrepresent GHS/USD test balances as redeemable funds.",
       ],
       [
         "Current service availability",
@@ -79,7 +79,7 @@ const sections = {
   "/security": {
     title: "Access built around accountability",
     intro:
-      "A clear separation between customer access, owner permissions and internal credit records.",
+      "A clear separation between customer access, owner permissions and currency account records.",
     items: [
       [
         "Confidentiality",

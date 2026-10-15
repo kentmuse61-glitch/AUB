@@ -69,24 +69,24 @@ export const ARTICLES = [
       /transfer|send.*credit|recipient|account id|double.?spend|available.*balance/i,
     ],
     answer:
-      "Connected approved customers can transfer available **AUB credits** to an approved AUB account ID. The database checks the source balance and posts both ledger entries together. These non-redeemable credits are not cash.\n\nThe separate staff evaluation uses test currency figures and withdrawal holds. Its available balance equals total practice balance minus active holds; those held funds cannot be withdrawn a second time.",
+      "Connected approved customers can transfer available **GHS/USD test balances** to an approved AUB account ID. The database checks the source balance and posts both ledger entries together. These non-redeemable credits are not cash.\n\nThe separate staff evaluation uses test currency figures and withdrawal holds. Its available balance equals total practice balance minus active holds; those held funds cannot be withdrawn a second time.",
     actions: [
       { label: "Staff evaluation", href: "/training" },
       { label: "Private transfer page", href: "/dashboard/transfer" },
     ],
   },
   {
-    id: "credits",
-    title: "Credit units and real money are different",
+    id: "currencies",
+    title: "Ghana cedi and US dollar accounts",
     href: "/terms",
     patterns: [
-      /money|real|cash value|redeem|cedi|ghs|bank|licen|card|interest|loan|advance|borrow|credit/i,
+      /cedi|dollar|currency|usd|ghs|exchange|conversion|rate|money|cash value|real|bank|card|loan|advance/i,
     ],
     answer:
-      "There are two separate scopes here:\n\n- **AUB account platform:** non-redeemable internal AUB credits with no cash value. No bank deposits, cash payouts or usable payment cards are connected.\n- **Staff evaluation:** fictional customers and simulated cash-ledger figures for practicing approval and withdrawal controls. Do not collect or pay real cash through it.\n\nA bank-style interface is not proof of licensing, deposited cash or authority to operate an existing bank. Real customer cash operations require the appropriate authorized institution and secure backend.",
+      "Use **Ghana cedi (GHS / ₵)** and **US dollar (USD / $)** in separate accounts. Every balance, hold, deposit, transfer, advance and withdrawal carries its currency.\n\n- GHS is not combined with USD in a total.\n- No exchange rate or automatic conversion is connected.\n- Existing currency-less unit records are preserved, not turned into cedis or dollars. New currency accounts start at zero.\n- The current scope is evaluation/test funds, not actual cash collection or bank payout. Choosing a currency does not prove real money was deposited.\n\nThe staff evaluation works now. Connected private currency operations require the GHS/USD database update and the existing verified-account permissions.",
     actions: [
-      { label: "Read platform terms", href: "/terms" },
-      { label: "Open staff evaluation", href: "/training" },
+      { label: "Choose a practice currency", href: "/training" },
+      { label: "Read currency boundaries", href: "/terms" },
     ],
   },
   {

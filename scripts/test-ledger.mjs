@@ -401,7 +401,7 @@ await test("posted entries, transactions and audit events reject edits", async (
   assert.equal(inconsistent.length, 0);
 });
 await test("the support assistant distinguishes credits, cash and human escalation", () => {
-  assert.match(helpReply("withdraw money"), /no cash value/);
+  assert.match(helpReply("withdraw money"), /test funds/);
   assert.match(helpReply("withdraw my credits"), /not a cash-out/);
   assert.match(helpReply("approval"), /cannot be granted/);
   assert.match(helpReply("1234567812345678"), /do not share/);

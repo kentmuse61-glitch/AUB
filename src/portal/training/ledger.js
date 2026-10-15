@@ -1,10 +1,13 @@
+import { money, requireCurrency } from "../lib/currency.js";
 /**
  * Staff evaluation ONLY. No authentication or real-money authority is supplied
  * by this module. Records are fictional and never sent to Supabase or a payer.
  */
-export function emptyTrainingBook() {
+export function emptyTrainingBook(currency = "GHS") {
+  requireCurrency(currency);
   return {
-    version: 1,
+    version: 2,
+    currency,
     customers: [],
     deposits: [],
     withdrawals: [],
@@ -24,12 +27,12 @@ export function parseTestAmount(value) {
   const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   if (!Number.isSafeInteger(cents) || cents <= 0 || cents > 100000000)
     throw new Error(
-      "Test amounts must be greater than zero and at most GHS 1,000,000.",
+      "Test amounts must be greater than zero and at most 1,000,000 in the selected currency.",
     );
   return cents;
 }
-export const testMoney = (cents) =>
-  `GHS ${(Number(cents || 0) / 100).toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const testMoney = (cents, currency = "GHS") =>
+  money(Number(cents || 0) / 100, currency);
 export const available = (customer) =>
   customer.balanceCents - customer.heldCents;
 const staff = (actor) => {
@@ -60,6 +63,7 @@ function audit(book, actor, action, target, note) {
     action,
     target,
     note: note || "",
+    currency: book.currency,
   });
 }
 function post(book, actor, kind, from, to, cents, note) {
@@ -70,6 +74,7 @@ function post(book, actor, kind, from, to, cents, note) {
       transaction: tx,
       account: from,
       deltaCents: cents,
+      currency: book.currency,
       kind,
       note,
       at: stamp(),
@@ -79,6 +84,7 @@ function post(book, actor, kind, from, to, cents, note) {
       transaction: tx,
       account: to,
       deltaCents: -cents,
+      currency: book.currency,
       kind,
       note,
       at: stamp(),
@@ -87,6 +93,12 @@ function post(book, actor, kind, from, to, cents, note) {
   audit(book, actor, `ledger.${kind}`, tx, note);
 }
 export function assertTrainingBook(book) {
+  const currency = book.currency || "GHS";
+  requireCurrency(currency);
+  for (const key of ["entries", "deposits", "withdrawals"])
+    for (const row of book[key])
+      if (row.currency && row.currency !== currency)
+        throw new Error("Mixed currencies in a practice ledger.");
   let total = 0;
   for (const c of book.customers) {
     if (
@@ -139,6 +151,10 @@ export function assertTrainingBook(book) {
 export function applyTrainingAction(source, action, actor = { role: "staff" }) {
   const book = structuredClone(source),
     p = action.payload || {};
+  book.currency = book.currency || "GHS";
+  requireCurrency(book.currency);
+  if (p.currency && p.currency !== book.currency)
+    throw new Error("Currency mismatch. No automatic conversion is available.");
   switch (action.type) {
     case "customer.create": {
       staff(actor);
@@ -147,7 +163,7 @@ export function applyTrainingAction(source, action, actor = { role: "staff" }) {
         throw new Error(
           "Use a fictional customer nickname only; no email, phone or identity-document number.",
         );
-      const id = crypto.randomUUID();
+      const id = p.id || crypto.randomUUID();
       const number = `EVAL-${String(book.customers.length + 1).padStart(6, "0")}`;
       book.customers.push({
         id,
@@ -199,6 +215,7 @@ export function applyTrainingAction(source, action, actor = { role: "staff" }) {
         id: crypto.randomUUID(),
         customerId: c.id,
         receipt,
+        currency: book.currency,
         cents: parseTestAmount(p.amount),
         status: "pending",
         createdAt: stamp(),
@@ -262,6 +279,7 @@ export function applyTrainingAction(source, action, actor = { role: "staff" }) {
         id: crypto.randomUUID(),
         reference: `EVAL-WD-${String(book.withdrawals.length + 1).padStart(5, "0")}`,
         customerId: c.id,
+        currency: book.currency,
         cents,
         status: "pending",
         createdAt: stamp(),

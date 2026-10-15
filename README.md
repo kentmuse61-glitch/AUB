@@ -1,148 +1,60 @@
-# AUB account platform
+# AUB GHS / USD account platform
 
-A mobile-first public homepage and Supabase-backed account platform for **non-redeemable AUB credits**. These units have no cash value. This is not a licensed banking service, a real-money deposit account, or a payment-card issuer.
+## Current activation status
 
-## Current status
+The app uses Ghana cedi (**GHS / ₵**) and US dollar (**USD / $**) denominations, never a combined GHS/USD total. Staff evaluation supports both currencies immediately. The additive private currency ledger upgrade is in `supabase/migrations/202610140002_ghs_usd.sql`; existing unit records are preserved and never converted into currency. New GHS/USD accounts start at zero.
 
-The homepage, WhatsApp Business link and automated website guidance are ready. The user has created the Supabase project and installed the migration. Live checks confirm schema version 1, required email confirmation and denied anonymous profile/owner access. **Sign-in and owner activation are available; public customer registration remains closed.** The owner must personally create/verify the application account and complete MFA. No owner signup/email/inference/private-data operation is executed by automated release tests. No paid resources have been provisioned.
+At the last read-only check the live database remained schema version 1 and `registration_open=false`. The assistant has only the public API key, not a signed-in MFA owner session or SQL-management authority. **Do not describe registration or the new private currency ledger as opened/applied until `aub_health` confirms it.**
 
-See **START_HERE.md** for the owner's activation steps.
+The verified owner can open registration in **Owner Settings → Open customer registration → Save system policy**. Alternatively the authenticated project operator can run **OPEN_CUSTOMER_REGISTRATION.sql**. **APPLY_CURRENCIES_AND_OPEN_REGISTRATION.sql** combines the additive currency upgrade and that explicit registration action for one SQL Editor run. Public signup still requires email verification and owner approval; it does not grant customers staff powers.
 
-## Visible robot and staff evaluation
+Owner **evaluation** funding/allocation has no configured business ceiling after the new migration. It uses finite, exact PostgreSQL decimal values serialized as strings, with no floating-point balance edits. Infinity/NaN are rejected. Customer availability, withdrawal holds, currency isolation, MFA, permissions, idempotency and audit controls remain. Digital ledger entries do not create unlimited real cedis/dollars. No actual cash, bank payout or FX adapter is connected.
 
-- **`/assistant`** is the full AUB robot page. A large animated robot launcher and homepage shortcut open its conversation drawer; the public navigation also links to it.
-- Uses the actual **@assistant-ui/react** and **@assistant-ui/react-markdown** packages from https://github.com/assistant-ui/assistant-ui (MIT), not an iframe or copied screenshots.
-- Optional browser inference uses **@mlc-ai/web-llm** from https://github.com/mlc-ai/web-llm (Apache-2.0), with a dedicated worker. The SDK/worker/model do not load on homepage or guide use. The visitor must consent before an opt-in model download.
-- Guide mode uses source-bound platform articles, conversation context, allowlisted navigation cards, streaming display, cancellation, retry, copy and a new-conversation control. It is labelled guidance, not presented as an activated language model.
-- On-device AI needs WebGPU and a large model download/device memory. A model host may require human verification; failures keep the guide available and do not claim that AI was activated. No automatic CAPTCHA bypass, untrusted mirror or paid-provider fallback exists.
-- No conversation is sent to an AI hosting service. Model hosts receive asset requests when opted in; chat is held in memory. The robot has no private account or financial mutation tools. Sensitive input is not forwarded to the optional model.
-- Actual model generation could not be verified in the sandbox because the model host returned a human-verification challenge. UI, consent, unsupported-device handling, failure reporting and guide behavior are tested; do not describe inference as verified on every device.
-- Upstream notices are included in **public/THIRD_PARTY_NOTICES.txt**.
+The previous public signup policy remains in effect until an actual privileged save/SQL execution. There is no fake frontend switch or anonymous-admin bypass.
 
-**`/training` is an explicit, public staff-evaluation workspace, not a private bank login.** The user selected staff-only cash-workflow evaluation. The separate private credit-account project is now connected, but that does not convert fictional evaluation records into real money or bank authorization. It uses fictional customer nicknames and local test funds only. Practice persona switching does not alter Supabase authentication or grant any real role.
+## Currency upgrade and legacy safety
 
-Practice flow: create fictional customer → approve access → record unique EVAL- receipt → approve deposit → switch to customer → request withdrawal/hold → staff approve (not paid) → reject/release or explicitly record simulated settlement. Methods and references are evaluation-only. No real cash is accepted, no real payout occurs and no data is posted to Supabase. Test exports are visibly marked. Integer cents, balanced postings, duplicate receipt/settlement prevention and hold consistency are checked; local storage is not a production ledger.
+- Additive tables: `aub_money_accounts`, `aub_money_transactions`, `aub_money_entries`, `aub_money_requests`, `aub_money_advances`.
+- Every record/transaction carries GHS or USD; source/destination currency must match.
+- Accounts include total, held and available amounts. Withdrawal requests reserve the selected currency immediately; approval is not settlement.
+- Settlement needs owner MFA, an evaluation-only method/reference and explicit test confirmation. No money is sent.
+- Owner snapshots format exact large decimal strings; unsafe large values are not plotted as approximate financial totals.
+- Existing original wallet, transaction and request tables remain unchanged. They are not labelled as GHS/USD. Private profile/support/access review stays available while currency operations wait for the upgrade.
+- When installed, `aub_health` returns schema version 2, `currencies:['GHS','USD']`, `test_funds:true` and `owner_allocation_cap:null`.
 
-`aub.staff-evaluation.v1` holds only these fictional local records. Never import them as real deposits or liabilities. Real customer/owner routes require their actual verified Auth session; the private project is now connected. Public customer registration remains closed and owner MFA is mandatory.
-
-## Stack
-
-React 19 + Vite + Tailwind CSS + shadcn/ui-style primitives + Framer Motion + Zustand + React Router + TanStack Query + Supabase Auth/Postgres + lucide-react + sonner. JavaScript/JSX, no TypeScript. Route pages are lazy-loaded. Display preferences and the explicitly fictional staff-evaluation book may persist locally; real customer records, real wallet data, chat transcripts and auth sessions do not.
-
-## Start
+## Run and verify
 
 ```bash
 npm ci
-npm run dev
+npm run lint
+npm test
+npm run build
+npm run preview
+npm run smoke -- http://localhost:4173 --connected
+npm run smoke:robot -- http://localhost:4173 --connected
+npm run smoke:currencies -- http://localhost:4173
 ```
 
-| Command | Purpose |
-| --- | --- |
-| `npm run build` | Production static website in `dist/` |
-| `npm run preview` | Production preview on 0.0.0.0:4173 |
-| `npm run lint` | Undefined identifiers, hooks and source checks |
-| `npm test` | Isolated PostgreSQL checks plus fictional-ledger/robot-safety checks |
-| `npm run smoke:robot -- http://localhost:4190` | Robot conversation, consent, staff deposit/withdrawal journey and responsive checks |
-| `npm run smoke -- http://localhost:4190` | Browser checks for the public pre-connection launch state |
-| `npm run verify` | Lint, database tests, build and browser checks (preview must be running) |
+Tests include PostgreSQL role/MFA checks, currency isolation, exact decimals, legacy preservation, test-ledger holds and browser workflows. Test Auth/JWT fixtures are isolated; release tests do not create accounts or send email.
 
-## Configuration
+## Stack and configuration
 
-Copy `.env.example` to `.env.local` for local work. In Render, set the same **public** values and rebuild:
+React/Vite, JSX, Tailwind primitives, Framer Motion, Zustand, React Router, React Query, Recharts, Supabase Auth/Postgres and lucide-react. Use only `VITE_SUPABASE_URL` and the public `VITE_SUPABASE_PUBLISHABLE_KEY` in the browser. The build rejects private Supabase keys. Session tokens stay in memory, not localStorage.
 
-```text
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-```
+Auth/owner setup: **OWNER_SIGN_IN.md**. Supabase organization login is separate from the AUB application account. Owner email verification and authenticator proof must be performed by the actual user.
 
-Legacy anon keys work too. Private `sb_secret_` or service-role keys are never needed in the browser. The build rejects them. No project URL, key or fake response is invented as a fallback.
+## Robot and support
 
-Apply **supabase/migrations/202610140001_aub_accounts.sql** in the user's own project. Enable confirmed email, configure redirect URLs and MFA, and set up real SMTP delivery before external signups. Registration starts closed at the database trigger as well as in the UI.
+Visible robot: `/assistant`; original animated artwork plus actual `@assistant-ui/react` / `@assistant-ui/react-markdown` packages from https://github.com/assistant-ui/assistant-ui (MIT). Optional browser language-model integration uses `@mlc-ai/web-llm` from https://github.com/mlc-ai/web-llm (Apache-2.0). Guide mode works without downloading the model. Local AI requires consent, WebGPU/device memory and large model assets. Model-host human-verification restrictions prevented inference testing in the sandbox; no CAPTCHA bypass, untrusted mirror or paid fallback is used. Notices are in `public/THIRD_PARTY_NOTICES.txt`.
 
-## Owner access
+The robot has no financial mutation tools or private account access. Conversations stay in tab memory. WhatsApp support opens **+233 53 909 6310** with human handoff only; WhatsApp-side automation is not connected.
 
-The designated owner is **tlbutly@gmail.com**. A Supabase Auth identity must actually have a confirmed matching email before the database grants the owner role. Owner RPCs and cross-customer reads also require signed-token authenticator assurance `aal2`. Customer-supplied signup metadata cannot set a role or approved status.
+## Staff evaluation
 
-The real account path has no shared admin PIN, displayed sign-in OTP, seeded account, fabricated PAN or preloaded balance. The separate staff-evaluation path is publicly labelled and cannot authorize real accounts. The previous browser-only implementation has been removed; historical versions remain in Git, not as an application fallback. Old local financial/authentication records are cleared when the new site loads.
+`/training` is publicly and clearly labelled test-only. Fictional customers share identities across separate GHS/USD books; no FX conversion occurs. Previously stored practice GHS records remain GHS and USD starts at zero. Records persist locally under `aub.staff-evaluation.v1` with storage version 2; they are not a secure customer database or proof of funds. Real customer information and physical cash must not be entered/collected there.
 
-## Routes
+## Hosting
 
-Public:
-- `/` — homepage
-- `/signup`, `/login`, `/owner-setup`, `/forgot-password`, `/reset-password`, `/auth/callback`
-- `/support`, `/terms`, `/privacy`, `/security`
+https://aub-bank.onrender.com · existing Render static site, Node 22, build `npm ci && npm run build`, publish `dist`, SPA rewrite, complete blueprint security headers and no-store HTML rules. Hashed scripts retain immutable cache headers. Preserve all header rules when updating; the default API list is paginated.
 
-Approved/pending customer account:
-- `/dashboard` — balance/status and recent records
-- `/dashboard/transfer` — approved customer-to-customer credit transfer
-- `/dashboard/requests` — top-up, advance, return requests; outstanding advance repayment
-- `/dashboard/transactions` — signed ledger movements and CSV
-- `/dashboard/profile` — minimum contact details
-- `/dashboard/support` — private account conversations
-
-Verified owner plus MFA:
-- `/admin` — oversight
-- `/admin/customers` — approve/reject/suspend/restore
-- `/admin/treasury` — issue non-cash units and allocate available treasury credits
-- `/admin/credit` — approve/decline internal-unit requests
-- `/admin/ledger` — recorded movements
-- `/admin/support` — private customer conversation inbox and replies
-- `/admin/security` — server-side action history and export
-- `/admin/settings` — registration, maintenance and announcement
-
-Old payment-card, mortgage, airtime and bill-settlement routes cannot return fabricated products. They explain that external financial services are not connected. Relevant old account paths redirect to the new account routes.
-
-## Ledger and permissions
-
-- PostgreSQL exact decimals, account row locks and non-negative customer/treasury balances.
-- Exactly two balanced entries per transaction, enforced by a deferred database constraint trigger.
-- Actor-scoped idempotency keys and duplicate approval protection.
-- Only owner issuance can create internal supply; treasury allocations debit existing inventory.
-- Credit returns move units back to the treasury, not to a cash payout service.
-- Advances create an outstanding internal-unit record; repayment reduces it once.
-- No direct client writes to wallet balances, roles, transaction entries or audit history.
-- Row-level policies limit customer reads; security-definer RPCs explicitly authorize the caller and use a fixed empty search path.
-- Suspended/unapproved accounts and maintenance policy block customer writes.
-- Server timestamps and actor identifiers record decisions.
-- Append-only triggers reject updates/deletes to posted transactions, entries and audit history. Database infrastructure administrators retain underlying privileged powers.
-- Support conversations are checked by ticket ownership and owner MFA; replies poll every five seconds.
-- Authentication sessions are held in memory, not localStorage, and end on reload/inactivity.
-
-The local PGlite test harness supplies Auth/JWT fixtures to test database permissions. It does not validate real Supabase email delivery, provider JWT signatures or an enrolled authenticator. Those require the owner's project and end-to-end activation checks before opening registration.
-
-## Support
-
-Public WhatsApp Business number: **+233 53 909 6310**.
-
-The site assistant provides deterministic automated account guidance, identifies itself and offers human handoff. It cannot approve users or mutate balances. It does not send conversations to WhatsApp automatically. The WhatsApp Business phone app alone does not supply Cloud API automation. No external AI, WhatsApp API credential or paid messaging provider is connected.
-
-## Deployment
-
-Existing static site: **https://aub-bank.onrender.com**. Build `npm ci && npm run build`, publish `dist`, Node 22, SPA rewrite to `/index.html`. The Render service and `render.yaml` retain the security headers and hashed-asset/image caching.
-
-Public/account/auth HTML paths now use explicit `no-store, max-age=0, s-maxage=0` rules, while hashed assets retain immutable caching. An already-cached response from before these rules can still take up to five minutes to expire. Verify all public, customer and owner entry paths serve the current script before release checks.
-
-```bash
-node scripts/smoke-portal.mjs https://aub-bank.onrender.com
-```
-
-Do not represent AUB credits as Ghana cedis, bank deposits, redeemable currency or proof of real funds. Configure backups, recovery, email abuse protection, operational monitoring and the applicable legal/privacy requirements before accepting real users.
-
-## Connected owner activation
-
-`/owner-setup` allows the designated owner to create an application Auth account even while public customer registration is closed. The PostgreSQL signup trigger, not the URL or client metadata, checks which address can use that bootstrap path. It does not grant ownership before email confirmation; privileged operations still require MFA `aal2`.
-
-The form sends credentials directly to the configured Supabase Auth endpoint. Passwords are never provided to the assistant. No automated test submits a real signup or sends mail. Existing verified accounts are not assigned a new password by an activation retry.
-
-A private optional link-confirmation form accepts only HTTPS `/auth/v1/verify` links from this project's exact origin, then submits the one-time token hash to Supabase's `verifyOtp`. It never fetches a pasted arbitrary URL, logs it or stores it persistently. Invitation/recovery proofs lead to password setup. Email links must not be pasted into the robot or agent chat.
-
-Before public onboarding configure actual SMTP, project redirect URLs, anti-abuse limits and recovery. The default sender may reject external addresses or be rate-limited. Confirmation must not be disabled as a workaround.
-
-Connected release checks:
-
-```bash
-node scripts/smoke-portal.mjs https://aub-bank.onrender.com --connected
-node scripts/smoke-robot-training.mjs https://aub-bank.onrender.com --connected
-```
-
-These check connected unauthenticated UI and deny paths, not actual mailbox delivery or successful owner MFA. The owner must complete those private steps themselves.
+No new paid hosting or AI/email/messaging service was provisioned. No bank licence, deposit protection, legal tender issuance, usable payment card, real cash payout or verified uptime is claimed.

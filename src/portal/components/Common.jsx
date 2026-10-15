@@ -197,9 +197,9 @@ export function DataState({ query, children }) {
 export function CreditNotice() {
   return (
     <p className="rounded-xl border border-gold-500/25 bg-gold-500/5 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-      AUB credits have no cash value. Top-ups and credit advances allocate
-      internal units; a withdrawal returns units to the platform. No money is
-      deposited or paid out.{" "}
+      Ghana cedi (GHS / ₵) and US dollar (USD / $) balances are separate
+      evaluation denominations. No automatic exchange, real cash collection or
+      payout is connected. Test figures are not proof of deposited money.{" "}
       <Link to="/terms" className="font-semibold underline">
         Read the terms.
       </Link>

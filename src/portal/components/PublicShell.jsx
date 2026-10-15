@@ -161,13 +161,14 @@ export default function PublicShell() {
               <Wordmark />
               <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
                 Clear accounts. Responsible access. A connected workspace for
-                internal credit allocation, account records and direct customer
+                currency account allocation, account records and direct customer
                 support.
               </p>
               <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />{" "}
-                AUB credits are non-redeemable internal units with no cash
-                value. They are not bank deposits or legal tender.
+                GHS/USD test balances are non-redeemable internal units with no
+                cash value. They are not real bank deposits or cash available
+                for payout.
               </p>
             </div>
             <div className="space-y-3 text-sm">

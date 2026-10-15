@@ -31,8 +31,8 @@ import SupportWidget from "./SupportWidget.jsx";
 
 const customerNav = [
   ["/dashboard", "Overview", LayoutDashboard],
-  ["/dashboard/transfer", "Transfer credits", ArrowLeftRight],
-  ["/dashboard/requests", "Requests & credit", Wallet],
+  ["/dashboard/transfer", "Transfers", ArrowLeftRight],
+  ["/dashboard/requests", "Deposits & withdrawals", Wallet],
   ["/dashboard/transactions", "Transactions", FileText],
   ["/dashboard/support", "Account support", MessageCircle],
   ["/dashboard/profile", "Profile", User],
@@ -40,8 +40,8 @@ const customerNav = [
 const ownerNav = [
   ["/admin", "Overview", LayoutDashboard],
   ["/admin/customers", "Customer approvals", Users],
-  ["/admin/treasury", "Treasury & allocations", Wallet],
-  ["/admin/credit", "Credit requests", ClipboardCheck],
+  ["/admin/treasury", "Currency treasuries", Wallet],
+  ["/admin/credit", "Deposits & withdrawals", ClipboardCheck],
   ["/admin/ledger", "Ledger", FileText],
   ["/admin/support", "Customer conversations", MessageCircle],
   ["/admin/security", "Audit & access", ShieldCheck],
@@ -203,7 +203,7 @@ export default function AccountShell({ owner }) {
                   role="status"
                   className="mb-4 rounded-xl bg-warning/10 p-3 text-xs"
                 >
-                  Customer credit operations are paused for maintenance.
+                  Customer monetary operations are paused for maintenance.
                 </p>
               ) : null}
               <div className="mb-5">

@@ -184,8 +184,8 @@ export default function Auth() {
             way to connect.
           </h2>
           <p className="mt-5 text-sm leading-relaxed text-white/60">
-            Verified email. Owner-reviewed access. AUB credits with no cash
-            value.
+            Verified email. Owner-reviewed access. GHS/USD test balances with no
+            cash value.
           </p>
         </div>
       </aside>
@@ -387,7 +387,7 @@ export default function Auth() {
                         <Link className="font-semibold underline" to="/privacy">
                           privacy notice
                         </Link>
-                        . I understand AUB credits have no cash value.
+                        . I understand GHS/USD test balances have no cash value.
                       </span>
                     </label>
                   ) : null}

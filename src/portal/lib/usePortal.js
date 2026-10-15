@@ -98,10 +98,33 @@ export function SessionManager() {
 export function useSnapshot(owner = false) {
   const id = useSession((s) => s.user?.id);
   const aal = useSession((s) => s.aal);
+  const connection = useConnection();
+  const ready = Boolean(connection.data?.currency_ready);
   return useQuery({
-    queryKey: [owner ? "owner" : "customer", id, aal],
-    queryFn: () => rpc(owner ? "aub_admin_snapshot" : "aub_customer_snapshot"),
-    enabled: Boolean(id) && (!owner || aal === "aal2"),
+    queryKey: [owner ? "owner" : "customer", id, aal, ready],
+    queryFn: async () => {
+      if (ready)
+        return rpc(
+          owner
+            ? "aub_currency_admin_snapshot"
+            : "aub_currency_customer_snapshot",
+        );
+      const legacy = await rpc(
+        owner ? "aub_admin_snapshot" : "aub_customer_snapshot",
+      );
+      // Keep profile/support/approval available, but do not label old units GHS/USD.
+      return {
+        ...legacy,
+        currency_ready: false,
+        wallet: null,
+        wallets: [],
+        transactions: [],
+        requests: [],
+        advances: [],
+        legacy_records_preserved: true,
+      };
+    },
+    enabled: Boolean(id) && !connection.isPending && (!owner || aal === "aal2"),
     retry: false,
     refetchInterval: 30000,
   });
@@ -109,7 +132,16 @@ export function useSnapshot(owner = false) {
 export function useAction() {
   const client = useQueryClient();
   const mutation = useMutation({
-    mutationFn: ({ name, args }) => rpc(name, args),
+    mutationFn: async ({ name, args }) => {
+      if (name.startsWith("aub_money_")) {
+        const state = await health();
+        if (!state.currency_ready)
+          throw new Error(
+            "Apply the GHS/USD currency database update before monetary operations. Legacy unit balances are preserved, not converted.",
+          );
+      }
+      return rpc(name, args);
+    },
     onSuccess: () => {
       client.invalidateQueries({ queryKey: ["customer"] });
       client.invalidateQueries({ queryKey: ["owner"] });

@@ -22,7 +22,7 @@ const features = [
   {
     icon: Wallet,
     title: "An account that is yours",
-    text: "A verified sign-in, a dedicated AUB account ID and a clear record of your internal credits.",
+    text: "A verified sign-in, a dedicated AUB account ID and a clear record of your currency-denominated test funds.",
   },
   {
     icon: ArrowLeftRight,
@@ -66,9 +66,9 @@ export default function Home() {
               </span>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              One place for verified access, internal credit records and support
-              that stays connected. Built around people, with oversight at every
-              step.
+              One place for verified access, currency account records and
+              support that stays connected. Built around people, with oversight
+              at every step.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -115,8 +115,8 @@ export default function Home() {
               ))}
             </div>
             <p className="mt-6 max-w-md text-2xs leading-relaxed text-muted-foreground">
-              AUB credits are non-redeemable internal units with no cash
-              value—not Ghana cedis or bank deposits.
+              GHS/USD test balances are non-redeemable internal units with no
+              cash value—not real deposits or cash payouts.
             </p>
           </motion.div>
           <motion.div
@@ -174,7 +174,7 @@ export default function Home() {
       <div className="border-y border-border bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <p className="text-sm font-semibold">
-            AUB credits. Clear purpose. No cash value.
+            Cedi (GHS / ₵) and dollar (USD / $). Separate accounts.
           </p>
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <span
@@ -209,9 +209,9 @@ export default function Home() {
             Clear to manage.
           </h2>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-            A focused platform for account access and internal credits. No
-            hidden real-money claims, no automatic approvals, and no shared
-            administrator credentials.
+            A focused platform for account access and currency-denominated test
+            funds. No hidden real-money claims, no automatic approvals, and no
+            shared administrator credentials.
           </p>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
