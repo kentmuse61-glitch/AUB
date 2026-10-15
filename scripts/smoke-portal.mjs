@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 
 const args = process.argv.slice(2);
 const BASE = (
-  args.find((arg) => !arg.startsWith("--")) || "http://localhost:4180"
+  args.find((arg) => !arg.startsWith("--")) || "http://localhost:4190"
 ).replace(/\/$/, "");
 const shots = args.includes("--screenshots");
 const root = path.join(homedir(), ".cache/ms-playwright");
@@ -54,6 +54,8 @@ const publicRoutes = [
   "/forgot-password",
   "/reset-password",
   "/auth/callback",
+  "/assistant",
+  "/training",
 ];
 console.log(`\nAUB public launch-gate smoke → ${BASE}\n`);
 await context.addInitScript(() => {
@@ -190,20 +192,37 @@ await step(
       exact: true,
     });
     await chat
-      .getByRole("button", { name: "Withdrawals", exact: true })
-      .click();
-    assert.ok((await chat.innerText()).includes("not a cash-out"));
+      .getByRole("textbox", {
+        name: "Message the support assistant",
+        exact: true,
+      })
+      .fill("Explain withdrawal approval");
     await chat
-      .getByLabel("Message the support assistant", { exact: true })
+      .getByRole("button", { name: "Send chat message", exact: true })
+      .click();
+    await chat
+      .getByText("Approval is not the same as payment.", { exact: false })
+      .waitFor();
+    await chat
+      .getByRole("button", { name: "Send chat message", exact: true })
+      .waitFor({ state: "visible" });
+    assert.ok((await chat.innerText()).includes("no real money"));
+    await chat
+      .getByRole("textbox", {
+        name: "Message the support assistant",
+        exact: true,
+      })
       .fill("How do I register?");
     await chat
       .getByRole("button", { name: "Send chat message", exact: true })
       .click();
-    assert.ok(
-      (await chat.innerText()).includes(
-        "Approval cannot be granted by this assistant",
-      ),
-    );
+    await chat
+      .getByText("customer verifies their email", { exact: false })
+      .waitFor();
+    await chat
+      .getByRole("button", { name: "Send chat message", exact: true })
+      .waitFor({ state: "visible" });
+    assert.ok((await chat.innerText()).includes("robot cannot grant approval"));
     await chat
       .getByRole("button", { name: "Close support chat", exact: true })
       .click();

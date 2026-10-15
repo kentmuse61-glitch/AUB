@@ -1,5 +1,24 @@
 # Connect your AUB accounts — no new paid hosting
 
+## Use the robot and practice workspace now
+
+- **Robot:** https://aub-bank.onrender.com/assistant — or click **Robot assistant** in navigation / the large robot button.
+- **Staff practice:** https://aub-bank.onrender.com/training — no login required because it is a public evaluation tool, not private bank access.
+
+Practice with a fictional customer:
+1. Create **Customer A** and approve the practice account.
+2. Open **Cash deposit practice**, record an EVAL- test receipt, then approve it.
+3. Switch to Customer A and request a withdrawal. Available funds decrease because the amount is held.
+4. Switch to **Practice staff view**. Approve (still not paid), reject (release hold), or record an explicitly simulated settlement with a practice method/reference.
+
+Do **not** enter real personal information, bring in real cash, or use the exported test records as financial evidence. Practice records stay in this browser only and do not change any verified account.
+
+**Why real login is still closed:** no Supabase project/authentication is connected. Designating your email is not creating or verifying a private account. There is no hidden CEO PIN.
+
+**Shortest real-account setup:** create the free project → run the supplied SQL → send only its Project URL and public publishable key. Then verify the owner invitation and authenticator. The detailed steps follow below. Real cash-deposit operations would need a separate authorized, reviewed cash ledger; the existing connected-account schema remains non-redeemable credits.
+
+---
+
 ## What is ready
 
 - Public AUB homepage, privacy/terms pages, and support.

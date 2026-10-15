@@ -1,131 +1,117 @@
-import { useState } from "react";
-import { Bot, MessageCircle, Send, X, ArrowUpRight } from "lucide-react";
-import { helpReply, WHATSAPP_URL } from "../lib/config.js";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import RobotAvatar from "../robot/RobotAvatar.jsx";
+import { useRobot } from "../robot/state.js";
 
+const ChatPanel = lazy(() => import("../robot/ChatPanel.jsx"));
 export default function SupportWidget() {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState("");
-  const [messages, setMessages] = useState([
-    { role: "assistant", body: helpReply("hello") },
-  ]);
-  const send = (value) => {
-    if (!value.trim()) return;
-    setMessages((items) => [
-      ...items.slice(-18),
-      { role: "you", body: value.trim().slice(0, 1000) },
-      { role: "assistant", body: helpReply(value) },
-    ]);
-    setText("");
-  };
+  const open = useRobot((s) => s.open),
+    close = useRobot((s) => s.closeChat),
+    toggle = useRobot((s) => s.toggleChat);
+  const path = useLocation().pathname;
+  const launcher = useRef(null),
+    dialog = useRef(null);
+  useEffect(() => {
+    close();
+  }, [path, close]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        close();
+        launcher.current?.focus();
+        return;
+      }
+      if (e.key === "Tab" && dialog.current) {
+        const all = dialog.current.querySelectorAll(
+          "a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled])",
+        );
+        const first = all[0],
+          last = all[all.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = old;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
+  if (path === "/assistant") return null;
   return (
-    <div className="fixed bottom-5 right-5 z-[70]">
-      {open ? (
-        <section
-          role="dialog"
-          aria-label="AUB support assistant"
-          className="mb-3 flex max-h-[min(620px,80dvh)] w-[min(360px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lift"
-        >
-          <header className="flex items-center gap-3 bg-navy-800 p-4 text-white">
-            <span className="rounded-xl bg-white/10 p-2">
-              <Bot className="h-5 w-5" />
-            </span>
-            <div className="flex-1">
-              <p className="text-sm font-semibold">AUB support assistant</p>
-              <p className="text-2xs text-white/70">
-                Automated guidance · human help available
-              </p>
-            </div>
+    <>
+      <div className="fixed bottom-5 right-4 z-[70] flex flex-col items-end gap-2 sm:right-6">
+        {open ? (
+          <>
             <button
-              aria-label="Close support chat"
-              onClick={() => setOpen(false)}
-              className="rounded-lg p-1 hover:bg-white/10"
+              onClick={close}
+              aria-label="Close robot overlay"
+              className="fixed inset-0 -z-10 bg-navy-950/25 backdrop-blur-[2px]"
+            />
+            <section
+              ref={dialog}
+              role="dialog"
+              aria-modal="true"
+              aria-label="AUB support assistant"
+              className="h-[min(760px,calc(100dvh-115px))] w-[min(460px,calc(100vw-24px))] overflow-hidden rounded-2xl shadow-lift"
             >
-              <X className="h-4 w-4" />
-            </button>
-          </header>
-          <div
-            className="flex-1 space-y-3 overflow-y-auto p-4"
-            aria-live="polite"
-          >
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={
-                  m.role === "you"
-                    ? "ml-6 rounded-xl bg-navy-800 px-3 py-2 text-xs leading-relaxed text-white"
-                    : "mr-4 rounded-xl bg-secondary px-3 py-2 text-xs leading-relaxed text-foreground"
+              <Suspense
+                fallback={
+                  <div
+                    role="status"
+                    className="flex h-full items-center justify-center gap-2 rounded-2xl border border-border bg-card"
+                  >
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Opening AUB Robot…
+                  </div>
                 }
               >
-                <p className="mb-1 text-[10px] font-bold uppercase opacity-60">
-                  {m.role === "you" ? "You" : "AUB assistant"}
-                </p>
-                {m.body}
-              </div>
-            ))}
+                <ChatPanel
+                  compact
+                  onClose={() => {
+                    close();
+                    launcher.current?.focus();
+                  }}
+                />
+              </Suspense>
+            </section>
+          </>
+        ) : (
+          <div className="hidden max-w-[230px] rounded-2xl rounded-br-sm border border-border bg-card px-4 py-2.5 text-xs shadow-soft sm:block">
+            <strong>Hi, I’m the AUB robot.</strong>
+            <p className="mt-1 text-[10px] text-muted-foreground">
+              Ask about login, customers or withdrawals.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-1.5 px-4 pb-3">
-            {["Account approval", "Top-up", "Withdrawals", "Security"].map(
-              (value) => (
-                <button
-                  key={value}
-                  onClick={() => send(value)}
-                  className="rounded-full border border-border px-2.5 py-1.5 text-2xs font-medium hover:bg-secondary"
-                >
-                  {value}
-                </button>
-              ),
-            )}
-          </div>
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-4 mb-3 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white"
-          >
-            Talk to a person on WhatsApp
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(text);
-            }}
-            className="flex gap-2 border-t border-border p-3"
-          >
-            <input
-              aria-label="Message the support assistant"
-              maxLength={1000}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="How can we help?"
-              className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-gold-500"
-            />
-            <button
-              type="submit"
-              disabled={!text.trim()}
-              aria-label="Send chat message"
-              className="rounded-xl bg-navy-800 p-2.5 text-white disabled:opacity-40"
-            >
-              <Send className="h-4 w-4" />
-            </button>
-          </form>
-          <p className="px-3 pb-3 text-center text-[10px] text-muted-foreground">
-            Never share passwords, codes, ID documents or card details.
-          </p>
-        </section>
-      ) : null}
-      <button
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Hide support assistant" : "Open support assistant"}
-        aria-expanded={open}
-        className="flex h-13 items-center gap-2 rounded-full bg-navy-800 px-5 py-3.5 text-sm font-semibold text-white shadow-lift ring-1 ring-white/10"
-      >
-        <MessageCircle className="h-5 w-5 text-gold-400" />
-        <span>Support</span>
-        {!open ? (
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-        ) : null}
-      </button>
-    </div>
+        )}
+        <button
+          ref={launcher}
+          onClick={toggle}
+          aria-label={
+            open ? "Hide support assistant" : "Open support assistant"
+          }
+          aria-expanded={open}
+          className="group flex items-center gap-2 rounded-full border border-gold-500/40 bg-navy-800 pl-1 pr-5 text-left text-white shadow-lift"
+        >
+          <RobotAvatar size={66} className="-my-1 shrink-0" />
+          <span>
+            <strong className="block text-sm">Ask AUB Robot</strong>
+            <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
+              Your virtual assistant
+            </span>
+          </span>
+        </button>
+      </div>
+    </>
   );
 }

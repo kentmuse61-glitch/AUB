@@ -21,9 +21,38 @@ export function SetupNotice({ title = "Account access is being connected" }) {
         is incomplete.
       </p>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        The old shared PIN and sample accounts are no longer accepted. Owner
-        access requires verified email and an authenticator code.
+        Owner access requires verified email and an authenticator code. No
+        shared access PIN is accepted.
       </p>
+      <div
+        id="setup"
+        className="mt-4 rounded-xl border border-border bg-card p-4"
+      >
+        <p className="text-xs font-semibold">Why you cannot log in yet</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          No connected authentication project or verified owner account exists
+          for this site yet. Designating an email address is not account
+          activation.
+        </p>
+        <ol className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
+          <li>1. Create your free Supabase project.</li>
+          <li>2. Run the supplied AUB setup SQL in its SQL Editor.</li>
+          <li>
+            3. Provide the Project URL and public publishable key; then verify
+            the owner invitation email and authenticator.
+          </li>
+        </ol>
+        <p className="mt-3 text-[10px] text-muted-foreground">
+          Never share Gmail/database passwords, private keys or verification
+          codes.
+        </p>
+      </div>
+      <Link
+        to="/training"
+        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-navy-800 px-4 py-2.5 text-xs font-semibold text-white"
+      >
+        Open staff evaluation · fictional funds
+      </Link>
       <a
         href={WHATSAPP_URL}
         target="_blank"

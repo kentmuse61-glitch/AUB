@@ -13,6 +13,8 @@ import {
   UserCheck,
   Wallet,
 } from "lucide-react";
+import RobotAvatar from "../robot/RobotAvatar.jsx";
+import { useRobot } from "../robot/state.js";
 import { useConnection } from "../lib/usePortal.js";
 import { WHATSAPP_URL } from "../lib/config.js";
 
@@ -84,6 +86,22 @@ export default function Home() {
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
+            <button
+              onClick={() => useRobot.getState().openChat()}
+              className="mt-6 flex w-full max-w-md items-center gap-3 rounded-2xl border border-gold-500/30 bg-card px-3 py-2.5 text-left shadow-soft transition hover:border-gold-500/70"
+              aria-label="Meet the AUB robot"
+            >
+              <RobotAvatar size={68} className="shrink-0" />
+              <span>
+                <strong className="block text-sm font-semibold">
+                  Meet your AUB robot
+                </strong>
+                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  Ask why login is closed, or get help with staff evaluation.
+                </span>
+              </span>
+              <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-gold-600" />
+            </button>
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-xs text-muted-foreground">
               {[
                 "Verified sign-in",

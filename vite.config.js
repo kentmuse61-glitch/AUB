@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => {
       port: 4173,
       allowedHosts: true,
     },
+    worker: { format: "es" },
     build: {
       target: "es2020",
       cssCodeSplit: true,
@@ -54,6 +55,28 @@ export default defineConfig(({ mode }) => {
           // Rolldown expects a function here, not the object shorthand.
           manualChunks(id) {
             if (!id.includes("node_modules")) return undefined;
+            if (id.includes("@mlc-ai/")) return "vendor-local-ai";
+            if (id.includes("@assistant-ui/") || id.includes("assistant-cloud"))
+              return "vendor-robot";
+            if (
+              [
+                "react-markdown",
+                "remark-",
+                "rehype-",
+                "unified",
+                "micromark",
+                "mdast-",
+                "hast-",
+                "unist-",
+                "vfile",
+                "property-information",
+                "html-url-attributes",
+                "decode-named-character-reference",
+                "character-entities",
+              ].some((pkg) => id.includes(`/node_modules/${pkg}`))
+            )
+              return "vendor-robot-markdown";
+
             if (
               /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(
                 id,

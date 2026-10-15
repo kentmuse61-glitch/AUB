@@ -8,11 +8,15 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "lint": "oxlint",
-    "test": "node scripts/test-ledger.mjs",
+    "test": "node scripts/test-ledger.mjs && node scripts/test-training.mjs",
     "smoke": "node scripts/smoke-portal.mjs",
-    "verify": "npm run lint && npm test && npm run build && npm run smoke"
+    "verify": "npm run lint && npm test && npm run build && npm run smoke && npm run smoke:robot",
+    "smoke:robot": "node scripts/smoke-robot-training.mjs"
   },
   "dependencies": {
+    "@assistant-ui/react": "^0.15.28",
+    "@assistant-ui/react-markdown": "^0.14.22",
+    "@mlc-ai/web-llm": "^0.2.86",
     "@supabase/supabase-js": "^2.109.0",
     "@tanstack/react-query": "^5.104.1",
     "clsx": "^2.1.1",

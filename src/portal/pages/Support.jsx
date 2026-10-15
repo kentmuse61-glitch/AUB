@@ -50,15 +50,22 @@ export default function Support() {
             Automated site assistant
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Use the Support button at the bottom right for guided answers about
-            registration, approval, credits and transfers. This assistant does
-            not approve accounts or alter balances.
+            Use the visible AUB robot button or the full assistant page for
+            answers about registration, approval, credits and transfers. This
+            assistant does not approve accounts or alter balances.
           </p>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             Website guidance runs on the site. Automated messages inside
             WhatsApp are not connected; that requires an approved WhatsApp API
             provider.
           </p>
+          <Link
+            to="/assistant"
+            className="mt-6 flex items-center gap-2 rounded-xl bg-navy-800 px-4 py-3 text-sm font-semibold text-white"
+          >
+            Open AUB Robot
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
           <Link
             to="/dashboard/support"
             className="mt-6 inline-flex items-center gap-2 text-sm font-semibold"

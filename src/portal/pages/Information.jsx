@@ -16,6 +16,10 @@ const sections = {
         "A top-up or credit advance is an allocation of internal units following owner review. A withdrawal returns those units to the platform treasury; it does not pay money to you. This platform does not accept real-money deposits or issue usable payment cards. Do not send money to obtain credits.",
       ],
       [
+        "Staff evaluation is not live banking",
+        "The separate staff evaluation workspace is an unauthenticated practice tool for fictional customers and test amounts. Its records are stored in your browser and can be altered or cleared. Switching practice personas is not logging in. Evaluation receipts, exports and simulated settlements are not proof that real money was received or paid. Do not enter real personal information or collect cash through it.",
+      ],
+      [
         "Account approval",
         "Use accurate minimum contact information and verify your email. Access is subject to owner approval. The owner may reject or suspend access and must record the reason. Email verification is not government identity verification.",
       ],
@@ -52,7 +56,7 @@ const sections = {
       ],
       [
         "Where it is handled",
-        "Connected authentication and data services use the operator’s Supabase project. The frontend does not keep a customer database, balances or sign-in tokens in localStorage. Only display preferences are retained locally. Sessions are held in memory and end on reload or inactivity.",
+        "Connected authentication and data services use the operator’s Supabase project. The frontend does not keep a customer database, balances or sign-in tokens in localStorage. Display preferences are retained locally. The separate staff evaluation stores fictional records in this browser only; optional on-device AI may cache downloaded model files. Robot transcripts stay in tab memory and are not stored in localStorage. Sessions are held in memory and end on reload or inactivity.",
       ],
       [
         "Who can see it",

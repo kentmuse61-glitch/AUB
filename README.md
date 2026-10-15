@@ -8,9 +8,26 @@ The homepage, WhatsApp Business link and automated website guidance are ready. T
 
 See **START_HERE.md** for the owner's activation steps.
 
+## Visible robot and staff evaluation
+
+- **`/assistant`** is the full AUB robot page. A large animated robot launcher and homepage shortcut open its conversation drawer; the public navigation also links to it.
+- Uses the actual **@assistant-ui/react** and **@assistant-ui/react-markdown** packages from https://github.com/assistant-ui/assistant-ui (MIT), not an iframe or copied screenshots.
+- Optional browser inference uses **@mlc-ai/web-llm** from https://github.com/mlc-ai/web-llm (Apache-2.0), with a dedicated worker. The SDK/worker/model do not load on homepage or guide use. The visitor must consent before an opt-in model download.
+- Guide mode uses source-bound platform articles, conversation context, allowlisted navigation cards, streaming display, cancellation, retry, copy and a new-conversation control. It is labelled guidance, not presented as an activated language model.
+- On-device AI needs WebGPU and a large model download/device memory. A model host may require human verification; failures keep the guide available and do not claim that AI was activated. No automatic CAPTCHA bypass, untrusted mirror or paid-provider fallback exists.
+- No conversation is sent to an AI hosting service. Model hosts receive asset requests when opted in; chat is held in memory. The robot has no private account or financial mutation tools. Sensitive input is not forwarded to the optional model.
+- Actual model generation could not be verified in the sandbox because the model host returned a human-verification challenge. UI, consent, unsupported-device handling, failure reporting and guide behavior are tested; do not describe inference as verified on every device.
+- Upstream notices are included in **public/THIRD_PARTY_NOTICES.txt**.
+
+**`/training` is an explicit, public staff-evaluation workspace, not a private bank login.** The user selected staff-only evaluation and confirmed no authentication project was created. It uses fictional customer nicknames and local test funds only. Practice persona switching does not alter Supabase authentication or grant any real role.
+
+Practice flow: create fictional customer → approve access → record unique EVAL- receipt → approve deposit → switch to customer → request withdrawal/hold → staff approve (not paid) → reject/release or explicitly record simulated settlement. Methods and references are evaluation-only. No real cash is accepted, no real payout occurs and no data is posted to Supabase. Test exports are visibly marked. Integer cents, balanced postings, duplicate receipt/settlement prevention and hold consistency are checked; local storage is not a production ledger.
+
+`aub.staff-evaluation.v1` holds only these fictional local records. Never import them as real deposits or liabilities. Real customer/owner routes stay closed until the actual backend is connected and verified.
+
 ## Stack
 
-React 19 + Vite + Tailwind CSS + shadcn/ui-style primitives + Framer Motion + Zustand + React Router + TanStack Query + Supabase Auth/Postgres + lucide-react + sonner. JavaScript/JSX, no TypeScript. Route pages are lazy-loaded. Display preferences may persist locally; customer records, wallet data and auth sessions do not.
+React 19 + Vite + Tailwind CSS + shadcn/ui-style primitives + Framer Motion + Zustand + React Router + TanStack Query + Supabase Auth/Postgres + lucide-react + sonner. JavaScript/JSX, no TypeScript. Route pages are lazy-loaded. Display preferences and the explicitly fictional staff-evaluation book may persist locally; real customer records, real wallet data, chat transcripts and auth sessions do not.
 
 ## Start
 
@@ -24,8 +41,9 @@ npm run dev
 | `npm run build` | Production static website in `dist/` |
 | `npm run preview` | Production preview on 0.0.0.0:4173 |
 | `npm run lint` | Undefined identifiers, hooks and source checks |
-| `npm test` | Isolated PostgreSQL tests of the actual migration, permissions and ledger |
-| `npm run smoke -- http://localhost:4173` | Browser checks for the public pre-connection launch state |
+| `npm test` | Isolated PostgreSQL checks plus fictional-ledger/robot-safety checks |
+| `npm run smoke:robot -- http://localhost:4190` | Robot conversation, consent, staff deposit/withdrawal journey and responsive checks |
+| `npm run smoke -- http://localhost:4190` | Browser checks for the public pre-connection launch state |
 | `npm run verify` | Lint, database tests, build and browser checks (preview must be running) |
 
 ## Configuration
@@ -45,7 +63,7 @@ Apply **supabase/migrations/202610140001_aub_accounts.sql** in the user's own pr
 
 The designated owner is **tlbutly@gmail.com**. A Supabase Auth identity must actually have a confirmed matching email before the database grants the owner role. Owner RPCs and cross-customer reads also require signed-token authenticator assurance `aal2`. Customer-supplied signup metadata cannot set a role or approved status.
 
-There is no shared admin PIN, displayed sign-in OTP, seeded account, fabricated PAN or preloaded balance. The previous browser-only implementation has been removed; historical versions remain in Git, not as an application fallback. Old local financial/authentication records are cleared when the new site loads.
+The real account path has no shared admin PIN, displayed sign-in OTP, seeded account, fabricated PAN or preloaded balance. The separate staff-evaluation path is publicly labelled and cannot authorize real accounts. The previous browser-only implementation has been removed; historical versions remain in Git, not as an application fallback. Old local financial/authentication records are cleared when the new site loads.
 
 ## Routes
 

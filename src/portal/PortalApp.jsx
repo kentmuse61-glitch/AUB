@@ -13,6 +13,8 @@ const Information = lazy(() => import("./pages/Information.jsx"));
 const CustomerWorkspace = lazy(() => import("./pages/CustomerWorkspace.jsx"));
 const OwnerWorkspace = lazy(() => import("./pages/OwnerWorkspace.jsx"));
 const Conversations = lazy(() => import("./pages/Conversations.jsx"));
+const Assistant = lazy(() => import("./pages/Assistant.jsx"));
+const Training = lazy(() => import("./pages/Training.jsx"));
 function PageUnavailable() {
   return (
     <section className="mx-auto max-w-2xl px-5 py-20">
@@ -82,6 +84,8 @@ export default function PortalApp() {
               <Route key={path} path={path} element={<Auth />} />
             ))}
             <Route path="/support" element={<Support />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/training" element={<Training />} />
             {["/privacy", "/terms", "/security"].map((path) => (
               <Route key={path} path={path} element={<Information />} />
             ))}

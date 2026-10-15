@@ -72,7 +72,7 @@ export default function PublicShell() {
         <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
           <Wordmark />
           <nav
-            className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex"
+            className="hidden items-center gap-5 text-xs font-medium text-muted-foreground lg:flex"
             aria-label="Public navigation"
           >
             <Link to="/#platform" className="hover:text-foreground">
@@ -80,6 +80,15 @@ export default function PublicShell() {
             </Link>
             <Link to="/#security" className="hover:text-foreground">
               Security
+            </Link>
+            <Link
+              to="/assistant"
+              className="font-semibold text-navy-800 hover:text-gold-600 dark:text-gold-400"
+            >
+              Robot assistant
+            </Link>
+            <Link to="/training" className="hover:text-foreground">
+              Staff evaluation
             </Link>
             <Link to="/support" className="hover:text-foreground">
               Contact & support
@@ -110,7 +119,7 @@ export default function PublicShell() {
               onClick={() => setMenu((v) => !v)}
               aria-label={menu ? "Close menu" : "Open menu"}
               aria-expanded={menu}
-              className="rounded-xl p-2.5 md:hidden"
+              className="rounded-xl p-2.5 lg:hidden"
             >
               {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -119,11 +128,13 @@ export default function PublicShell() {
         {menu ? (
           <nav
             aria-label="Mobile public navigation"
-            className="space-y-1 border-t border-border p-4 md:hidden"
+            className="space-y-1 border-t border-border p-4 lg:hidden"
           >
             {[
               ["The platform", "/#platform"],
               ["Security", "/#security"],
+              ["Robot assistant", "/assistant"],
+              ["Staff evaluation", "/training"],
               ["Contact & support", "/support"],
               ["Sign in", "/login"],
               ["Request access", "/signup"],
@@ -171,6 +182,9 @@ export default function PublicShell() {
               </Link>
               <Link to="/admin" className="block">
                 Owner access
+              </Link>
+              <Link to="/training" className="block">
+                Staff evaluation · test funds
               </Link>
             </div>
             <div className="space-y-3 text-sm">
