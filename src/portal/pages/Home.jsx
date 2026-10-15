@@ -97,7 +97,7 @@ export default function Home() {
                   Meet your AUB robot
                 </strong>
                 <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                  Ask why login is closed, or get help with staff evaluation.
+                  Get help with your account, verification or next steps.
                 </span>
               </span>
               <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-gold-600" />
@@ -115,8 +115,7 @@ export default function Home() {
               ))}
             </div>
             <p className="mt-6 max-w-md text-2xs leading-relaxed text-muted-foreground">
-              GHS/USD test balances are non-redeemable internal units with no
-              cash value—not real deposits or cash payouts.
+              GHS / ₵ and USD / $ · Separate evaluation accounts.
             </p>
           </motion.div>
           <motion.div
@@ -209,9 +208,8 @@ export default function Home() {
             Clear to manage.
           </h2>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-            A focused platform for account access and currency-denominated test
-            funds. No hidden real-money claims, no automatic approvals, and no
-            shared administrator credentials.
+            Keep your activity organised, follow clear account approvals and
+            reach support when you need it.
           </p>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -248,9 +246,8 @@ export default function Home() {
               The right safeguards.
             </h2>
             <p className="mt-5 max-w-lg text-sm leading-relaxed text-white/60">
-              Account access depends on verified identity at sign-in and owner
-              approval. The database—not a browser badge—controls who can see
-              customer records or change credit balances.
+              Verified sign-in, clear permissions and recorded approvals help
+              protect your account and activity.
             </p>
             <Link
               to="/security"
@@ -264,18 +261,18 @@ export default function Home() {
             {[
               {
                 icon: Fingerprint,
-                title: "Private owner access",
-                text: "Verified email and an authenticator challenge protect owner operations. There is no public admin PIN.",
+                title: "Protected account access",
+                text: "Verified sign-in and additional checks protect sensitive account controls.",
               },
               {
                 icon: Layers3,
-                title: "Recorded credit movements",
-                text: "Transfers post through a balanced ledger with database checks, overdraft protection and retry-safe request IDs.",
+                title: "Clear activity records",
+                text: "Keep a clear record of transfers, requests and approvals in each currency.",
               },
               {
                 icon: ShieldCheck,
                 title: "Controlled personal information",
-                text: "Only the minimum details are requested. Customer records stay behind database access rules, not in a local browser database.",
+                text: "Your account details are available only to the people authorised to access them.",
               },
             ].map(({ icon: Icon, title, text }) => (
               <div

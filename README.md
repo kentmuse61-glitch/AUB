@@ -58,3 +58,15 @@ The robot has no financial mutation tools or private account access. Conversatio
 https://aub-bank.onrender.com · existing Render static site, Node 22, build `npm ci && npm run build`, publish `dist`, SPA rewrite, complete blueprint security headers and no-store HTML rules. Hashed scripts retain immutable cache headers. Preserve all header rules when updating; the default API list is paginated.
 
 No new paid hosting or AI/email/messaging service was provisioned. No bank licence, deposit protection, legal tender issuance, usable payment card, real cash payout or verified uptime is claimed.
+
+## AUB-branded email verification
+
+The website verification route is `/verify`. Login/signup/recovery copy was simplified; repeated technical/setup notices were removed from normal customer sign-in. MFA, session expiry, RLS and evaluation-funds disclosure were not disabled.
+
+`supabase/email-templates/` contains AUB HTML and subjects for signup, invitation, recovery and magic-link messages. These use the provider's real TokenHash placeholder in an AUB URL fragment, not a fake verification code. The page removes proof parameters from the address and waits for explicit confirmation before consuming the token, reducing link-scanner/pre-fetch problems. No email is marked confirmed from URL type metadata alone. Legacy provider links remain supported.
+
+**Hosted templates have not been changed by the frontend deployment.** Applying the templates requires the user's authenticated dashboard at `https://supabase.com/dashboard/project/fhmfwnctitkujqycmedl/auth/templates`. Add `/verify` to allowed Auth redirect URLs; preserve existing callback/recovery paths. The public key cannot modify these settings. Sender From branding requires the operator's own verified SMTP sender; no domain, paid sender or auth-domain add-on was purchased.
+
+Use **AUB_AUTH_EMAIL_SETUP.html** (local copy helper) and **supabase/email-templates/README.md**. Full external email delivery and real inbox verification must be tested after saving the hosted templates. Automated tests never create a user or send email and do not claim to verify real inbox delivery.
+
+`npm run smoke:branding -- [baseURL]` checks concise copy, layouts, form safety, missing/invalid branded links, no auto-consumption and controlled error handling. Its test token and mocked provider response are isolated QA fixtures, not runtime authentication shortcuts.

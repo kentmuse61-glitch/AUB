@@ -33,7 +33,7 @@ const sections = {
       ],
       [
         "Current service availability",
-        "Registration and private account operations remain closed until the backend and authentication configuration are complete. Features depend on the connected services. No bank-grade availability or financial guarantee is claimed.",
+        "Account requests are available when registration is open. Email verification and owner approval are required. Service availability depends on the connected account platform; no cash payout or financial guarantee is offered.",
       ],
       [
         "Support",

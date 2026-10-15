@@ -160,15 +160,12 @@ export default function PublicShell() {
             <div className="lg:col-span-2">
               <Wordmark />
               <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-                Clear accounts. Responsible access. A connected workspace for
-                currency account allocation, account records and direct customer
-                support.
+                Accounts, records and support—together in one place.
               </p>
               <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />{" "}
-                GHS/USD test balances are non-redeemable internal units with no
-                cash value. They are not real bank deposits or cash available
-                for payout.
+                Evaluation platform. Balances are not cash deposits; live cash
+                and payment services are not connected.
               </p>
             </div>
             <div className="space-y-3 text-sm">
@@ -213,10 +210,9 @@ export default function PublicShell() {
           </div>
           <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-border pt-5 text-2xs text-muted-foreground">
             <p>© AUB · Built for Ghana</p>
-            <p>
-              No real-money deposits, cash withdrawals or payment-card issuing
-              are connected.
-            </p>
+            <Link to="/terms" className="underline underline-offset-2">
+              Terms of use
+            </Link>
           </div>
         </div>
       </footer>

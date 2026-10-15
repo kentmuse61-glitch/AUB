@@ -35,7 +35,7 @@ async function check(name, fn) {
 }
 console.log("\nAUB connected-project activation checks → " + BASE + "\n");
 await check(
-  "installed schema responds and public registration stays closed",
+  "installed currency schema responds and registration is open",
   async () => {
     const { status, data } = await request(
       "/rest/v1/rpc/aub_health",
@@ -43,8 +43,8 @@ await check(
       {},
     );
     assert.equal(status, 200);
-    assert.equal(data.schema_version, 1);
-    assert.equal(data.registration_open, false);
+    assert.ok(data.schema_version >= 2);
+    assert.equal(data.registration_open, true);
     assert.equal(data.cash_value, false);
   },
 );
@@ -98,8 +98,12 @@ try {
     },
   );
   await check(
-    "owner guidance targets this project and the current website callback",
+    "owner activation retains operator guidance without crowding customer login",
     async () => {
+      await page.goto(BASE + "/owner-setup", { waitUntil: "networkidle" });
+      await page
+        .getByText("Operator email configuration", { exact: true })
+        .click();
       await page
         .getByText("Email return URLs and dashboard invitations", {
           exact: true,
@@ -114,28 +118,21 @@ try {
           .count(),
       );
       assert.ok(
-        (await page.locator("#setup").innerText()).includes(
-          BASE + "/auth/callback",
-        ),
+        (await page.locator("#setup").innerText()).includes(BASE + "/verify"),
       );
     },
   );
   await check(
-    "closed customer signup no longer claims the project is disconnected",
+    "customer registration is open with clear terms and verification",
     async () => {
       await page.goto(BASE + "/signup", { waitUntil: "networkidle" });
-      await page
-        .getByRole("heading", {
-          name: "Customer registration is currently closed",
-          exact: true,
-        })
-        .waitFor();
-      assert.ok(
-        (await page.locator("main").innerText()).includes(
-          "database is connected",
-        ),
+      await page.getByLabel("Full name", { exact: true }).waitFor();
+      assert.equal(
+        await page
+          .getByRole("button", { name: "Create account", exact: true })
+          .isDisabled(),
+        true,
       );
-      assert.equal(await page.locator("main input").count(), 0);
     },
   );
   await check(

@@ -8,6 +8,7 @@ import { SessionManager } from "./lib/usePortal.js";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const Auth = lazy(() => import("./pages/Auth.jsx"));
+const Verify = lazy(() => import("./pages/Verify.jsx"));
 const Support = lazy(() => import("./pages/Support.jsx"));
 const Information = lazy(() => import("./pages/Information.jsx"));
 const CustomerWorkspace = lazy(() => import("./pages/CustomerWorkspace.jsx"));
@@ -84,6 +85,7 @@ export default function PortalApp() {
             ].map((path) => (
               <Route key={path} path={path} element={<Auth />} />
             ))}
+            <Route path="/verify" element={<Verify />} />
             <Route path="/support" element={<Support />} />
             <Route path="/assistant" element={<Assistant />} />
             <Route path="/training" element={<Training />} />

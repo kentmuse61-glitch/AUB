@@ -1,4 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
+import { readAuthReturnType } from "./verification.js";
+// Capture only public flow metadata before the SDK clears its implicit return hash.
+export const initialAuthReturnType = readAuthReturnType(
+  typeof window === "undefined" ? "" : window.location.hash,
+);
+export const initialAuthReturnHadSession =
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.hash.replace(/^#/, "")).has(
+    "access_token",
+  );
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim() || "";
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || "";
@@ -86,15 +96,15 @@ export function friendlyError(error) {
   if (/email.*not confirmed/i.test(text))
     return "Verify the AUB email before signing in. Use the link in your AUB confirmation email; never send it to chat or support.";
   if (/invalid login credentials/i.test(text))
-    return "Email or AUB password not recognized. Your Supabase dashboard/Gmail password is not automatically an AUB password. Activate your owner account or use AUB password recovery.";
+    return "Email or password not recognised. Please try again or reset your AUB password.";
   if (
     /email address.*not authorized|email.*rate limit|rate.*email|over_email_send_rate_limit/i.test(
       text,
     )
   )
-    return "The project could not send this email. Its default sender is team-address-only and rate-limited. Check Auth email delivery/SMTP, or wait before retrying; do not disable email confirmation.";
+    return "We could not send the email right now. Please wait before trying again, or contact AUB support.";
   if (/database error saving new user/i.test(text))
-    return "The account could not be created. Public registration is closed; owner activation requires the designated owner email and an installed AUB schema.";
+    return "We could not complete this account request. Please check your details or contact support.";
   return (
     Object.entries(messages).find(([code]) => text.includes(code))?.[1] || text
   );

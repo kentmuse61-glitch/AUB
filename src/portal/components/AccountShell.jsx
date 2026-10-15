@@ -206,9 +206,13 @@ export default function AccountShell({ owner }) {
                   Customer monetary operations are paused for maintenance.
                 </p>
               ) : null}
-              <div className="mb-5">
-                <CreditNotice />
-              </div>
+              {!/\/(profile|support|security|settings|customers)$/.test(
+                location.pathname,
+              ) ? (
+                <div className="mb-5">
+                  <CreditNotice />
+                </div>
+              ) : null}
               <DataState query={query}>
                 <Outlet context={{ snapshot: query.data, query, owner }} />
               </DataState>

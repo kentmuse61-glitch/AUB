@@ -1,103 +1,36 @@
-import { AlertCircle, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { WHATSAPP_URL } from "../lib/config.js";
 import { Button } from "../../components/ui/Button.jsx";
 import { projectDashboardUrl } from "../lib/supabase.js";
 
 export const panel =
   "min-w-0 rounded-2xl border border-border bg-card p-5 shadow-soft";
 export function SetupNotice({
-  title = "Account access is being connected",
+  title = "Account access is temporarily unavailable",
   connected = false,
 }) {
-  if (connected)
-    return (
-      <div
-        role="status"
-        className="rounded-2xl border border-gold-500/35 bg-gold-500/5 p-5"
-      >
-        <h2 className="text-base font-semibold">{title}</h2>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          The account database is connected. New customer registration is
-          currently closed by the owner. Existing invited and verified account
-          holders can sign in.
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Customer access still requires email verification and owner approval.
-          Owner operations require an authenticator check.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            to="/login"
-            className="rounded-xl bg-navy-800 px-4 py-2.5 text-xs font-semibold text-white"
-          >
-            Sign in to an existing account
-          </Link>
-          <Link
-            to="/training"
-            className="px-1 py-2.5 text-xs font-semibold underline"
-          >
-            Staff evaluation · test funds
-          </Link>
-        </div>
-      </div>
-    );
   return (
-    <div
-      role="status"
-      className="rounded-2xl border border-gold-500/35 bg-gold-500/5 p-5"
-    >
-      <div className="flex items-center gap-2">
-        <ShieldCheck className="h-5 w-5 text-gold-600" />
-        <h2 className="text-base font-semibold">{title}</h2>
-      </div>
+    <div role="status" className="rounded-2xl border border-border bg-card p-5">
+      <h2 className="text-base font-semibold">{title}</h2>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Registration and sign-in remain closed until secure account services are
-        connected. No personal information is collected by this form while setup
-        is incomplete.
+        {connected
+          ? "New account requests are currently closed. Existing account holders can still sign in."
+          : "Please try again shortly or contact AUB support."}
       </p>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        Owner access requires verified email and an authenticator code. No
-        shared access PIN is accepted.
-      </p>
-      <div
-        id="setup"
-        className="mt-4 rounded-xl border border-border bg-card p-4"
-      >
-        <p className="text-xs font-semibold">Why you cannot log in yet</p>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Account services could not be verified in this session. The project
-          may need configuration, database setup or a connection retry. A
-          designated email by itself is not a verified AUB account.
-        </p>
-        <ol className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
-          <li>1. Create your free Supabase project.</li>
-          <li>2. Run the supplied AUB setup SQL in its SQL Editor.</li>
-          <li>
-            3. Provide the Project URL and public publishable key; then verify
-            the owner invitation email and authenticator.
-          </li>
-        </ol>
-        <p className="mt-3 text-[10px] text-muted-foreground">
-          Never share Gmail/database passwords, private keys or verification
-          codes.
-        </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link
+          to={connected ? "/login" : "/support"}
+          className="rounded-xl bg-navy-800 px-4 py-2.5 text-xs font-semibold text-white"
+        >
+          {connected ? "Sign in" : "Contact support"}
+        </Link>
+        <Link
+          to="/training"
+          className="px-1 py-2.5 text-xs font-semibold underline"
+        >
+          Staff evaluation
+        </Link>
       </div>
-      <Link
-        to="/training"
-        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-navy-800 px-4 py-2.5 text-xs font-semibold text-white"
-      >
-        Open staff evaluation · fictional funds
-      </Link>
-      <a
-        href={WHATSAPP_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-navy-800 dark:text-gold-400"
-      >
-        Contact AUB on WhatsApp
-        <ArrowUpRight className="h-4 w-4" />
-      </a>
     </div>
   );
 }
@@ -131,14 +64,17 @@ export function OwnerSetupGuide() {
             Authentication → URL Configuration
           </a>
           . Set Site URL to{" "}
+          <code className="break-all text-foreground">{origin}/verify</code>.
+          Keep{" "}
+          <code className="break-all text-foreground">{origin}/verify</code>,{" "}
           <code className="break-all text-foreground">
             {origin}/auth/callback
-          </code>
-          . Add that same URL and{" "}
+          </code>{" "}
+          and{" "}
           <code className="break-all text-foreground">
             {origin}/reset-password
           </code>{" "}
-          to Redirect URLs.
+          in Redirect URLs.
         </li>
         <li>
           Open{" "}
@@ -196,12 +132,10 @@ export function DataState({ query, children }) {
 }
 export function CreditNotice() {
   return (
-    <p className="rounded-xl border border-gold-500/25 bg-gold-500/5 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-      Ghana cedi (GHS / ₵) and US dollar (USD / $) balances are separate
-      evaluation denominations. No automatic exchange, real cash collection or
-      payout is connected. Test figures are not proof of deposited money.{" "}
-      <Link to="/terms" className="font-semibold underline">
-        Read the terms.
+    <p className="rounded-xl border border-gold-500/20 bg-gold-500/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+      Evaluation balances · GHS / ₵ and USD / $ · no live cash or payouts.{" "}
+      <Link to="/terms" className="font-semibold underline underline-offset-2">
+        Details
       </Link>
     </p>
   );

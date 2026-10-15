@@ -435,7 +435,7 @@ await check(
       await page.getByLabel("AUB password", { exact: true }).waitFor();
       assert.equal(
         await page
-          .getByRole("heading", { name: "Verify owner access", exact: true })
+          .getByRole("heading", { name: "Confirm it’s you", exact: true })
           .count(),
         0,
       );

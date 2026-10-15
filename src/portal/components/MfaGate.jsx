@@ -66,12 +66,10 @@ export default function MfaGate() {
       <section className={panel}>
         <ShieldCheck className="h-8 w-8 text-gold-600" />
         <h1 className="mt-4 text-2xl font-bold tracking-tight">
-          Verify owner access
+          Confirm it’s you
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Your verified email is recognized. An authenticator code is required
-          before owner records or controls can be opened. This requirement is
-          also enforced by the database.
+          Enter the code from your authenticator app to continue.
         </p>
         {!ready ? (
           <p className="mt-5 text-xs">Checking authenticators…</p>

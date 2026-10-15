@@ -134,3 +134,9 @@ services:
       - path: /owner-setup
         name: Cache-Control
         value: no-store, max-age=0, s-maxage=0
+      - path: /verify
+        name: Cache-Control
+        value: no-store, max-age=0, s-maxage=0
+      - path: /verify
+        name: Referrer-Policy
+        value: no-referrer

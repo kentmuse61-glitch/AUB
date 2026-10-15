@@ -19,6 +19,7 @@ export function SessionManager() {
     let active = true;
     let generation = 0;
     const load = async (session) => {
+      if (!active) return;
       const current = ++generation;
       client.removeQueries({
         predicate: (q) => q.queryKey[0] !== "connection",
@@ -55,7 +56,22 @@ export function SessionManager() {
           set({ error: friendlyError(error), ready: true, loading: false });
       }
     };
-    supabase.auth.getSession().then(({ data }) => load(data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => load(data.session))
+      .catch(() => {
+        if (active)
+          useSession
+            .getState()
+            .set({
+              user: null,
+              profile: null,
+              ready: true,
+              loading: false,
+              error:
+                "Your session could not be restored. Please sign in again.",
+            });
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       // Never await other auth methods within the SDK's auth event lock.
       setTimeout(() => load(session), 0);
