@@ -237,6 +237,16 @@ await test("the robot refuses balance changes and protects sensitive input", () 
     /Approval is not the same as payment/,
   );
 });
+await test("connected robot guidance does not claim the database is missing or an owner is verified", () => {
+  const reply = groundReply("Why can I not log in as CEO?", null, {
+    connected: true,
+    registration_open: false,
+  });
+  assert.match(reply.text, /database is connected/);
+  assert.doesNotMatch(reply.text, /database has not been connected/);
+  assert.match(reply.text, /actual invitation email/);
+  assert.match(reply.text, /does not create or verify an owner account/);
+});
 await test("model-rendered links cannot introduce arbitrary phishing or tracking URLs", () => {
   assert.equal(safeChatHref("javascript:alert(1)"), null);
   assert.equal(safeChatHref("https://evil.example/login"), null);

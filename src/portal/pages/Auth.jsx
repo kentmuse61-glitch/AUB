@@ -5,7 +5,11 @@ import { supabase, friendlyError } from "../lib/supabase.js";
 import { useConnection } from "../lib/usePortal.js";
 import { useSession } from "../lib/session.js";
 import { isOwner } from "../lib/config.js";
-import { SetupNotice, SupportingPhoto } from "../components/Common.jsx";
+import {
+  SetupNotice,
+  SupportingPhoto,
+  OwnerSetupGuide,
+} from "../components/Common.jsx";
 import { Input, PasswordInput } from "../../components/ui/Input.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 
@@ -162,7 +166,34 @@ export default function Auth() {
           ) : !connected ? (
             <SetupNotice />
           ) : signup && !connection.data.registration_open ? (
-            <SetupNotice title="Account requests are currently closed" />
+            <SetupNotice
+              title="Account requests are currently closed"
+              connected
+            />
+          ) : (reset || callback) && !session.ready ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              Checking the secure invitation or recovery link…
+            </p>
+          ) : (reset || callback) && !session.user ? (
+            <div
+              role="status"
+              className="rounded-2xl border border-border bg-card p-5"
+            >
+              <h2 className="text-base font-semibold">
+                Open your verified email link first
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                A password can only be set from a valid invitation or recovery
+                session. Open the email sent by this project; do not paste
+                verification tokens into this chat.
+              </p>
+              <Link
+                to="/login#setup"
+                className="mt-4 block text-xs font-semibold underline"
+              >
+                Sign-in and owner setup help
+              </Link>
+            </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
               {signup ? (
@@ -298,6 +329,16 @@ export default function Auth() {
             </form>
           )}
         </div>
+        {connected && !signup && !forgot && !reset && !callback ? (
+          <>
+            <p className="mt-4 text-2xs leading-relaxed text-muted-foreground">
+              Use your AUB account password—not your Gmail password. If you have
+              not created an AUB password yet, complete your actual invitation
+              email first.
+            </p>
+            <OwnerSetupGuide />
+          </>
+        ) : null}
         <div className="mt-6 flex flex-wrap justify-between gap-3 text-xs font-medium">
           <Link to={signup ? "/login" : "/signup"} className="underline">
             {signup ? "Already have access? Sign in" : "Request an account"}

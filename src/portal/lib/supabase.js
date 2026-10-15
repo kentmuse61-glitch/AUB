@@ -13,6 +13,9 @@ function publicKey(value) {
 }
 export const backendConfigured =
   /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && publicKey(key);
+export const projectDashboardUrl = backendConfigured
+  ? `https://supabase.com/dashboard/project/${new URL(url).hostname.split(".")[0]}`
+  : null;
 const memory = new Map();
 // Auth sessions never enter localStorage. Only a one-time PKCE verifier may
 // survive same-tab auth navigation. Server-side RLS remains the trust boundary.

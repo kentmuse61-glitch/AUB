@@ -164,7 +164,7 @@ export function retrieve(text, previousArticle) {
     .sort((a, b) => b.score - a.score || a.index - b.index);
   return matches.slice(0, 2).map((m) => m.article);
 }
-export function groundReply(text, previousArticle) {
+export function groundReply(text, previousArticle, connection) {
   if (sensitiveInput(text))
     return {
       text: "Please do not put passwords, verification codes, government ID numbers, card details or private API keys into this chat. I will not send that information to a language model. For account help, describe the issue without the secret.",
@@ -190,6 +190,23 @@ export function groundReply(text, previousArticle) {
         { label: "Get human support", href: "/support" },
       ],
     };
+  if (docs[0].id === "login" && connection?.connected) {
+    return {
+      text:
+        "The **AUB database is connected**. Sign-in now uses your actual registered AUB account, not a practice persona or a shared CEO PIN.\n\nIf this is the first owner sign-in:\n1. Set the project’s Site URL and allowed redirect URLs to the AUB callback and password-recovery pages.\n2. Invite the designated owner email from Supabase Authentication → Users.\n3. Open the actual invitation email, set a unique AUB password, and verify an authenticator in the owner console.\n\nDatabase setup alone does not create or verify an owner account. If your account already exists, use its password or the genuine recovery email. Never share Gmail passwords, private keys or verification codes. Customer registration remains " +
+        (connection.registration_open
+          ? "subject to verified email and owner approval."
+          : "closed by the owner."),
+      articleId: "login",
+      sources: [
+        { title: "Private sign-in and owner invitation", href: "/login#setup" },
+      ],
+      actions: [
+        { label: "Open sign-in & owner setup", href: "/login#setup" },
+        { label: "Use staff evaluation", href: "/training" },
+      ],
+    };
+  }
   const first = docs[0];
   return {
     text: first.answer,

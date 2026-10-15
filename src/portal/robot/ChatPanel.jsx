@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import RobotAvatar from "./RobotAvatar.jsx";
+import { useConnection } from "../lib/usePortal.js";
 import { useRobot } from "./state.js";
 import { robotAdapter } from "./adapter.js";
 import { safeChatHref } from "./knowledge.js";
@@ -163,6 +164,10 @@ function SafeAction({ action }) {
   );
 }
 function ThreadContent({ runtime, compact, onClose }) {
+  const connection = useConnection();
+  useEffect(() => {
+    useRobot.getState().set({ connection: connection.data || null });
+  }, [connection.data]);
   const running = useAuiState((s) => s.thread.isRunning);
   const hasMessages = useAuiState((s) => s.thread.messages.length > 0);
   const [options, setOptions] = useState(false);

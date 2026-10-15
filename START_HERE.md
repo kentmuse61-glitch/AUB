@@ -1,5 +1,9 @@
 # Connect your AUB accounts — no new paid hosting
 
+## Current connection status
+
+The Supabase project and AUB database schema are now installed and reachable. Public settings are saved on Render, email confirmation is enabled, and customer registration remains closed. **Do not create another project or rerun the setup just to obtain a password.** The next step is the actual owner invitation and authenticator. Open **OWNER_SIGN_IN.md** for the exact project URLs. The earlier setup steps below remain as a reference for a new installation.
+
 ## Use the robot and practice workspace now
 
 - **Robot:** https://aub-bank.onrender.com/assistant — or click **Robot assistant** in navigation / the large robot button.
@@ -13,7 +17,7 @@ Practice with a fictional customer:
 
 Do **not** enter real personal information, bring in real cash, or use the exported test records as financial evidence. Practice records stay in this browser only and do not change any verified account.
 
-**Why real login is still closed:** no Supabase project/authentication is connected. Designating your email is not creating or verifying a private account. There is no hidden CEO PIN.
+**Owner access:** the database is connected, but an actual registered/verified owner account and authenticator are still required. A database setup or email designation is not a password. There is no hidden CEO PIN.
 
 **Shortest real-account setup:** create the free project → run the supplied SQL → send only its Project URL and public publishable key. Then verify the owner invitation and authenticator. The detailed steps follow below. Real cash-deposit operations would need a separate authorized, reviewed cash ledger; the existing connected-account schema remains non-redeemable credits.
 
@@ -27,7 +31,7 @@ Do **not** enter real personal information, bring in real cash, or use the expor
 - Supabase sign-in, email verification, owner MFA, customer review, an internal-credit ledger, requests, transfers, advances, credit returns and account support conversations.
 - Database security setup designates **tlbutly@gmail.com** as the owner **only after email verification**. Owner operations additionally require an authenticator code.
 
-**What is not connected yet:** your Supabase project and real email delivery. Registration and sign-in remain closed. There are no shared sample accounts, admin PINs, fabricated OTPs, preset balances or usable payment cards.
+**What still needs your action:** owner invitation, email return URLs, password creation and authenticator verification. External customer email delivery must be configured/tested before customer registration opens. There are no shared sample accounts, admin PINs, fabricated OTPs, preset balances or usable payment cards.
 
 AUB credits are **non-redeemable internal accounting units with no cash value**. Deposits/top-ups allocate units; withdrawals return units. Do not accept or send real money through this system.
 
@@ -160,4 +164,4 @@ npm run smoke             # public homepage + closed-registration/security gates
 
 The SQL test database contains test fixtures only. There is no test-data or credential fallback in the public application.
 
-**Current activation status: homepage and support ready; private account services await your project and authentication setup.**
+**Current activation status: database/project connection verified; customer registration remains closed; actual owner email/password/MFA onboarding is not yet verified.**

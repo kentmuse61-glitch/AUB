@@ -6,9 +6,10 @@ import { homedir } from "node:os";
 
 const args = process.argv.slice(2);
 const BASE = (
-  args.find((arg) => !arg.startsWith("--")) || "http://localhost:4190"
+  args.find((arg) => !arg.startsWith("--")) || "http://localhost:4173"
 ).replace(/\/$/, "");
 const shots = args.includes("--screenshots");
+const CONNECTED = args.includes("--connected");
 const root = path.join(homedir(), ".cache/ms-playwright");
 const folder = fs
   .readdirSync(root)
@@ -112,29 +113,58 @@ await step(
   },
 );
 await step(
-  "unconfigured sign-in and registration collect no customer details",
+  CONNECTED
+    ? "connected sign-in is available while customer registration remains closed"
+    : "unconfigured sign-in and registration collect no customer details",
   async () => {
-    for (const route of ["/login", "/signup"]) {
-      await page.goto(BASE + route, { waitUntil: "networkidle" });
+    if (CONNECTED) {
+      await page.goto(BASE + "/login", { waitUntil: "networkidle" });
+      await page.getByLabel("Email address", { exact: true }).waitFor();
+      await page.getByLabel("Password", { exact: true }).waitFor();
+      assert.equal(
+        await page.getByLabel("Email address", { exact: true }).inputValue(),
+        "",
+      );
+      assert.equal(
+        await page.getByLabel("Password", { exact: true }).inputValue(),
+        "",
+      );
+      await page.goto(BASE + "/signup", { waitUntil: "networkidle" });
       await page
         .getByRole("heading", {
-          name: "Account access is being connected",
+          name: "Account requests are currently closed",
           exact: true,
         })
         .waitFor();
-      assert.equal(
-        await page
-          .locator(
-            'main input[type="email"],main input[type="password"],main input[type="tel"]',
-          )
-          .count(),
-        0,
-      );
       assert.ok(
         (await page.locator("main").innerText()).includes(
-          "No personal information is collected",
+          "database is connected",
         ),
       );
+      assert.equal(await page.locator("main input").count(), 0);
+    } else {
+      for (const route of ["/login", "/signup"]) {
+        await page.goto(BASE + route, { waitUntil: "networkidle" });
+        await page
+          .getByRole("heading", {
+            name: "Account access is being connected",
+            exact: true,
+          })
+          .waitFor();
+        assert.equal(
+          await page
+            .locator(
+              'main input[type="email"], main input[type="password"], main input[type="tel"]',
+            )
+            .count(),
+          0,
+        );
+        assert.ok(
+          (await page.locator("main").innerText()).includes(
+            "No personal information is collected",
+          ),
+        );
+      }
     }
   },
 );

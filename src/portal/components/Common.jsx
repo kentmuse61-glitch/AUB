@@ -2,10 +2,46 @@ import { AlertCircle, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { WHATSAPP_URL } from "../lib/config.js";
 import { Button } from "../../components/ui/Button.jsx";
+import { projectDashboardUrl } from "../lib/supabase.js";
 
 export const panel =
   "min-w-0 rounded-2xl border border-border bg-card p-5 shadow-soft";
-export function SetupNotice({ title = "Account access is being connected" }) {
+export function SetupNotice({
+  title = "Account access is being connected",
+  connected = false,
+}) {
+  if (connected)
+    return (
+      <div
+        role="status"
+        className="rounded-2xl border border-gold-500/35 bg-gold-500/5 p-5"
+      >
+        <h2 className="text-base font-semibold">{title}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          The account database is connected. New customer registration is
+          currently closed by the owner. Existing invited and verified account
+          holders can sign in.
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Customer access still requires email verification and owner approval.
+          Owner operations require an authenticator check.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link
+            to="/login"
+            className="rounded-xl bg-navy-800 px-4 py-2.5 text-xs font-semibold text-white"
+          >
+            Sign in to an existing account
+          </Link>
+          <Link
+            to="/training"
+            className="px-1 py-2.5 text-xs font-semibold underline"
+          >
+            Staff evaluation · test funds
+          </Link>
+        </div>
+      </div>
+    );
   return (
     <div
       role="status"
@@ -63,6 +99,72 @@ export function SetupNotice({ title = "Account access is being connected" }) {
         <ArrowUpRight className="h-4 w-4" />
       </a>
     </div>
+  );
+}
+export function OwnerSetupGuide() {
+  const origin =
+    typeof window === "undefined"
+      ? "https://aub-bank.onrender.com"
+      : window.location.origin;
+  return (
+    <details
+      id="setup"
+      className="mt-6 rounded-2xl border border-border bg-card p-4"
+    >
+      <summary className="cursor-pointer text-sm font-semibold">
+        First owner sign-in? Finish the invitation setup
+      </summary>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        The database is connected. This does not create a password or prove
+        ownership of an email address. If you have not completed an owner
+        invitation, follow these steps in your own Supabase dashboard.
+      </p>
+      <ol className="mt-4 list-decimal space-y-3 pl-4 text-xs leading-relaxed text-muted-foreground">
+        <li>
+          Open{" "}
+          <a
+            className="font-semibold underline"
+            href={`${projectDashboardUrl}/auth/url-configuration`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Authentication → URL Configuration
+          </a>
+          . Set Site URL to{" "}
+          <code className="break-all text-foreground">
+            {origin}/auth/callback
+          </code>
+          . Add that same URL and{" "}
+          <code className="break-all text-foreground">
+            {origin}/reset-password
+          </code>{" "}
+          to Redirect URLs.
+        </li>
+        <li>
+          Open{" "}
+          <a
+            className="font-semibold underline"
+            href={`${projectDashboardUrl}/auth/users`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Authentication → Users
+          </a>{" "}
+          and invite the designated owner email from the setup SQL. Keep email
+          confirmation enabled.
+        </li>
+        <li>
+          Open the actual invitation email, set a unique AUB password, then
+          continue to the owner console and verify your authenticator code.
+        </li>
+      </ol>
+      <p className="mt-4 text-[10px] leading-relaxed text-muted-foreground">
+        If an account already exists, use the password-recovery email instead of
+        creating another owner. Invitations, recovery and verification require
+        working email delivery. Never share your password or verification code
+        in chat.
+      </p>
+    </details>
   );
 }
 export function DataState({ query, children }) {

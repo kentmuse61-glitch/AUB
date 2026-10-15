@@ -24,9 +24,9 @@ No payout provider or actual bank account is used. Test records are saved only i
 
 ## Why your real admin/CEO login is closed
 
-No Supabase authentication project is connected yet. Designating **tlbutly@gmail.com** does not create an account or prove mailbox ownership. The practice persona switch does not grant access to real customer records.
+The Supabase project and AUB schema are now connected. Designating **tlbutly@gmail.com** still does not create a password or prove mailbox ownership. See **OWNER_SIGN_IN.md** to configure callback URLs and complete the actual owner invitation and authenticator. The practice persona switch does not grant access to real customer records.
 
-**Shortest activation steps:**
+**For a fresh installation only (already completed for this project):**
 
 1. Create a **Free Supabase project** at https://supabase.com/dashboard.
 2. In its SQL Editor, run `supabase/migrations/202610140001_aub_accounts.sql` from this project.

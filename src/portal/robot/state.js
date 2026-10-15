@@ -10,6 +10,7 @@ export const useRobot = create((set) => ({
   progressText: "",
   error: "",
   modelId: null,
+  connection: null,
   openChat: () => set({ open: true }),
   closeChat: () => set({ open: false }),
   toggleChat: () => set((s) => ({ open: !s.open })),

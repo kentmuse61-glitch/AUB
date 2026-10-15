@@ -32,3 +32,5 @@ aub-bank-dist.zip
 .env
 .env.*
 !.env.example
+
+AUB_DATABASE_SETUP.html

@@ -1,6 +1,7 @@
 import { groundReply, privilegedRequest, sensitiveInput } from "./knowledge.js";
 import { useRobot } from "./state.js";
 import { getLocalEngine } from "./local-model.js";
+import { backendConfigured, health } from "../lib/supabase.js";
 
 const messageText = (message) =>
   message.content
@@ -29,7 +30,9 @@ export const robotAdapter = {
       .reverse()
       .find((m) => m.role === "assistant" && m.metadata?.custom?.articleId)
       ?.metadata.custom.articleId;
-    const grounded = groundReply(query, previous);
+    let connection = useRobot.getState().connection;
+    if (!connection && backendConfigured) connection = await health();
+    const grounded = groundReply(query, previous, connection);
     const metadata = {
       custom: {
         articleId: grounded.articleId,
@@ -49,7 +52,7 @@ export const robotAdapter = {
       abortSignal.addEventListener("abort", stop, { once: true });
       try {
         const system =
-          "You are the automated AUB website robot, not a bank officer. Do not claim to perform actions or access private accounts. Never ask for passwords, OTPs, ID documents, card details or private keys. Live account authentication is not connected yet. Staff evaluation contains fictional users and test funds only. Never imply real cash is accepted or paid. AUB credits have no cash value. WhatsApp support is +233 53 909 6310, human handoff only. Answer briefly in plain English, grounded in the supplied platform notes. If unsure, say so. You have no tools and cannot change accounts or balances.\nPLATFORM NOTES:\n" +
+          "You are the automated AUB website robot, not a bank officer. Do not claim to perform actions or access private accounts. Never ask for passwords, OTPs, ID documents, card details or private keys. Account access depends on the current project connection, verified email, a registered account and the required permissions. Never guess that a user has an active account or any balance. Use the supplied current platform notes. Staff evaluation contains fictional users and test funds only. Never imply real cash is accepted or paid. AUB credits have no cash value. WhatsApp support is +233 53 909 6310, human handoff only. Answer briefly in plain English, grounded in the supplied platform notes. If unsure, say so. You have no tools and cannot change accounts or balances.\nPLATFORM NOTES:\n" +
           grounded.text.slice(0, 1800);
         const history = messages
           .filter((m) => m.role === "user" || m.role === "assistant")

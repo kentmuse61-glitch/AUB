@@ -182,7 +182,9 @@ export default function Home() {
             />
             {open
               ? "Account requests are open"
-              : "Account access is being connected"}
+              : connection.data?.connected
+                ? "Sign-in connected · registration closed"
+                : "Account access is being connected"}
           </p>
           <Link
             to="/terms"
