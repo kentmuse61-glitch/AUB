@@ -50,7 +50,6 @@ const publicRoutes = [
   "/auth/callback",
   "/verify",
   "/assistant",
-  "/training",
 ];
 console.log(`\nAUB public launch-gate smoke → ${BASE}\n`);
 await context.addInitScript(() => {
@@ -232,12 +231,14 @@ await step(
       .getByRole("button", { name: "Send chat message", exact: true })
       .click();
     await chat
-      .getByText("Approval is not the same as payment.", { exact: false })
+      .getByText("Approval is not the same as settlement.", { exact: false })
       .waitFor();
     await chat
       .getByRole("button", { name: "Send chat message", exact: true })
       .waitFor({ state: "visible" });
-    assert.ok((await chat.innerText()).includes("no real money"));
+    assert.ok(
+      (await chat.innerText()).includes("Held funds cannot be withdrawn a second time"),
+    );
     await chat
       .getByRole("textbox", {
         name: "Message the support assistant",
@@ -248,7 +249,7 @@ await step(
       .getByRole("button", { name: "Send chat message", exact: true })
       .click();
     await chat
-      .getByText("customer verifies their email", { exact: false })
+      .getByText("verify their email", { exact: false })
       .waitFor();
     await chat
       .getByRole("button", { name: "Send chat message", exact: true })

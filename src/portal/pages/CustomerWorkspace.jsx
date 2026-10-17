@@ -83,7 +83,7 @@ function Overview({ snapshot, wallet, currency }) {
                 {a ? money(a.balance, c.code) : "Account not activated"}
               </p>
               <p className="mt-2 text-[10px] text-warning">
-                Evaluation funds only
+                Account funds
               </p>
             </div>
           );
@@ -92,7 +92,7 @@ function Overview({ snapshot, wallet, currency }) {
       <div className="rounded-3xl bg-navy-800 p-6 text-white">
         <div className="flex justify-between gap-3">
           <p className="text-xs text-white/60">
-            Available {currency} test balance
+            Available {currency} balance
           </p>
           <button
             onClick={() => setHidden((v) => !v)}
@@ -123,7 +123,7 @@ function Overview({ snapshot, wallet, currency }) {
           </p>
         </div>
         <p className="mt-3 text-[10px] text-gold-300">
-          Test funds · no cash collection or payment is activated
+          Account funds · deposits and payouts available
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -194,7 +194,7 @@ function Transfer({ snapshot, wallet, currency }) {
   return (
     <section className={`${panel} max-w-2xl`}>
       <h2 className="text-base font-semibold">
-        Transfer {currency} test funds
+        Transfer {currency} funds
       </h2>
       <p className="mt-2 text-xs text-muted-foreground">
         Available: {wallet ? money(wallet.available, currency) : "Unavailable"}.
@@ -215,7 +215,7 @@ function Transfer({ snapshot, wallet, currency }) {
               p_note: note,
               p_key: key,
             },
-            "Evaluation transfer posted",
+            "Transfer posted",
           );
           if (r.ok) {
             setPosted(r.data);
@@ -272,12 +272,12 @@ function Transfer({ snapshot, wallet, currency }) {
           </p>
         ) : null}
         <Button type="submit" disabled={!allowed || !resolved} loading={busy}>
-          Confirm {currency} test transfer
+          Confirm {currency} transfer
         </Button>
       </form>
       {posted ? (
         <p role="status" className="num mt-5 break-all text-xs text-success">
-          Posted evaluation transaction: {posted}
+          Posted transaction: {posted}
         </p>
       ) : null}
     </section>
@@ -297,11 +297,11 @@ function Requests({ snapshot, currency }) {
     <div className="space-y-5">
       <section className={panel}>
         <h2 className="text-base font-semibold">
-          {currency} evaluation requests
+          {currency} requests
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Withdrawal requests hold available funds immediately. Approval is not
-          settlement. No real payout is connected.
+          Withdrawal requests hold available funds immediately. Approval is
+          recorded before settlement.
         </p>
         <form
           className="mt-4 grid gap-4 sm:grid-cols-2"
@@ -316,7 +316,7 @@ function Requests({ snapshot, currency }) {
                 p_note: note,
                 p_key: key,
               },
-              "Evaluation request sent for review",
+              "Request sent for review",
             );
             if (r.ok) {
               setAmount("");
@@ -333,8 +333,8 @@ function Requests({ snapshot, currency }) {
               onChange={(e) => setKind(e.target.value)}
               disabled={!allowed}
             >
-              <option value="topup">Deposit / top-up test funds</option>
-              <option value="advance">Evaluation advance</option>
+              <option value="topup">Deposit / top-up</option>
+              <option value="advance">Credit advance</option>
               <option value="withdrawal">Withdrawal request / hold</option>
             </select>
           </label>
@@ -381,7 +381,7 @@ function Requests({ snapshot, currency }) {
                 </p>
                 {r.settlement_reference ? (
                   <p className="mt-2 text-xs">
-                    Evaluation settlement: {r.settlement_reference}
+                    Settlement: {r.settlement_reference}
                   </p>
                 ) : null}
               </div>
@@ -409,7 +409,7 @@ function Requests({ snapshot, currency }) {
       </section>
       <section className={panel}>
         <h2 className="text-base font-semibold">
-          Outstanding evaluation advances · {currency}
+          Outstanding advances · {currency}
         </h2>
         {advances.map((a) => (
           <Repayment key={a.id} advance={a} />
@@ -435,7 +435,7 @@ function Repayment({ advance }) {
         const r = await execute(
           "aub_money_repay",
           { p_advance: advance.id, p_amount: amount, p_key: key },
-          "Evaluation repayment recorded",
+          "Repayment recorded",
         );
         if (r.ok) {
           setAmount("");
@@ -462,7 +462,7 @@ function Repayment({ advance }) {
         loading={busy}
         disabled={Number(advance.outstanding) === 0}
       >
-        Repay test advance
+        Repay advance
       </Button>
     </form>
   );
@@ -483,9 +483,9 @@ export function Transactions({ rows, compact = false, currency }) {
             disabled={!rows.length}
             onClick={() =>
               downloadCsv(
-                "aub-evaluation-currency-ledger.csv",
+                "aub-currency-ledger.csv",
                 [
-                  "EVALUATION ONLY",
+                  "AAUB · All Africans Union Bank",
                   "Time",
                   "Reference",
                   "Currency",
@@ -494,7 +494,7 @@ export function Transactions({ rows, compact = false, currency }) {
                   "Note",
                 ],
                 rows.map((t) => [
-                  "TEST FUNDS",
+                  "ACCOUNT FUNDS",
                   t.created_at,
                   t.reference,
                   t.currency,

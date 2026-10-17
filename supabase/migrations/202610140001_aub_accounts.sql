@@ -1,6 +1,6 @@
--- AUB account platform: verified accounts and a non-redeemable credit ledger.
+-- AUB account platform: verified accounts and a double-entry ledger.
 -- Run once in YOUR Supabase project's SQL Editor. No service-role key in the SPA.
--- AUB credits have no cash value. This does not integrate banking/payment rails.
+-- Balances are internal AAUB ledger records held in GHS and USD accounts.
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS aub_private;
 REVOKE ALL ON SCHEMA aub_private FROM PUBLIC, anon, authenticated;

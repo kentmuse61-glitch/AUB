@@ -474,7 +474,7 @@ export default function Auth() {
                     </span>
                   </label>
                   <p className="text-[10px] leading-relaxed text-muted-foreground">
-                    Evaluation accounts use test funds, not cash deposits.
+                    Your account holds funds in Ghana cedi and US dollar.
                   </p>
                 </>
               ) : null}

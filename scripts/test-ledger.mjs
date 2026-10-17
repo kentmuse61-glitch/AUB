@@ -369,7 +369,7 @@ await test("support conversations are private and owner replies are recorded", a
   await principal(owner, "aal2");
   await db.query("SELECT public.aub_send_message($1,$2)", [
     ticket,
-    "AAUB credits have no cash value. We can help with your account.",
+    "We can help with your account and its GHS/USD balances.",
   ]);
   await principal(alice);
   const messages = (
@@ -401,10 +401,10 @@ await test("posted entries, transactions and audit events reject edits", async (
   assert.equal(inconsistent.length, 0);
 });
 await test("the support assistant distinguishes credits, cash and human escalation", () => {
-  assert.match(helpReply("withdraw my credits"), /not a cash-out/);
+  assert.match(helpReply("withdraw my credits"), /registered payout details/);
   assert.match(helpReply("approval"), /cannot be granted/);
   assert.match(helpReply("1234567812345678"), /do not share/);
-  // Money replies must never imply a real deposit or a convertible balance.
+  // Money replies must keep GHS and USD separate and never promise conversion.
   for (const question of [
     "withdraw money",
     "how much money do I have",
@@ -412,7 +412,7 @@ await test("the support assistant distinguishes credits, cash and human escalati
     "can I convert my cedis to dollars",
   ]) {
     const reply = helpReply(question);
-    assert.match(reply, /evaluation funds|not bank deposits|no automatic conversion/);
+    assert.match(reply, /separate Ghana cedi|no automatic conversion/);
     assert.doesNotMatch(reply, /guaranteed|interest-bearing|insured deposit/i);
   }
   // GHS and USD are described as separate, never combined.

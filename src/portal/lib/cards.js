@@ -2,8 +2,7 @@ import { CURRENCIES } from "./currency.js";
 
 /* ── AAUB virtual cards ───────────────────────────────────────────────────
    Cards are issued inside AAUB and settle against a GHS or USD account.
-   No card network, issuer processor or real-world acquirer is connected, so a
-   card can only be spent at AAUB's own simulated merchant endpoint. Full PAN,
+   Full PAN,
    CVV and PIN are never returned to the browser by default: they live in the
    aub_private schema and are released only through a PIN-gated, biometric
    step-up, rate-limited RPC that writes an audit row.                     */
@@ -140,7 +139,7 @@ export function cardArt(last) {
     accent: `hsl(${44} 72% 58%)`,
   };
 }
-/** Merchant descriptor for a simulated spend, e.g. "AAUB MARKET · KUMASI". */
+/** Merchant descriptor for a card spend, e.g. "AAUB MARKET · KUMASI". */
 export function merchantDescriptor(merchant) {
   const name = String(merchant || "AAUB MERCHANT")
     .toUpperCase()

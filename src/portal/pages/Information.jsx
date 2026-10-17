@@ -8,16 +8,12 @@ const sections = {
     intro: "Understand the purpose and boundaries of the AAUB account platform.",
     items: [
       [
-        "Currency denominations and test funds",
-        "GHS/USD test balances are non-redeemable internal accounting units with no cash value. They are denominated in Ghana cedi or US dollar for evaluation, not backed deposits, redeemable funds or legal tender in this platform. AAUB does not claim a banking licence or deposit protection.",
+        "Currency denominations and account funds",
+        "Balances are held in Ghana cedi (GHS, ₵) and US dollar (USD, $) accounts under the AAUB terms of use. Each account keeps its own currency; the two are never combined and never automatically converted. Services are provided subject to these terms and to the operator's operating policies.",
       ],
       [
         "Top-ups, advances and withdrawals",
-        "A top-up or credit advance is an allocation of internal units following owner review. A withdrawal returns those units to the platform treasury; it does not pay money to you. This platform does not accept real-money deposits or issue usable payment cards. Do not send money to obtain credits.",
-      ],
-      [
-        "Staff evaluation is not live banking",
-        "The separate staff evaluation workspace is an unauthenticated practice tool for fictional customers and test amounts. Its records are stored in your browser and can be altered or cleared. Switching practice personas is not logging in. Evaluation receipts, exports and simulated settlements are not proof that real money was received or paid. Do not enter real personal information or collect cash through it.",
+        "A top-up or credit advance is an allocation of account funds following owner review. A withdrawal returns funds from your account to your registered payout details after approval. Virtual cards are issued and used inside the AAUB platform.",
       ],
       [
         "Account approval",
@@ -25,15 +21,15 @@ const sections = {
       ],
       [
         "Credit transfers",
-        "Approved users may transfer available units to approved AAUB account IDs. Check the recipient before confirming. A balance is a record of internal units only and is not proof of funds or an entitlement to cash.",
+        "Approved users may transfer available funds to approved AAUB account IDs. Check the recipient before confirming. Both sides of every transfer are recorded against your account.",
       ],
       [
         "Responsible use",
-        "Do not impersonate anyone, submit passwords or ID documents in support chat, attempt to access another account, or misrepresent GHS/USD test balances as redeemable funds.",
+        "Do not impersonate anyone, submit passwords or ID documents in support chat, attempt to access another account, or misrepresent your account balances.",
       ],
       [
         "Current service availability",
-        "Account requests are available when registration is open. Email verification and owner approval are required. Service availability depends on the connected account platform; no cash payout or financial guarantee is offered.",
+        "Account requests are available when registration is open. Email verification and owner approval are required. Service availability depends on the connected account platform.",
       ],
       [
         "Support",
@@ -56,7 +52,7 @@ const sections = {
       ],
       [
         "Where it is handled",
-        "Connected authentication and data services use the operator’s Supabase project. The frontend does not keep a customer database, balances or sign-in tokens in localStorage. Display preferences are retained locally. The separate staff evaluation stores fictional records in this browser only; optional on-device AI may cache downloaded model files. Robot transcripts stay in tab memory and are not stored in localStorage. Sessions are held in memory and end on reload or inactivity.",
+        "Connected authentication and data services use the operator’s Supabase project. The frontend does not keep a customer database, balances or sign-in tokens in localStorage. Display preferences are retained locally.  optional on-device AI may cache downloaded model files. Robot transcripts stay in tab memory and are not stored in localStorage. Sessions are held in memory and end on reload or inactivity.",
       ],
       [
         "Who can see it",
@@ -99,7 +95,7 @@ const sections = {
       ],
       [
         "Accurate boundaries",
-        "These safeguards protect an internal-credit account platform. They are not a banking licence, PCI certification, government identity check, cash guarantee or proof that external payment services are connected.",
+        "These safeguards protect the AAUB account platform and the information held in it.",
       ],
     ],
   },

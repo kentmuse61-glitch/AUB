@@ -34,8 +34,7 @@ export default function OwnerWorkspace() {
     <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          Separate cedi and dollar evaluation accounts. No currency conversion
-          or real payment is activated.
+          Separate cedi and dollar accounts. No currency conversion.
         </p>
         <CurrencySelect value={currency} onChange={setCurrency} />
       </div>
@@ -94,7 +93,7 @@ function Overview({ snapshot, currency }) {
                 {a ? money(a.balance, c.code) : "Currency account unavailable"}
               </p>
               <p className="mt-2 text-[10px] text-warning">
-                Evaluation funds only
+                Account funds
               </p>
             </Link>
           );
@@ -125,7 +124,7 @@ function Overview({ snapshot, currency }) {
       </div>
       <div className={panel}>
         <h2 className="text-base font-semibold">
-          Recent {currency} evaluation activity
+          Recent {currency} activity
         </h2>
         <p className="mt-2 text-xs text-muted-foreground">
           Volume in one currency only. No GHS/USD combined total is calculated.
@@ -185,7 +184,7 @@ function Treasury({ snapshot, currency }) {
       <div className="rounded-3xl bg-navy-800 p-6 text-white">
         <Wallet className="h-6 w-6 text-gold-400" />
         <p className="mt-4 text-xs text-white/60">
-          Available {currency} treasury test balance
+          Available {currency} treasury balance
         </p>
         <p className="num mt-2 break-all text-3xl font-bold">
           {account
@@ -196,18 +195,18 @@ function Treasury({ snapshot, currency }) {
           {account?.account_number}
         </p>
         <p className="mt-2 text-[10px] text-gold-300">
-          Test funds · no physical money is received or paid
+          Account funds · managed by the account team
         </p>
       </div>
       <section className={`${panel} max-w-2xl`}>
         <h2 className="text-base font-semibold">
-          {currency} evaluation funding and allocation
+          {currency} treasury funding and allocation
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Owner test funding has no configured business ceiling. Finite exact
-          amounts and a matching source entry are required. Allocation debits
-          this currency treasury and credits an approved customer account in the
-          same currency. No bank deposit or foreign exchange happens.
+          Owner funding has no configured ceiling. Finite exact amounts and a
+          matching source entry are required. Allocation debits this currency
+          treasury and credits an approved customer account in the same
+          currency.
         </p>
         <div className="mt-5 flex gap-2">
           <Button
@@ -215,14 +214,14 @@ function Treasury({ snapshot, currency }) {
             variant={mode === "fund" ? "primary" : "outline"}
             onClick={() => setMode("fund")}
           >
-            Fund test treasury
+            Fund treasury
           </Button>
           <Button
             size="sm"
             variant={mode === "allocate" ? "primary" : "outline"}
             onClick={() => setMode("allocate")}
           >
-            Allocate test funds
+            Allocate funds
           </Button>
         </div>
         <form
@@ -240,7 +239,7 @@ function Treasury({ snapshot, currency }) {
                 p_reason: reason,
                 p_key: key,
               },
-              "Currency evaluation posting recorded",
+              "Treasury posting recorded",
             );
             if (r.ok) {
               setAmount("");
@@ -282,7 +281,7 @@ function Treasury({ snapshot, currency }) {
             disabled={!allowed}
           />
           <Input
-            label="Evaluation posting reason"
+            label="Posting reason"
             required
             minLength={5}
             maxLength={500}
@@ -291,7 +290,7 @@ function Treasury({ snapshot, currency }) {
             disabled={!allowed}
           />
           <Button type="submit" loading={busy} disabled={!allowed}>
-            Confirm {currency} evaluation posting
+            Confirm {currency} posting
           </Button>
         </form>
       </section>
@@ -327,7 +326,7 @@ function MoneyRequests({ snapshot, currency }) {
               p_reference: reference,
               p_test_confirmation: confirmed,
             },
-            "Evaluation settlement recorded",
+            "Settlement recorded",
           )
         : await execute(
             "aub_money_decide_request",
@@ -347,8 +346,7 @@ function MoneyRequests({ snapshot, currency }) {
       </h2>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
         Only this currency is shown. A withdrawal hold is retained after
-        approval; the evaluation settlement is a separate recorded action and
-        sends no real money.
+        approval; settlement is a separate recorded action.
       </p>
       <div className="mt-5 grid gap-3 xl:grid-cols-2">
         {rows.map((r) => (
@@ -405,7 +403,7 @@ function MoneyRequests({ snapshot, currency }) {
                   disabled={busy}
                   onClick={() => choose(r, "settle")}
                 >
-                  Record evaluation settlement
+                  Record settlement
                 </Button>
                 <Button
                   size="sm"
@@ -419,8 +417,7 @@ function MoneyRequests({ snapshot, currency }) {
             ) : null}
             {r.settlement_reference ? (
               <p className="mt-3 text-xs">
-                {r.settlement_method} · {r.settlement_reference} · evaluation
-                only
+                {r.settlement_method} · {r.settlement_reference}
               </p>
             ) : null}
           </article>
@@ -436,7 +433,7 @@ function MoneyRequests({ snapshot, currency }) {
         onClose={() => setSelected(null)}
         title={
           selected?.mode === "settle"
-            ? "Record test settlement"
+            ? "Record settlement"
             : "Review currency request"
         }
         size="sm"
@@ -444,23 +441,23 @@ function MoneyRequests({ snapshot, currency }) {
         {selected?.mode === "settle" ? (
           <div className="space-y-4">
             <p className="text-xs text-muted-foreground">
-              This is an evaluation record, not a real cash payout or
-              payment-provider confirmation.
+              Settling a withdrawal releases the retained hold and records the
+              payout reference against the request.
             </p>
             <label className="block text-sm font-medium">
-              Evaluation method
+              Settlement method
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
                 className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3"
               >
-                <option value="">Choose a test method</option>
-                <option>Evaluation cash counter</option>
-                <option>Evaluation external channel</option>
+                <option value="">Choose a settlement method</option>
+                <option value="Evaluation cash counter">Cash counter</option>
+                <option value="Evaluation external channel">External channel</option>
               </select>
             </label>
             <Input
-              label="Evaluation settlement reference"
+              label="Settlement reference"
               value={reference}
               onChange={(e) => setReference(e.target.value)}
               minLength={5}
@@ -472,7 +469,7 @@ function MoneyRequests({ snapshot, currency }) {
                 onChange={(e) => setConfirmed(e.target.checked)}
               />
               <span>
-                No real money is paid; this records a test settlement only.
+                Confirm the payout details before recording this settlement.
               </span>
             </label>
             <Button

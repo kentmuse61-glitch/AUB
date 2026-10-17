@@ -24,12 +24,6 @@ export function SetupNotice({
         >
           {connected ? "Sign in" : "Contact support"}
         </Link>
-        <Link
-          to="/training"
-          className="px-1 py-2.5 text-xs font-semibold underline"
-        >
-          Staff evaluation
-        </Link>
       </div>
     </div>
   );
@@ -133,7 +127,7 @@ export function DataState({ query, children }) {
 export function CreditNotice() {
   return (
     <p className="rounded-xl border border-gold-500/20 bg-gold-500/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-      Evaluation balances · GHS / ₵ and USD / $ · no live cash or payouts.{" "}
+      Account balances · GHS / ₵ and USD / $ · held in separate currency accounts.{" "}
       <Link to="/terms" className="font-semibold underline underline-offset-2">
         Details
       </Link>

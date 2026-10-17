@@ -46,7 +46,6 @@ const routes = [
   "/terms",
   "/security",
   "/assistant",
-  "/training",
 ];
 console.log(
   "\nAUB copy, responsive and branded-verification audit → " + BASE + "\n",
@@ -113,7 +112,7 @@ try {
       );
       assert.ok(
         (await page.locator("main").innerText()).includes(
-          "Evaluation accounts use test funds",
+          "Your account holds funds in Ghana cedi and US dollar",
         ),
       );
     },

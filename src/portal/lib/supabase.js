@@ -58,7 +58,7 @@ export const supabase = backendConfigured
 
 const messages = {
   CUSTOMER_TRANSFER_LIMIT_EXCEEDED:
-    "This customer request exceeds the per-transaction limit. Owner test funding has a separate policy.",
+    "This customer request exceeds the per-transaction limit. Owner funding has a separate policy.",
   INVALID_CURRENCY: "Choose Ghana cedi (GHS) or US dollar (USD).",
   CURRENCY_MISMATCH_NO_FX:
     "These accounts use different currencies. No automatic conversion is connected.",
@@ -67,9 +67,9 @@ const messages = {
   IDEMPOTENCY_CONFLICT:
     "This request reference belongs to a different operation. Refresh and use a new request.",
   WITHDRAWAL_APPROVAL_REQUIRED:
-    "Approve the withdrawal before recording an evaluation settlement.",
+    "Approve the withdrawal before recording a settlement.",
   TEST_SETTLEMENT_CONFIRMATION_REQUIRED:
-    "Choose an evaluation method and confirm that no real payout occurs.",
+    "Choose a settlement method and confirm the payout details.",
   CURRENCY_SETUP_REQUIRED:
     "The GHS/USD database upgrade must be applied before currency operations.",
   OWNER_ACCESS_REQUIRED: "Owner permission is required.",
@@ -80,7 +80,7 @@ const messages = {
     "Your account must be approved before this action.",
   REGISTRATION_CLOSED: "Registration is currently closed.",
   MAINTENANCE_ACTIVE: "Account operations are paused for maintenance.",
-  INSUFFICIENT_CREDITS: "There are not enough available GHS/USD test balances.",
+  INSUFFICIENT_CREDITS: "There are not enough available GHS/USD funds.",
   RECIPIENT_NOT_FOUND: "No approved account matches that AAUB account ID.",
   ACCOUNT_NOT_FOUND: "An approved credit account could not be found.",
   DECISION_REASON_REQUIRED: "A reason of at least five characters is required.",

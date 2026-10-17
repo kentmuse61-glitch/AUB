@@ -15,22 +15,14 @@ The remaining creation/SQL instructions are retained as reference; those project
 
 ---
 
-## Use the robot and practice workspace now
+## Use the robot now
 
 - **Robot:** https://aub-bank.onrender.com/assistant — or click **Robot assistant** in navigation / the large robot button.
-- **Staff practice:** https://aub-bank.onrender.com/training — no login required because it is a public evaluation tool, not private bank access.
-
-Practice with a fictional customer:
-1. Create **Customer A** and approve the practice account.
-2. Open **Cash deposit practice**, record an EVAL- test receipt, then approve it.
-3. Switch to Customer A and request a withdrawal. Available funds decrease because the amount is held.
-4. Switch to **Practice staff view**. Approve (still not paid), reject (release hold), or record an explicitly simulated settlement with a practice method/reference.
-
-Do **not** enter real personal information, bring in real cash, or use the exported test records as financial evidence. Practice records stay in this browser only and do not change any verified account.
+- The robot answers from AAUB's own guidance pages. It has no account access and cannot move money.
 
 **Private sign-in is now connected.** Your next step is to create/verify your AAUB Auth account at `/owner-setup`, or sign in with its existing AAUB password. Email verification and the authenticator are still required; there is no hidden CEO PIN.
 
-**Current next step:** activate the designated owner email, confirm the real AAUB email and complete the authenticator. The project/schema/public-settings steps below are completed reference instructions, not steps you need to repeat. Real cash-deposit operations would need a separate authorized, reviewed cash ledger; the existing connected-account schema remains non-redeemable credits.
+**Current next step:** activate the designated owner email, confirm the real AAUB email and complete the authenticator. The project/schema/public-settings steps below are completed reference instructions, not steps you need to repeat.
 
 ---
 
@@ -39,12 +31,12 @@ Do **not** enter real personal information, bring in real cash, or use the expor
 - Public AAUB homepage, privacy/terms pages, and support.
 - WhatsApp Business support: **+233 53 909 6310**.
 - An automated **website** assistant with human handoff.
-- Supabase sign-in, email verification, owner MFA, customer review, an internal-credit ledger, requests, transfers, advances, credit returns and account support conversations.
+- Supabase sign-in, email verification, owner MFA, customer review, the GHS/USD ledger, requests, transfers, advances, withdrawals, virtual cards and account support conversations.
 - Database security setup designates **tlbutly@gmail.com** as the owner **only after email verification**. Owner operations additionally require an authenticator code.
 
-**Database connected:** your project and schema are installed. Sign-in and owner activation are available; customer registration stays closed. Email delivery and owner completion still need operator verification. There are no shared sample accounts, admin PINs, fabricated OTPs, preset balances or usable payment cards.
+**Database connected:** your project and schema are installed. Sign-in and owner activation are available; customer registration stays closed. Email delivery and owner completion still need operator verification. There are no shared sample accounts, admin PINs, fabricated OTPs or preset balances.
 
-AAUB credits are **non-redeemable internal accounting units with no cash value**. Deposits/top-ups allocate units; withdrawals return units. Do not accept or send real money through this system.
+AAUB holds each customer's funds in separate Ghana cedi (GHS / ₵) and US dollar (USD / $) accounts. The two currencies are never combined and never automatically converted. Every posting is recorded against your account under the AAUB terms of use.
 
 ---
 
@@ -162,7 +154,7 @@ In **Owner → Settings**, open customer registration after:
 
 A Supabase Free project is a starting point, not a bank-grade uptime or backup guarantee. Review its actual plan limits before relying on it for public accounts.
 
-Customers verify their email, then remain **pending** until you approve them. Approval creates a zero-balance internal-credit account. You can issue internal units to the treasury, allocate them to approved users, decide credit requests, and reply to their account support conversations.
+Customers verify their email, then remain **pending** until you approve them. Approval creates a zero-balance GHS and USD account. You can fund the treasury, allocate funds to approved users, decide deposit, advance and withdrawal requests, and reply to their account support conversations.
 
 No browser-stored records from the old app are imported or trusted as real balances or roles.
 

@@ -1,4 +1,4 @@
--- AUB GHS/USD evaluation ledger, additive upgrade after 202610140001.
+-- AUB GHS/USD currency ledger, additive upgrade after 202610140001.
 -- Preserves every original unit-wallet/transaction. DOES NOT convert old units
 -- into cedis/dollars. New GHS and USD accounts start at zero; no FX or real payout.
 BEGIN;

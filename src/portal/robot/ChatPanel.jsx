@@ -349,8 +349,8 @@ function ThreadContent({ runtime, compact, onClose }) {
               Hello. I’m your AAUB robot.
             </h2>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Let’s work through customer approvals, practice deposits and
-              withdrawal holds. Ask me in your own words.
+              Let’s work through account approvals, deposits and withdrawal
+              holds. Ask me in your own words.
             </p>
             <div className="mt-5 grid gap-2 text-left sm:grid-cols-2">
               {suggestions.map((prompt) => (

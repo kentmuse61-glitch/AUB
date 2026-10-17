@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, Cpu, Loader2, ShieldCheck, Users } from "lucide-react";
+import { Cpu, Loader2, ShieldCheck } from "lucide-react";
 import RobotAvatar from "../robot/RobotAvatar.jsx";
 import { WHATSAPP_URL } from "../lib/config.js";
 
@@ -17,18 +16,10 @@ export default function Assistant() {
             A real place to ask.
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-            A visible conversation workspace for account setup, staff practice
-            and clear next steps.
+            A visible conversation workspace for account setup and clear next
+            steps.
           </p>
         </div>
-        <Link
-          to="/training"
-          className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold"
-        >
-          <Users className="h-4 w-4" />
-          Open staff evaluation
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </Link>
       </div>
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden space-y-4 lg:block">
@@ -39,8 +30,7 @@ export default function Assistant() {
               Meet AAUB Robot
             </p>
             <p className="mt-3 text-center text-xs leading-relaxed text-white/60">
-              Ask normally. Follow the linked guidance. Switch to the staff
-              workspace to practice the actual workflow.
+              Ask normally, then follow the linked guidance for your next step.
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4">

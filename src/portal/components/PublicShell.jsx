@@ -124,9 +124,6 @@ export default function PublicShell() {
             >
               Robot assistant
             </Link>
-            <Link to="/training" className="hover:text-foreground">
-              Staff evaluation
-            </Link>
             <Link to="/support" className="hover:text-foreground">
               Contact & support
             </Link>
@@ -171,7 +168,6 @@ export default function PublicShell() {
               ["The platform", "/#platform"],
               ["Security", "/#security"],
               ["Robot assistant", "/assistant"],
-              ["Staff evaluation", "/training"],
               ["Contact & support", "/support"],
               ["Sign in", "/login"],
               ["Request access", "/signup"],
@@ -202,8 +198,8 @@ export default function PublicShell() {
               </p>
               <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />{" "}
-                Evaluation platform. Balances are not cash deposits; live cash
-                and payment services are not connected.
+                One continent. One bank. Verified accounts, dual-currency balances,
+                virtual cards and passkey security.
               </p>
             </div>
             <div className="space-y-3 text-sm">
@@ -218,9 +214,6 @@ export default function PublicShell() {
               </Link>
               <Link to="/admin" className="block">
                 Owner access
-              </Link>
-              <Link to="/training" className="block">
-                Staff evaluation · test funds
               </Link>
             </div>
             <div className="space-y-3 text-sm">

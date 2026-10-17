@@ -3,12 +3,6 @@ import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { money } from "../src/portal/lib/currency.js";
-import {
-  applyTrainingAction,
-  emptyTrainingBook,
-  available,
-  assertTrainingBook,
-} from "../src/portal/training/ledger.js";
 
 const db = new PGlite();
 await db.exec(
@@ -94,7 +88,7 @@ await test("upgrade is additive: original unit balances stay unchanged and curre
   assert.ok(rows.every((r) => Number(r.balance) === 0));
   assert.ok(rows.every((r) => ["GHS", "USD"].includes(r.currency)));
 });
-await test("public health identifies GHS/USD evaluation currencies but cannot expose account data", async () => {
+await test("public health identifies GHS/USD account currencies but cannot expose account data", async () => {
   await session(null, "aal1", "anon");
   const data = (await sql("SELECT public.aub_health() AS value"))[0].value;
   assert.equal(data.schema_version, 2);
@@ -296,7 +290,7 @@ await test("USD test settlement requires confirmation and does not alter the GHS
     await sql("SELECT public.aub_money_request($1,$2,10,$3,$4) AS id", [
       "withdrawal",
       "USD",
-      "USD evaluation return",
+      "USD account return",
       randomUUID(),
     ])
   )[0].id;
@@ -311,7 +305,7 @@ await test("USD test settlement requires confirmation and does not alter the GHS
       db.query("SELECT public.aub_money_settle($1,$2,$3,false)", [
         id,
         "Evaluation cash counter",
-        "EVAL-USD-001",
+        "RCPT-USD-001",
       ]),
     /TEST_SETTLEMENT_CONFIRMATION_REQUIRED/,
   );
@@ -319,7 +313,7 @@ await test("USD test settlement requires confirmation and does not alter the GHS
     await sql("SELECT public.aub_money_settle($1,$2,$3,true) AS id", [
       id,
       "Evaluation cash counter",
-      "EVAL-USD-001",
+      "RCPT-USD-001",
     ])
   )[0].id;
   assert.equal(
@@ -327,7 +321,7 @@ await test("USD test settlement requires confirmation and does not alter the GHS
       await sql("SELECT public.aub_money_settle($1,$2,$3,true) AS id", [
         id,
         "Evaluation cash counter",
-        "EVAL-USD-001",
+        "RCPT-USD-001",
       ])
     )[0].id,
     tx,
@@ -389,13 +383,13 @@ await test("all new postings balance by currency and ledger records remain appen
     old,
   );
 });
-await test("owner test funding has no configured ceiling and snapshots preserve large exact decimals", async () => {
+await test("owner funding has no configured ceiling and snapshots preserve large exact decimals", async () => {
   await session(owner, "aal2");
   const amount = "9007199254740993123456789.01";
   await db.query("SELECT public.aub_money_fund_treasury($1,$2,$3,$4)", [
     "USD",
     amount,
-    "Large exact owner evaluation funding",
+    "Large exact owner funding",
     randomUUID(),
   ]);
   const data = (
@@ -441,107 +435,6 @@ await test("formatting shows the requested symbols without guessing an unassigne
   assert.equal(money("125.5", "USD"), "USD $125.50");
   assert.equal(money(500), "Currency not assigned");
   assert.throws(() => money(5, "EUR"));
-});
-await test("practice GHS and USD books isolate balances and withdrawal holds", () => {
-  const staff = { role: "staff" },
-    id = randomUUID();
-  let g = emptyTrainingBook("GHS"),
-    u = emptyTrainingBook("USD");
-  for (const currency of ["GHS", "USD"]) {
-    let b = currency === "GHS" ? g : u;
-    b = applyTrainingAction(
-      b,
-      {
-        type: "customer.create",
-        payload: { id, label: "Customer A", currency },
-      },
-      staff,
-    );
-    b = applyTrainingAction(
-      b,
-      {
-        type: "customer.decide",
-        payload: {
-          customerId: id,
-          status: "approved",
-          reason: "Practice approved",
-          currency,
-        },
-      },
-      staff,
-    );
-    if (currency === "GHS") g = b;
-    else u = b;
-  }
-  g = applyTrainingAction(
-    g,
-    {
-      type: "deposit.record",
-      payload: {
-        customerId: id,
-        amount: "100",
-        receipt: "EVAL-GHS-001",
-        practiceReceipt: true,
-        currency: "GHS",
-      },
-    },
-    staff,
-  );
-  g = applyTrainingAction(
-    g,
-    {
-      type: "deposit.approve",
-      payload: { id: g.deposits[0].id, currency: "GHS" },
-    },
-    staff,
-  );
-  u = applyTrainingAction(
-    u,
-    {
-      type: "deposit.record",
-      payload: {
-        customerId: id,
-        amount: "25",
-        receipt: "EVAL-USD-001",
-        practiceReceipt: true,
-        currency: "USD",
-      },
-    },
-    staff,
-  );
-  u = applyTrainingAction(
-    u,
-    {
-      type: "deposit.approve",
-      payload: { id: u.deposits[0].id, currency: "USD" },
-    },
-    staff,
-  );
-  u = applyTrainingAction(
-    u,
-    {
-      type: "withdrawal.request",
-      payload: { customerId: id, amount: "10", currency: "USD" },
-    },
-    { role: "customer", customerId: id },
-  );
-  assert.equal(g.customers[0].balanceCents, 10000);
-  assert.equal(g.customers[0].heldCents, 0);
-  assert.equal(available(u.customers[0]), 1500);
-  assert.equal(assertTrainingBook(g), true);
-  assert.equal(assertTrainingBook(u), true);
-  assert.throws(
-    () =>
-      applyTrainingAction(
-        g,
-        {
-          type: "deposit.approve",
-          payload: { id: g.deposits[0].id, currency: "USD" },
-        },
-        staff,
-      ),
-    /Currency mismatch/,
-  );
 });
 await test("the authenticated project registration script opens signup without weakening owner MFA or data permissions", async () => {
   await db.exec("RESET ROLE");

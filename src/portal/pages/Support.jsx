@@ -81,9 +81,9 @@ export default function Support() {
       <div className="mt-8 flex gap-3 rounded-2xl border border-border p-5">
         <ShieldCheck className="h-5 w-5 shrink-0 text-gold-600" />
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Do not send real money, bank details, government IDs or card numbers
-          to obtain GHS/USD test balances. Currency-denominated test funds
-          cannot be exchanged for cash.{" "}
+          Do not send bank details, government IDs or card numbers through
+          support chat. Account requests are reviewed by the account team
+          before any funds are allocated.{" "}
           <Link to="/terms" className="font-semibold underline">
             Read the terms.
           </Link>

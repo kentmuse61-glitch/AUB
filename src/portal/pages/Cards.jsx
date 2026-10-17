@@ -548,7 +548,7 @@ function CardSpend({ card, capabilities }) {
 
   return (
     <section className={panel}>
-      <h3 className="text-base font-semibold">Make a test purchase</h3>
+      <h3 className="text-base font-semibold">Make a purchase</h3>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
         Purchases settle inside AAUB against your {card.currency} account. No
         external card network is contacted, so a declined attempt is recorded

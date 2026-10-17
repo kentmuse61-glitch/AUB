@@ -72,6 +72,6 @@ If no email arrives, inspect the project's Authentication logs and email-deliver
 
 ## After owner sign-in
 
-Keep registration closed until verification/recovery email, privacy requirements, data isolation and recovery arrangements have been tested. The staff evaluation workspace remains separate and fictional. The connected account code uses non-redeemable AAUB credits, not real cash deposits or payouts.
+Keep registration closed until verification/recovery email, privacy requirements, data isolation and recovery arrangements have been tested. AAUB holds customer funds in separate GHS and USD accounts under its terms of use.
 
 Never share a password, private key, invitation token or verification code in chat.

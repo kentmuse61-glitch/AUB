@@ -4,7 +4,7 @@
 
 - Clean AAUB sign-in, registration and recovery screens.
 - Removed the quoted marketing headline, repeated technical status blocks and five-minute/security footer from customer login.
-- Kept MFA, session protection, email confirmation, RLS and concise evaluation-funds disclosure.
+- Kept MFA, session protection, email confirmation and row-level security.
 - Branded verification page: **https://aub-bank.onrender.com/verify**.
 
 The page itself does not prove an email is verified. It uses the real Supabase token and waits for an explicit confirmation before consuming it. Proof parameters are removed from the visible URL and are not stored in localStorage or chat. Old provider links remain supported.

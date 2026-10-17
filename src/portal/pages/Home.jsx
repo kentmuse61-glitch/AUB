@@ -127,7 +127,7 @@ export default function Home() {
               ))}
             </div>
             <p className="mt-6 max-w-md text-2xs leading-relaxed text-muted-foreground">
-              GHS / ₵ and USD / $ · Separate evaluation accounts.
+              GHS / ₵ and USD / $ · Separate currency accounts.
             </p>
           </motion.div>
           <motion.div

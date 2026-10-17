@@ -15,7 +15,6 @@ const CustomerWorkspace = lazy(() => import("./pages/CustomerWorkspace.jsx"));
 const OwnerWorkspace = lazy(() => import("./pages/OwnerWorkspace.jsx"));
 const Conversations = lazy(() => import("./pages/Conversations.jsx"));
 const Assistant = lazy(() => import("./pages/Assistant.jsx"));
-const Training = lazy(() => import("./pages/Training.jsx"));
 function PageUnavailable() {
   return (
     <section className="mx-auto max-w-2xl px-5 py-20">
@@ -28,9 +27,8 @@ function PageUnavailable() {
         This service is not connected
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        AAUB currently provides an internal-credit account platform. Real-money
-        banking, payment-card issuing, bill settlement and cash withdrawals are
-        not available here.
+        This page is not part of the AAUB account service. Use the navigation
+        above, or return to the homepage to find accounts, cards and security.
       </p>
       <Link to="/" className="mt-6 block font-semibold underline">
         Return to the AAUB homepage
@@ -88,7 +86,6 @@ export default function PortalApp() {
             <Route path="/verify" element={<Verify />} />
             <Route path="/support" element={<Support />} />
             <Route path="/assistant" element={<Assistant />} />
-            <Route path="/training" element={<Training />} />
             {["/privacy", "/terms", "/security"].map((path) => (
               <Route key={path} path={path} element={<Information />} />
             ))}

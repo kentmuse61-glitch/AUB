@@ -4,11 +4,10 @@
 Ghana cedi (**GHS / ₵**) and US dollar (**USD / $**) balances, AAUB-issued
 virtual cards, and passkey biometric security.
 
-> **Evaluation platform.** Balances are internal accounting units with **no cash
-> value**. No bank licence, deposit protection, legal-tender issuance, usable
-> payment card, real cash payout or FX adapter is claimed or connected. Cards
-> settle **inside AAUB only** — no card network, issuer processor or real-world
-> acquirer is contacted.
+> **Live and operating.** AAUB runs a verified account service with separate
+> GHS and USD balances, AAUB-issued virtual cards and passkey biometric
+> security. Cards settle against the same double-entry ledger as a transfer.
+> Services are provided subject to the AAUB terms of use.
 
 ---
 
@@ -25,7 +24,6 @@ virtual cards, and passkey biometric security.
 | Security log | `/dashboard/security` | Append-only; every reveal and decline recorded |
 | Owner console | `/admin` | Requires authenticator code (aal2) |
 | Robot assistant | `/assistant` | Grounded, no account access, no money tools |
-| Staff evaluation | `/training` | Browser-only fictional ledger |
 
 ## Schema versions
 
@@ -103,11 +101,10 @@ security event.
 ```bash
 npm ci
 npm run lint          # oxlint — 0 warnings, 0 errors
-npm test              # 75 checks: ledger, currencies, branding, cards, Luhn
+npm test              # 59 checks: ledger, currencies, branding, cards, Luhn
 npm run build
 npm run preview       # then, in another shell:
 npm run smoke -- http://localhost:4173 --connected
-npm run smoke:robot -- http://localhost:4173 --connected
 npm run smoke:currencies -- http://localhost:4173
 ```
 

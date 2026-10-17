@@ -19,24 +19,12 @@ let passed = 0;
 const test = async (name, fn) => {
   await fn();
   passed++;
-  console.log("  ✓ " + name);
+  console.log("  \u2713 " + name);
 };
-const state = () =>
-  p.evaluate(
-    () => JSON.parse(localStorage.getItem("aub.staff-evaluation.v1")).state,
-  );
-const decision = async () => {
-  const d = p.getByRole("dialog");
-  await d
-    .getByLabel("Evaluation decision reason")
-    .fill("Currency evaluation review complete");
-  await d
-    .getByRole("button", { name: "Confirm practice decision", exact: true })
-    .click();
-  await d.waitFor({ state: "hidden" });
-};
+const BANNED =
+  /AAUB credits|AAUB-credit|evaluation funds|test funds|test balance|test receipt|simulated settlement|fictional customer|no cash value|not live banking/i;
 try {
-  await test("public pages use cedi/dollar denominations, not the retired unit name", async () => {
+  await test("public pages use cedi/dollar denominations and carry no test framing", async () => {
     for (const route of [
       "/",
       "/login",
@@ -47,112 +35,46 @@ try {
       "/privacy",
       "/security",
       "/assistant",
-      "/training",
     ]) {
       await p.goto(BASE + route, { waitUntil: "networkidle" });
+      const body = await p.locator("body").innerText();
+      assert.equal(BANNED.test(body), false, `${route} still carries test framing`);
       assert.equal(
-        /AAUB credits|AAUB-credit/i.test(await p.locator("body").innerText()),
-        false,
+        /AAUB|All Africans Union Bank/.test(body),
+        true,
+        `${route} is missing the AAUB brand`,
       );
     }
   });
-  await test("staff currency picker has GHS/₵ and USD/$ accounts", async () => {
-    const picker = p.getByRole("combobox", {
-      name: "Practice account currency",
-      exact: true,
-    });
-    assert.equal(await picker.inputValue(), "GHS");
-    assert.ok((await picker.innerText()).includes("Ghana cedi"));
-    assert.ok((await picker.innerText()).includes("US dollar"));
-    await p
-      .getByLabel("Fictional customer nickname", { exact: true })
-      .fill("Customer A");
-    await p
-      .getByRole("button", { name: "Create practice customer", exact: true })
-      .click();
-    await p
-      .getByRole("button", { name: "Approve account", exact: true })
-      .click();
-    await decision();
-    const s = await state();
-    assert.equal(s.books.GHS.customers[0].id, s.books.USD.customers[0].id);
-    assert.equal(s.books.USD.customers[0].balanceCents, 0);
+  await test("the homepage names both currency accounts and their symbols", async () => {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const main = await p.locator("main").innerText();
+    assert.ok(main.includes("Ghana cedi"));
+    assert.ok(main.includes("US dollar"));
+    assert.ok(main.includes("\u20b5"));
+    assert.ok(main.includes("$"));
+    assert.ok(/separate currency accounts/i.test(main));
   });
-  await test("GHS deposit does not create dollars", async () => {
-    await p
-      .getByRole("navigation", { name: "Staff evaluation sections" })
-      .getByRole("button", { name: "Cash deposit practice", exact: true })
-      .click();
-    await p
-      .getByRole("combobox", { name: "Deposit practice customer", exact: true })
-      .selectOption({ label: "Customer A · EVAL-000001" });
-    await p.getByLabel("Test cash amount (GHS)", { exact: true }).fill("100");
-    await p
-      .getByLabel("Evaluation receipt reference", { exact: true })
-      .fill("EVAL-GHS-001");
-    await p.getByRole("checkbox").check();
-    await p
-      .getByRole("button", { name: "Record test receipt", exact: true })
-      .click();
-    await p
-      .getByRole("button", { name: "Approve deposit", exact: true })
-      .click();
-    const s = await state();
-    assert.equal(s.books.GHS.tillCents, 10000);
-    assert.equal(s.books.USD.tillCents, 0);
+  await test("terms describe separate currency accounts without conversion", async () => {
+    await p.goto(BASE + "/terms", { waitUntil: "networkidle" });
+    const main = await p.locator("main").innerText();
+    assert.ok(/never combined/i.test(main));
+    assert.ok(/automatically converted/i.test(main));
   });
-  await test("USD deposit and symbol remain in the dollar account", async () => {
-    await p
-      .getByRole("combobox", { name: "Practice account currency", exact: true })
-      .selectOption("USD");
-    await p.getByLabel("Test cash amount (USD)", { exact: true }).fill("50");
-    await p
-      .getByLabel("Evaluation receipt reference", { exact: true })
-      .fill("EVAL-USD-001");
-    await p.getByRole("checkbox").check();
-    await p
-      .getByRole("button", { name: "Record test receipt", exact: true })
-      .click();
-    await p
-      .getByRole("button", { name: "Approve deposit", exact: true })
-      .click();
-    const s = await state();
-    assert.equal(s.books.USD.tillCents, 5000);
-    assert.equal(s.books.GHS.tillCents, 10000);
-    assert.ok((await p.locator("main").innerText()).includes("USD $50.00"));
-  });
-  await test("USD withdrawal hold cannot reserve or spend GHS", async () => {
-    await p
-      .getByRole("combobox", {
-        name: "Switch to practice customer",
-        exact: true,
-      })
-      .selectOption({ label: "Customer A · EVAL-000001" });
-    await p
-      .getByLabel("Practice withdrawal amount (USD)", { exact: true })
-      .fill("20");
-    await p
-      .getByRole("button", { name: "Request test withdrawal", exact: true })
-      .click();
-    const s = await state();
-    assert.equal(s.books.USD.customers[0].heldCents, 2000);
-    assert.equal(s.books.GHS.customers[0].heldCents, 0);
-    assert.ok((await p.locator("main").innerText()).includes("USD $30.00"));
-    await p
-      .getByRole("combobox", { name: "Practice account currency", exact: true })
-      .selectOption("GHS");
-    assert.ok((await p.locator("main").innerText()).includes("GHS ₵100.00"));
+  await test("the robot assistant answers currency questions in both currencies", async () => {
+    await p.goto(BASE + "/assistant", { waitUntil: "networkidle" });
+    await p.getByRole("textbox").first().fill("how do cedis and dollars work?");
+    await p.getByRole("button", { name: /send|ask/i }).first().click();
+    await p.waitForTimeout(600);
+    const main = await p.locator("main").innerText();
+    assert.ok(/Ghana cedi/i.test(main));
+    assert.ok(/US dollar/i.test(main));
   });
   for (const width of [390, 834, 1440])
-    await test(`currency controls and symbols fit ${width}px`, async () => {
+    await test(`currency copy and controls fit ${width}px`, async () => {
       await p.setViewportSize({ width, height: 1000 });
-      for (const code of ["GHS", "USD"]) {
-        await p
-          .getByRole("combobox", {
-            name: "Practice account currency",
-            exact: true,
-          })
-          .selectOption(code);
+      for (const route of ["/", "/terms", "/assistant"]) {
+        await p.goto(BASE + route, { waitUntil: "networkidle" });
         assert.ok(
           await p.evaluate(
             () =>
@@ -160,6 +82,7 @@ try {
                 document.documentElement.clientWidth <=
               3,
           ),
+          `${route} overflows at ${width}px`,
         );
       }
     });
