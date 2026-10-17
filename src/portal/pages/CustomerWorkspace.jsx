@@ -12,12 +12,18 @@ import { Badge } from "../../components/ui/Badge.jsx";
 import { Input } from "../../components/ui/Input.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { downloadCsv } from "../../lib/exportCsv.js";
+import Cards from "./Cards.jsx";
+import SecurityCenter from "./SecurityCenter.jsx";
 
 export default function CustomerWorkspace() {
   const { snapshot } = useOutletContext(),
     path = useLocation().pathname;
   const [currency, setCurrency] = useState("GHS");
   if (path.endsWith("/profile")) return <Profile profile={snapshot.profile} />;
+  if (path.endsWith("/cards"))
+    return <Cards snapshot={snapshot} />;
+  if (path.endsWith("/security"))
+    return <SecurityCenter snapshot={snapshot} />;
   const wallet = snapshot.wallets?.find((w) => w.currency === currency);
   return (
     <div>
@@ -121,6 +127,20 @@ function Overview({ snapshot, wallet, currency }) {
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
+        <Link
+          to="/dashboard/cards"
+          className={`${panel} flex items-center justify-between text-sm font-semibold`}
+        >
+          Virtual cards · {snapshot.cards?.length || 0} issued
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link
+          to="/dashboard/security"
+          className={`${panel} flex items-center justify-between text-sm font-semibold`}
+        >
+          Security & biometrics · {snapshot.passkeys?.length || 0} passkeys
+          <ArrowRight className="h-4 w-4" />
+        </Link>
         <Link
           to="/dashboard/transfer"
           className={`${panel} flex items-center justify-between text-sm font-semibold`}

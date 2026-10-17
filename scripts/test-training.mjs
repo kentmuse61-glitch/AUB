@@ -226,7 +226,7 @@ await test("the robot refuses balance changes and protects sensitive input", () 
   assert.match(groundReply("approve my account now").text, /cannot approve/);
   assert.match(
     groundReply("Why can I not log in as CEO?").text,
-    /AUB application account/,
+    /AAUB application account/,
   );
   assert.equal(sensitiveInput("password=my-secret"), true);
   assert.match(groundReply("password=my-secret").text, /will not send/);

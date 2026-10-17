@@ -97,7 +97,7 @@ function AssistantMessage() {
       <RobotAvatar size={40} speaking={running} className="shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          AUB robot · {meta.engine || "AUB guide"}
+          AAUB robot · {meta.engine || "AAUB guide"}
         </p>
         <div className="rounded-2xl rounded-tl-md border border-border bg-card px-4 py-3 text-sm leading-relaxed">
           <MessagePrimitive.Parts components={{ Text: Markdown }} />
@@ -183,7 +183,7 @@ function ThreadContent({ runtime, compact, onClose }) {
       <header className="flex shrink-0 items-center gap-2.5 border-b border-border bg-navy-800 px-4 py-3 text-white">
         <RobotAvatar size={54} speaking={running} />
         <div className="min-w-0 flex-1">
-          <p className="text-base font-semibold tracking-tight">AUB Robot</p>
+          <p className="text-base font-semibold tracking-tight">AAUB Robot</p>
           <p className="mt-0.5 text-[10px] text-white/65">
             {mode === "local"
               ? "On-device language model"
@@ -346,7 +346,7 @@ function ThreadContent({ runtime, compact, onClose }) {
           <div className="mx-auto max-w-lg pb-5 pt-2 text-center">
             <RobotAvatar size={compact ? 88 : 112} className="mx-auto" />
             <h2 className="mt-2 text-xl font-bold tracking-tight">
-              Hello. I’m your AUB robot.
+              Hello. I’m your AAUB robot.
             </h2>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Let’s work through customer approvals, practice deposits and
@@ -404,7 +404,7 @@ function ThreadContent({ runtime, compact, onClose }) {
         <ComposerPrimitive.Root className="flex items-end gap-2 rounded-2xl border border-input bg-background p-2 focus-within:ring-2 focus-within:ring-gold-500/40">
           <ComposerPrimitive.Input
             aria-label="Message the support assistant"
-            placeholder="Ask the AUB robot…"
+            placeholder="Ask the AAUB robot…"
             maxLength={1500}
             rows={1}
             minRows={1}

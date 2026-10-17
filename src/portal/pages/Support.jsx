@@ -11,7 +11,7 @@ export default function Support() {
         caption="People behind the platform."
       />
       <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-gold-600">
-        AUB support
+        AAUB support
       </p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
         A direct line to help.
@@ -27,7 +27,7 @@ export default function Support() {
           <h2 className="mt-5 text-xl font-semibold">WhatsApp Business</h2>
           <p className="num mt-2 text-base font-medium">{SUPPORT_LABEL}</p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            This opens a direct conversation with AUB’s business number in
+            This opens a direct conversation with AAUB’s business number in
             WhatsApp. The conversation is handled in the WhatsApp Business app.
           </p>
           <a
@@ -50,7 +50,7 @@ export default function Support() {
             Automated site assistant
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Use the visible AUB robot button or the full assistant page for
+            Use the visible AAUB robot button or the full assistant page for
             answers about registration, approval, credits and transfers. This
             assistant does not approve accounts or alter balances.
           </p>
@@ -63,7 +63,7 @@ export default function Support() {
             to="/assistant"
             className="mt-6 flex items-center gap-2 rounded-xl bg-navy-800 px-4 py-3 text-sm font-semibold text-white"
           >
-            Open AUB Robot
+            Open AAUB Robot
             <ArrowUpRight className="h-4 w-4" />
           </Link>
           <Link

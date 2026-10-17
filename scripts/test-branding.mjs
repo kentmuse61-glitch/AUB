@@ -47,7 +47,7 @@ test("duplicate, missing and conflicting verification parameters are rejected", 
       parseBrandedVerificationLink(app + "/verify" + suffix, app),
     );
 });
-test("legacy project links and new AUB links share only validated proof fields", () => {
+test("legacy project links and new AAUB links share only validated proof fields", () => {
   assert.deepEqual(
     parseAubVerificationLink(
       project + `/auth/v1/verify?token=${token}&type=signup`,
@@ -79,7 +79,7 @@ test("return-flow metadata is not proof of account verification", () => {
   assert.equal(readAuthReturnType("#type=owner"), null);
   assert.equal(readAuthReturnType("#type=email%3Cscript%3E"), null);
 });
-test("AUB email templates use the branded HTTPS page and real provider token-hash placeholder", () => {
+test("AAUB email templates use the branded HTTPS page and real provider token-hash placeholder", () => {
   const entries = JSON.parse(
     fs.readFileSync(
       new URL("../supabase/email-templates/subjects.json", import.meta.url),

@@ -12,6 +12,26 @@ export function useConnection() {
     retry: false,
   });
 }
+/**
+ * Feature gates driven by the live schema version, so a deployment never
+ * advertises cards or biometrics the database cannot yet honour.
+ *   v1 = legacy unit wallets   v2 = GHS/USD ledger
+ *   v3 = virtual cards + passkeys
+ */
+export function useCapabilities() {
+  const connection = useConnection();
+  const data = connection.data;
+  return {
+    ...connection,
+    connected: Boolean(data?.connected),
+    currencyReady: Boolean(data?.currency_ready),
+    cardsReady: Boolean(data?.cards_ready),
+    biometricsReady: Boolean(data?.biometrics_ready),
+    biometricsForCards: Boolean(data?.biometrics_for_cards),
+    largeTransferThreshold: Number(data?.large_transfer_threshold || 0),
+    schemaVersion: Number(data?.schema_version || 0),
+  };
+}
 export function SessionManager() {
   const client = useQueryClient();
   useEffect(() => {
@@ -170,6 +190,14 @@ export function useAction() {
   const execute = async (name, args, message = "Saved") => {
     try {
       const data = await mutation.mutateAsync({ name, args });
+      // Card RPCs return an explicit ok:false envelope for business declines
+      // (frozen card, over limit, merchant lock). Those are NOT successes, and
+      // must not toast a confirmation or post to the ledger.
+      if (data && typeof data === "object" && data.ok === false) {
+        const reason = data.message || data.error || "Action not completed";
+        toast.error("Not completed", { description: reason });
+        return { ok: false, error: new Error(reason), data };
+      }
       toast.success(message);
       return { ok: true, data };
     } catch (error) {

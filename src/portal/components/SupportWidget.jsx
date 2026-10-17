@@ -61,7 +61,7 @@ export default function SupportWidget() {
               ref={dialog}
               role="dialog"
               aria-modal="true"
-              aria-label="AUB support assistant"
+              aria-label="AAUB support assistant"
               className="h-[min(760px,calc(100dvh-115px))] w-[min(460px,calc(100vw-24px))] overflow-hidden rounded-2xl shadow-lift"
             >
               <Suspense
@@ -71,7 +71,7 @@ export default function SupportWidget() {
                     className="flex h-full items-center justify-center gap-2 rounded-2xl border border-border bg-card"
                   >
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    Opening AUB Robot…
+                    Opening AAUB Robot…
                   </div>
                 }
               >
@@ -87,7 +87,7 @@ export default function SupportWidget() {
           </>
         ) : (
           <div className="hidden max-w-[230px] rounded-2xl rounded-br-sm border border-border bg-card px-4 py-2.5 text-xs shadow-soft sm:block">
-            <strong>Hi, I’m the AUB robot.</strong>
+            <strong>Hi, I’m the AAUB robot.</strong>
             <p className="mt-1 text-[10px] text-muted-foreground">
               Ask about login, customers or withdrawals.
             </p>
@@ -104,7 +104,7 @@ export default function SupportWidget() {
         >
           <RobotAvatar size={66} className="-my-1 shrink-0" />
           <span>
-            <strong className="block text-sm">Ask AUB Robot</strong>
+            <strong className="block text-sm">Ask AAUB Robot</strong>
             <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/60">
               <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
               Your virtual assistant

@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-/** Original AUB robot artwork. Decorative; the adjacent label names the assistant. */
+/** Original AAUB robot artwork. Decorative; the adjacent label names the assistant. */
 export default function RobotAvatar({
   size = 64,
   speaking = false,

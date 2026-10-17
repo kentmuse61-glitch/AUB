@@ -28,12 +28,12 @@ function PageUnavailable() {
         This service is not connected
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        AUB currently provides an internal-credit account platform. Real-money
+        AAUB currently provides an internal-credit account platform. Real-money
         banking, payment-card issuing, bill settlement and cash withdrawals are
         not available here.
       </p>
       <Link to="/" className="mt-6 block font-semibold underline">
-        Return to the AUB homepage
+        Return to the AAUB homepage
       </Link>
     </section>
   );
@@ -68,7 +68,7 @@ export default function PortalApp() {
             className="flex min-h-dvh items-center justify-center gap-3"
           >
             <Loader2 className="h-5 w-5 animate-spin text-gold-500" />
-            Loading AUB…
+            Loading AAUB…
           </div>
         }
       >
@@ -96,7 +96,14 @@ export default function PortalApp() {
           </Route>
           <Route path="/dashboard" element={<RequireAccount />}>
             <Route index element={<CustomerWorkspace />} />
-            {["transfer", "requests", "transactions", "profile"].map((path) => (
+            {[
+              "cards",
+              "transfer",
+              "requests",
+              "transactions",
+              "profile",
+              "security",
+            ].map((path) => (
               <Route key={path} path={path} element={<CustomerWorkspace />} />
             ))}
             <Route path="support" element={<Conversations />} />
@@ -119,6 +126,7 @@ export default function PortalApp() {
             "/accounts": "/dashboard",
             "/transactions": "/dashboard/transactions",
             "/transfer": "/dashboard/transfer",
+            "/cards": "/dashboard/cards",
             "/profile": "/dashboard/profile",
             "/loans": "/dashboard/requests",
             "/verify-otp": "/login",

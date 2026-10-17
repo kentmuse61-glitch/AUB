@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import fs from "node:fs";
-import path from "node:path";
-import { homedir } from "node:os";
 import { loadEnv } from "vite";
+import { findChromium } from "./browser.mjs";
 
 const args = process.argv.slice(2);
 const BASE = (
@@ -66,12 +64,8 @@ await check("email confirmation is still required", async () => {
   assert.equal(result.status, 200);
   assert.equal(result.data.mailer_autoconfirm, false);
 });
-const root = path.join(homedir(), ".cache/ms-playwright"),
-  dir = fs
-    .readdirSync(root)
-    .find((d) => d.startsWith("chromium_headless_shell"));
 const browser = await chromium.launch({
-  executablePath: path.join(root, dir, "chrome-linux/headless_shell"),
+  executablePath: findChromium(),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -81,9 +75,9 @@ try {
     async () => {
       await page.goto(BASE + "/login", { waitUntil: "networkidle" });
       await page.getByLabel("Email address", { exact: true }).waitFor();
-      await page.getByLabel("AUB password", { exact: true }).waitFor();
+      await page.getByLabel("AAUB password", { exact: true }).waitFor();
       assert.equal(
-        await page.getByLabel("AUB password", { exact: true }).inputValue(),
+        await page.getByLabel("AAUB password", { exact: true }).inputValue(),
         "",
       );
       assert.equal(
@@ -142,7 +136,7 @@ try {
         await page.goto(BASE + route, { waitUntil: "networkidle" });
         await page
           .getByRole("heading", {
-            name: "Open your AUB email link first",
+            name: "Open your AAUB email link first",
             exact: true,
           })
           .waitFor();

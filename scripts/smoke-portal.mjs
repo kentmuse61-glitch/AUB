@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import fs from "node:fs";
-import path from "node:path";
-import { homedir } from "node:os";
+import { findChromium } from "./browser.mjs";
 
 const args = process.argv.slice(2);
 const BASE = (
@@ -10,14 +8,8 @@ const BASE = (
 ).replace(/\/$/, "");
 const shots = args.includes("--screenshots");
 const CONNECTED = args.includes("--connected");
-const root = path.join(homedir(), ".cache/ms-playwright");
-const folder = fs
-  .readdirSync(root)
-  .filter((d) => d.startsWith("chromium_headless_shell"))
-  .sort()
-  .pop();
 const browser = await chromium.launch({
-  executablePath: path.join(root, folder, "chrome-linux/headless_shell"),
+  executablePath: findChromium(),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const context = await browser.newContext({
@@ -88,7 +80,7 @@ for (const route of publicRoutes) {
         /\bdemo\b|\bflash\b|Kwame Mensah|sample profiles|2580/i.test(text),
         false,
       );
-      assert.ok(text.includes("AUB"));
+      assert.ok(text.includes("AAUB"));
       assert.ok(await page.locator("main img").count());
       if (route === "/") {
         await page.waitForFunction(
@@ -116,12 +108,12 @@ await step(
 );
 await step(
   CONNECTED
-    ? "connected sign-in and open registration use concise AUB forms"
+    ? "connected sign-in and open registration use concise AAUB forms"
     : "unavailable account services do not collect credentials",
   async () => {
     if (CONNECTED) {
       await page.goto(BASE + "/login", { waitUntil: "networkidle" });
-      await page.getByLabel("AUB password", { exact: true }).waitFor();
+      await page.getByLabel("AAUB password", { exact: true }).waitFor();
       assert.equal(
         await page.getByLabel("Email address", { exact: true }).inputValue(),
         "",
@@ -150,14 +142,14 @@ await step(
       );
       assert.equal(
         await page
-          .getByLabel("Create an AUB password", { exact: true })
+          .getByLabel("Create an AAUB password", { exact: true })
           .getAttribute("minlength"),
         "12",
       );
       await page.goto(BASE + "/auth/callback", { waitUntil: "networkidle" });
       await page
         .getByRole("heading", {
-          name: "Open your AUB email link first",
+          name: "Open your AAUB email link first",
           exact: true,
         })
         .waitFor();
@@ -227,7 +219,7 @@ await step(
       .getByRole("button", { name: "Open support assistant", exact: true })
       .click();
     const chat = page.getByRole("dialog", {
-      name: "AUB support assistant",
+      name: "AAUB support assistant",
       exact: true,
     });
     await chat
@@ -307,7 +299,7 @@ for (const [name, width, height] of [
         .click();
       assert.ok(
         await page
-          .getByRole("dialog", { name: "AUB support assistant" })
+          .getByRole("dialog", { name: "AAUB support assistant" })
           .isVisible(),
       );
       assert.ok(
@@ -342,9 +334,9 @@ for (const [name, width, height] of [
   );
 }
 await step(
-  "unconnected payment-card and external banking routes do not show fabricated products",
+  "unconnected external banking routes do not show fabricated products",
   async () => {
-    for (const route of ["/cards", "/mortgage", "/airtime", "/bills"]) {
+    for (const route of ["/mortgage", "/airtime", "/bills", "/invest"]) {
       await page.goto(BASE + route, { waitUntil: "networkidle" });
       await page
         .getByRole("heading", {
@@ -354,6 +346,19 @@ await step(
         .waitFor();
       assert.equal(await page.locator("input").count(), 0);
     }
+  },
+);
+await step(
+  "the virtual cards route is live but gated behind sign-in",
+  async () => {
+    // /cards is a real feature now, so it must resolve to the account route and
+    // then bounce an anonymous visitor to sign-in — never render card data.
+    await page.goto(BASE + "/cards", { waitUntil: "networkidle" });
+    await page.waitForURL(BASE + "/login");
+    const body = await page.locator("body").innerText();
+    assert.equal(/Card controls|Issue a card|Valid thru/.test(body), false);
+    await page.goto(BASE + "/dashboard/cards", { waitUntil: "networkidle" });
+    await page.waitForURL(BASE + "/login");
   },
 );
 await browser.close();

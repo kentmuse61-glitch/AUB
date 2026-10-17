@@ -9,7 +9,9 @@ import {
 import {
   ArrowLeftRight,
   ClipboardCheck,
+  CreditCard,
   FileText,
+  Fingerprint,
   LayoutDashboard,
   LogOut,
   MessageCircle,
@@ -31,9 +33,11 @@ import SupportWidget from "./SupportWidget.jsx";
 
 const customerNav = [
   ["/dashboard", "Overview", LayoutDashboard],
+  ["/dashboard/cards", "Virtual cards", CreditCard],
   ["/dashboard/transfer", "Transfers", ArrowLeftRight],
   ["/dashboard/requests", "Deposits & withdrawals", Wallet],
   ["/dashboard/transactions", "Transactions", FileText],
+  ["/dashboard/security", "Security & biometrics", Fingerprint],
   ["/dashboard/support", "Account support", MessageCircle],
   ["/dashboard/profile", "Profile", User],
 ];
@@ -169,7 +173,7 @@ export default function AccountShell({ owner }) {
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.18em] text-gold-600">
-                    {owner ? "Private owner access" : "Your AUB account"}
+                    {owner ? "Private owner access" : "Your AAUB account"}
                   </p>
                   <h1 className="text-2xl font-bold tracking-tight">
                     {nav.find(([to]) => to === location.pathname)?.[1] ||

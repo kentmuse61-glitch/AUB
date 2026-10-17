@@ -189,7 +189,7 @@
   }
 }
 
-/* Original animated AUB robot; no model or paid service is needed for artwork. */
+/* Original animated AAUB robot; no model or paid service is needed for artwork. */
 .aub-robot { overflow: visible; }
 .aub-robot-body { animation: aub-robot-hover 4.8s ease-in-out infinite; transform-origin: center; }
 .aub-robot-eyes { animation: aub-robot-blink 6s infinite; transform-origin: 60px 56px; }

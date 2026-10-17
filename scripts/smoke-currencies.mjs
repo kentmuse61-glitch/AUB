@@ -1,18 +1,12 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import fs from "node:fs";
-import path from "node:path";
-import { homedir } from "node:os";
+import { findChromium } from "./browser.mjs";
 const args = process.argv.slice(2),
   BASE = (
     args.find((x) => !x.startsWith("--")) || "http://localhost:4210"
   ).replace(/\/$/, "");
-const root = path.join(homedir(), ".cache/ms-playwright"),
-  dir = fs
-    .readdirSync(root)
-    .find((x) => x.startsWith("chromium_headless_shell"));
 const browser = await chromium.launch({
-  executablePath: path.join(root, dir, "chrome-linux/headless_shell"),
+  executablePath: findChromium(),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const p = await browser.newPage({ viewport: { width: 1440, height: 1100 } }),
@@ -57,7 +51,7 @@ try {
     ]) {
       await p.goto(BASE + route, { waitUntil: "networkidle" });
       assert.equal(
-        /AUB credits|AUB-credit/i.test(await p.locator("body").innerText()),
+        /AAUB credits|AAUB-credit/i.test(await p.locator("body").innerText()),
         false,
       );
     }

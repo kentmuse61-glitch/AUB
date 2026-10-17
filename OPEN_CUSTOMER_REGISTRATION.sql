@@ -5,7 +5,7 @@ BEGIN;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM aub_private.settings WHERE id = true) THEN
-    RAISE EXCEPTION 'Install the AUB database setup first.';
+    RAISE EXCEPTION 'Install the AAUB database setup first.';
   END IF;
   IF NOT (SELECT registration_open FROM aub_private.settings WHERE id = true) THEN
     UPDATE aub_private.settings SET registration_open = true WHERE id = true;

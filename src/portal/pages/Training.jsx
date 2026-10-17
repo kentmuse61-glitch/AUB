@@ -147,7 +147,7 @@ export default function Training() {
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-widest text-gold-600">
-            AUB workflow laboratory
+            AAUB workflow laboratory
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">
             Staff evaluation workspace
@@ -782,7 +782,7 @@ export default function Training() {
                 disabled={!book.entries.length}
                 onClick={() =>
                   downloadCsv(
-                    "AUB-EVALUATION-NOT-REAL-FUNDS.csv",
+                    "AAUB-EVALUATION-NOT-REAL-FUNDS.csv",
                     [
                       "SCOPE: STAFF EVALUATION ONLY",
                       "Posting",

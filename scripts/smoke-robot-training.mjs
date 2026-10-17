@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
 import fs from "node:fs";
-import path from "node:path";
-import { homedir } from "node:os";
+import { chromium } from "playwright-core";
+import { findChromium } from "./browser.mjs";
 
 const args = process.argv.slice(2),
   BASE = (
@@ -10,12 +9,8 @@ const args = process.argv.slice(2),
   ).replace(/\/$/, ""),
   shots = args.includes("--screenshots");
 const CONNECTED = args.includes("--connected");
-const root = path.join(homedir(), ".cache/ms-playwright"),
-  dir = fs
-    .readdirSync(root)
-    .find((x) => x.startsWith("chromium_headless_shell"));
 const browser = await chromium.launch({
-  executablePath: path.join(root, dir, "chrome-linux/headless_shell"),
+  executablePath: findChromium(),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const context = await browser.newContext({
@@ -94,7 +89,7 @@ await check(
   async () => {
     await page.goto(BASE, { waitUntil: "networkidle" });
     await page
-      .getByRole("button", { name: "Meet the AUB robot", exact: true })
+      .getByRole("button", { name: "Meet the AAUB robot", exact: true })
       .waitFor();
     assert.ok(
       await page
@@ -120,10 +115,10 @@ await check(
   "the hero shortcut opens the repository-backed conversation drawer",
   async () => {
     await page
-      .getByRole("button", { name: "Meet the AUB robot", exact: true })
+      .getByRole("button", { name: "Meet the AAUB robot", exact: true })
       .click();
     await page
-      .getByRole("dialog", { name: "AUB support assistant", exact: true })
+      .getByRole("dialog", { name: "AAUB support assistant", exact: true })
       .waitFor();
     await page
       .getByRole("textbox", {
@@ -136,7 +131,7 @@ await check(
       .getByRole("button", { name: "Why can’t I log in?", exact: true })
       .click();
     await page
-      .getByText("AUB application account—not just", {
+      .getByText("AAUB application account—not just", {
         exact: false,
       })
       .waitFor();
@@ -153,7 +148,7 @@ await check(
       .click();
     await page.waitForURL(BASE + "/assistant");
     await page
-      .getByText("AUB application account—not just", {
+      .getByText("AAUB application account—not just", {
         exact: false,
       })
       .waitFor();
@@ -250,7 +245,7 @@ await check(
       })
       .click();
     await page
-      .getByRole("heading", { name: "Hello. I’m your AUB robot.", exact: true })
+      .getByRole("heading", { name: "Hello. I’m your AAUB robot.", exact: true })
       .waitFor();
   },
 );
@@ -432,7 +427,7 @@ await check(
     await page.goto(BASE + "/admin", { waitUntil: "networkidle" });
     await page.waitForURL(BASE + "/login");
     if (CONNECTED) {
-      await page.getByLabel("AUB password", { exact: true }).waitFor();
+      await page.getByLabel("AAUB password", { exact: true }).waitFor();
       assert.equal(
         await page
           .getByRole("heading", { name: "Confirm it’s you", exact: true })

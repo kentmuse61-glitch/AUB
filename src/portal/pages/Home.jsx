@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   Check,
   ChevronRight,
+  CreditCard,
   Fingerprint,
   Layers3,
   MessageCircle,
@@ -21,8 +22,18 @@ import { WHATSAPP_URL } from "../lib/config.js";
 const features = [
   {
     icon: Wallet,
-    title: "An account that is yours",
-    text: "A verified sign-in, a dedicated AUB account ID and a clear record of your currency-denominated test funds.",
+    title: "Two currencies, kept apart",
+    text: "Ghana cedi (₵) and US dollar ($) in separate accounts. Every balance, hold, transfer and card carries its own currency — never combined, never converted.",
+  },
+  {
+    icon: CreditCard,
+    title: "Virtual cards you control",
+    text: "Issue a card in either currency, freeze it instantly, set per-transaction and monthly limits, or lock it to a single merchant.",
+  },
+  {
+    icon: Fingerprint,
+    title: "Passkey biometric security",
+    text: "Confirm sensitive actions with your fingerprint, face or screen lock. Card numbers stay encrypted and are released only after a PIN plus a biometric step-up.",
   },
   {
     icon: ArrowLeftRight,
@@ -54,21 +65,20 @@ export default function Home() {
             transition={{ duration: 0.5 }}
           >
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[.14em]">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold-500" /> AUB ·
-              Account platform
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-500" /> AAUB ·
+              All Africans Union Bank
             </div>
             <h1 className="max-w-xl text-[clamp(2.75rem,5.3vw,4.7rem)] font-bold leading-[1.04] tracking-[-.055em]">
-              Your account.
-              <br />A clearer
+              One continent.
+              <br />One
               <br />
-              <span className="text-gold-600 dark:text-gold-400">
-                way forward.
-              </span>
+              <span className="text-gold-600 dark:text-gold-400">bank.</span>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              One place for verified access, currency account records and
-              support that stays connected. Built around people, with oversight
-              at every step.
+              Verified accounts in Ghana cedi and US dollar, virtual cards you
+              can freeze in a tap, and passkey biometrics that keep your card
+              details locked down. Built around people, with oversight at every
+              step.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -82,19 +92,19 @@ export default function Home() {
                 to="/support"
                 className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-4 text-sm font-semibold"
               >
-                Talk to AUB
+                Talk to AAUB
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
             <button
               onClick={() => useRobot.getState().openChat()}
               className="mt-6 flex w-full max-w-md items-center gap-3 rounded-2xl border border-gold-500/30 bg-card px-3 py-2.5 text-left shadow-soft transition hover:border-gold-500/70"
-              aria-label="Meet the AUB robot"
+              aria-label="Meet the AAUB robot"
             >
               <RobotAvatar size={68} className="shrink-0" />
               <span>
                 <strong className="block text-sm font-semibold">
-                  Meet your AUB robot
+                  Meet your AAUB robot
                 </strong>
                 <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
                   Get help with your account, verification or next steps.
@@ -106,7 +116,9 @@ export default function Home() {
               {[
                 "Verified sign-in",
                 "Owner-reviewed access",
-                "Direct customer support",
+                "GHS & USD accounts",
+                "Virtual cards",
+                "Passkey biometrics",
               ].map((label) => (
                 <span key={label} className="flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5 text-gold-600" />
@@ -310,7 +322,7 @@ export default function Home() {
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
               Start with our automated site assistant for account guidance. When
-              you need a person, reach AUB directly on WhatsApp Business.
+              you need a person, reach AAUB directly on WhatsApp Business.
             </p>
             <a
               href={WHATSAPP_URL}

@@ -15,7 +15,7 @@ export function SetupNotice({
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         {connected
           ? "New account requests are currently closed. Existing account holders can still sign in."
-          : "Please try again shortly or contact AUB support."}
+          : "Please try again shortly or contact AAUB support."}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Link
@@ -90,7 +90,7 @@ export function OwnerSetupGuide() {
           confirmation enabled.
         </li>
         <li>
-          Open the actual invitation email, set a unique AUB password, then
+          Open the actual invitation email, set a unique AAUB password, then
           continue to the owner console and verify your authenticator code.
         </li>
       </ol>
@@ -156,7 +156,7 @@ export function SupportingPhoto({
       />
       <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 to-transparent" />
       <p className="absolute bottom-3 left-4 pr-4 text-xs font-semibold text-white">
-        {caption || "AUB · Clear records. Connected support."}
+        {caption || "AAUB · Clear records. Connected support."}
       </p>
     </div>
   );

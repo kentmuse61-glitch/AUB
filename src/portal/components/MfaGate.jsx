@@ -29,7 +29,7 @@ export default function MfaGate() {
     setError("");
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
-      friendlyName: "AUB owner authenticator",
+      friendlyName: "AAUB owner authenticator",
     });
     if (error) setError(friendlyError(error));
     else {

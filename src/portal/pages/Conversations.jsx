@@ -146,7 +146,7 @@ export default function Conversations() {
                 className={`rounded-xl p-3 ${m.author_role === "owner" ? "bg-navy-800 text-white" : "bg-secondary"}`}
               >
                 <p className="text-[10px] font-semibold uppercase opacity-60">
-                  {m.author_role === "owner" ? "AUB owner" : "Customer"} ·{" "}
+                  {m.author_role === "owner" ? "AAUB owner" : "Customer"} ·{" "}
                   {date(m.created_at)}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">

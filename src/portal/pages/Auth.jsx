@@ -47,7 +47,7 @@ export default function Auth() {
   const title = ownerSetup
     ? "Set up owner access"
     : signup
-      ? "Create your AUB account"
+      ? "Create your AAUB account"
       : forgot
         ? "Reset your password"
         : emailReturn &&
@@ -56,16 +56,16 @@ export default function Auth() {
             session.profile
           ? "Email confirmed"
           : reset || callback
-            ? "Set your AUB password"
-            : "Sign in to AUB";
+            ? "Set your AAUB password"
+            : "Sign in to AAUB";
   const intro = ownerSetup
-    ? "Use the designated owner email and choose a unique AUB password."
+    ? "Use the designated owner email and choose a unique AAUB password."
     : signup
       ? "Enter your details to get started."
       : forgot
         ? "Enter your email and we’ll request a secure reset link."
         : reset || callback
-          ? "Continue from the secure link in your AUB email."
+          ? "Continue from the secure link in your AAUB email."
           : "Enter your email and password to continue.";
   if (session.user && session.profile && !reset && !callback)
     return (
@@ -122,7 +122,7 @@ export default function Auth() {
         setConfirm("");
         setResendAt(Date.now() + 60000);
         setMessage(
-          "Check your inbox for an AUB verification email. Already registered? Sign in or reset your password.",
+          "Check your inbox for an AAUB verification email. Already registered? Sign in or reset your password.",
         );
       } else if (forgot) {
         const { error } = await supabase.auth.resetPasswordForEmail(
@@ -136,13 +136,13 @@ export default function Auth() {
         );
       } else if (reset || callback) {
         if (!session.user)
-          throw new Error("Open the secure link in your AUB email first.");
+          throw new Error("Open the secure link in your AAUB email first.");
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
         setPassword("");
         setConfirm("");
         setSubmitted(true);
-        setMessage("Your AUB password has been updated.");
+        setMessage("Your AAUB password has been updated.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -203,7 +203,7 @@ export default function Auth() {
     } catch {
       setVerification("");
       setError(
-        "This link may have expired or already been used. Request a new AUB email, or sign in if your address is confirmed.",
+        "This link may have expired or already been used. Request a new AAUB email, or sign in if your address is confirmed.",
       );
     } finally {
       setVerifying(false);
@@ -229,9 +229,9 @@ export default function Auth() {
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/10 to-transparent" />
         <div className="absolute bottom-9 left-8 right-8 text-white">
           <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-gold-300">
-            AUB account access
+            AAUB account access
           </p>
-          <p className="mt-3 text-4xl font-semibold tracking-[.12em]">AUB</p>
+          <p className="mt-3 text-4xl font-semibold tracking-[.12em]">AAUB</p>
         </div>
       </aside>
       <div className="mx-auto w-full max-w-md lg:py-5">
@@ -241,14 +241,14 @@ export default function Auth() {
           className="mb-6 h-32 w-full rounded-2xl object-cover object-[center_25%] lg:hidden"
         />
         <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-gold-600">
-          Welcome to AUB
+          Welcome to AAUB
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">
           {submitted && signup ? "Check your email" : title}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           {submitted && signup
-            ? "Open the AUB email to confirm your address."
+            ? "Open the AAUB email to confirm your address."
             : intro}
         </p>
         <div className="mt-7">
@@ -271,7 +271,7 @@ export default function Auth() {
                 className="mt-4 block text-xs font-semibold underline"
                 to="/support"
               >
-                Contact AUB
+                Contact AAUB
               </Link>
             </div>
           ) : closed ? (
@@ -303,7 +303,7 @@ export default function Auth() {
               className="rounded-2xl border border-border bg-card p-5"
             >
               <h2 className="text-base font-semibold">
-                Open your AUB email link first
+                Open your AAUB email link first
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Use the invitation or password-reset link sent to your inbox to
@@ -324,7 +324,7 @@ export default function Auth() {
                 className="mt-5"
                 onClick={() => navigate("/dashboard", { replace: true })}
               >
-                Continue to AUB
+                Continue to AAUB
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
@@ -357,7 +357,7 @@ export default function Auth() {
                   className="mt-5"
                   onClick={() => navigate("/dashboard", { replace: true })}
                 >
-                  Continue to AUB
+                  Continue to AAUB
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               ) : (
@@ -410,8 +410,8 @@ export default function Auth() {
                 <PasswordInput
                   label={
                     signup || reset || callback
-                      ? "Create an AUB password"
-                      : "AUB password"
+                      ? "Create an AAUB password"
+                      : "AAUB password"
                   }
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -432,7 +432,7 @@ export default function Auth() {
               ) : null}
               {signup || reset || callback ? (
                 <PasswordInput
-                  label="Confirm AUB password"
+                  label="Confirm AAUB password"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   required
@@ -491,7 +491,7 @@ export default function Auth() {
                     : forgot
                       ? "Request reset link"
                       : reset || callback
-                        ? "Save AUB password"
+                        ? "Save AAUB password"
                         : "Sign in"}
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -527,7 +527,7 @@ export default function Auth() {
             </span>
           ) : login ? (
             <span>
-              New to AUB?{" "}
+              New to AAUB?{" "}
               <Link
                 to="/signup"
                 className="font-semibold text-foreground underline"
@@ -565,12 +565,12 @@ export default function Auth() {
                 Trouble opening an email link?
               </summary>
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                You can confirm your own AUB email link here. Keep the link
+                You can confirm your own AAUB email link here. Keep the link
                 private and never send it to chat or support.
               </p>
               <form onSubmit={verifyLink} className="mt-4 space-y-3">
                 <Input
-                  label="AUB confirmation link (private)"
+                  label="AAUB confirmation link (private)"
                   type="password"
                   value={verification}
                   onChange={(e) => setVerification(e.target.value)}

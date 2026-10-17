@@ -14,7 +14,7 @@ function proofFrom(params, legacy = false) {
     /\s|[<>]/.test(token)
   )
     throw new Error(
-      "This verification link is incomplete or no longer valid. Request a new AUB email.",
+      "This verification link is incomplete or no longer valid. Request a new AAUB email.",
     );
   return { token_hash: token, type };
 }
@@ -25,7 +25,7 @@ export function parseBrandedVerificationLink(value, appOrigin) {
     link = new URL(String(value).trim());
     app = new URL(appOrigin);
   } catch {
-    throw new Error("Open the complete verification link from your AUB email.");
+    throw new Error("Open the complete verification link from your AAUB email.");
   }
   const local =
     link.protocol === "http:" &&
@@ -37,12 +37,12 @@ export function parseBrandedVerificationLink(value, appOrigin) {
     link.username ||
     link.password
   )
-    throw new Error("This is not a verification link for this AUB website.");
+    throw new Error("This is not a verification link for this AAUB website.");
   const hash = new URLSearchParams(link.hash.replace(/^#/, "")),
     query = link.searchParams;
   if (hash.has("token_hash") && query.has("token_hash"))
     throw new Error(
-      "This verification link has conflicting parameters. Request a new AUB email.",
+      "This verification link has conflicting parameters. Request a new AAUB email.",
     );
   return proofFrom(hash.has("token_hash") ? hash : query);
 }
@@ -53,7 +53,7 @@ export function parseAubVerificationLink(value, projectUrl, appOrigin) {
     link = new URL(String(value).trim());
     project = new URL(projectUrl);
   } catch {
-    throw new Error("Use the complete AUB confirmation link from your email.");
+    throw new Error("Use the complete AAUB confirmation link from your email.");
   }
   if (
     appOrigin &&
@@ -68,7 +68,7 @@ export function parseAubVerificationLink(value, projectUrl, appOrigin) {
     link.username ||
     link.password
   )
-    throw new Error("Use only the confirmation link for this AUB project.");
+    throw new Error("Use only the confirmation link for this AAUB project.");
   return proofFrom(link.searchParams, true);
 }
 export function readAuthReturnType(hash) {

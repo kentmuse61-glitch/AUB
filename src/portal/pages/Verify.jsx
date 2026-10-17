@@ -95,7 +95,7 @@ export default function Verify() {
       setProof(null);
     } catch {
       setError(
-        "This link may have expired or already been used. Request a new AUB email, or sign in if you have already confirmed your address.",
+        "This link may have expired or already been used. Request a new AAUB email, or sign in if you have already confirmed your address.",
       );
     } finally {
       inFlight.current = false;
@@ -113,7 +113,7 @@ export default function Verify() {
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 to-transparent" />
         <div className="absolute bottom-8 left-7 right-7 text-white">
           <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-gold-300">
-            AUB account access
+            AAUB account access
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight">
             Email verification.
@@ -136,7 +136,7 @@ export default function Verify() {
           )}
         </span>
         <p className="mt-5 text-[10px] font-semibold uppercase tracking-[.18em] text-gold-600">
-          AUB verification
+          AAUB verification
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">
           {done
@@ -151,10 +151,10 @@ export default function Verify() {
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           {done
-            ? "You can now continue to your AUB account."
+            ? "You can now continue to your AAUB account."
             : proof
               ? "Confirm below to continue with the account associated with this email link."
-              : "Open the verification link from your AUB email to continue."}
+              : "Open the verification link from your AAUB email to continue."}
         </p>
         {input.legacy && !session.ready ? (
           <p
@@ -182,7 +182,7 @@ export default function Verify() {
             {ready
               ? type === "invite" || type === "recovery"
                 ? "Set your password"
-                : "Continue to AUB"
+                : "Continue to AAUB"
               : "Preparing your account…"}
             <ArrowRight className="h-4 w-4" />
           </Button>
@@ -212,7 +212,7 @@ export default function Verify() {
         ) : null}
         <p className="mt-6 flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          Your confirmation link is private. AUB support will never ask you to
+          Your confirmation link is private. AAUB support will never ask you to
           send it in chat.
         </p>
       </div>

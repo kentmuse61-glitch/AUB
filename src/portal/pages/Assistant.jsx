@@ -11,7 +11,7 @@ export default function Assistant() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-gold-600">
-            Your AUB robot
+            Your AAUB robot
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             A real place to ask.
@@ -36,7 +36,7 @@ export default function Assistant() {
             <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-gold-500/15 blur-2xl" />
             <RobotAvatar size={112} className="relative mx-auto" />
             <p className="mt-2 text-center text-lg font-semibold">
-              Meet AUB Robot
+              Meet AAUB Robot
             </p>
             <p className="mt-3 text-center text-xs leading-relaxed text-white/60">
               Ask normally. Follow the linked guidance. Switch to the staff
@@ -104,7 +104,7 @@ export default function Assistant() {
                 <RobotAvatar size={100} />
                 <p className="mt-4 flex items-center gap-2 text-sm">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Opening the AUB robot…
+                  Opening the AAUB robot…
                 </p>
               </div>
             }

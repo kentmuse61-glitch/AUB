@@ -10,37 +10,74 @@ import {
   X,
 } from "lucide-react";
 import { usePreferences, useSession } from "../lib/session.js";
-import { WHATSAPP_URL, SUPPORT_LABEL, isOwner } from "../lib/config.js";
+import {
+  WHATSAPP_URL,
+  SUPPORT_LABEL,
+  isOwner,
+  BRAND,
+  BRAND_NAME,
+  BRAND_TAGLINE,
+} from "../lib/config.js";
 import SupportWidget from "./SupportWidget.jsx";
+
+/**
+ * AAUB monogram: a shield (trust) enclosing a stylised map of Africa formed
+ * from a unity ring, with the AAUB initial pair. Pure inline SVG so it needs no
+ * network request and scales cleanly at every size.
+ */
+export function BrandMark({ className = "h-10 w-10", light = false }) {
+  return (
+    <span
+      className={`flex shrink-0 items-center justify-center rounded-xl bg-navy-800 text-gold-400 shadow-soft ${className}`}
+    >
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 32 32"
+        fill="none"
+        aria-hidden
+        className={light ? "text-gold-300" : undefined}
+      >
+        <path
+          d="M16 3l11 4v9c0 6.6-4.6 11.9-11 13.5C9.6 27.9 5 22.6 5 16V7l11-4z"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+          opacity=".55"
+        />
+        <path
+          d="M16 8.5c3.6 1.6 6 4.4 6 8.2 0 3.4-2.4 6.3-6 7.6-3.6-1.3-6-4.2-6-7.6 0-3.8 2.4-6.6 6-8.2z"
+          fill="currentColor"
+          opacity=".22"
+        />
+        <path
+          d="M13 12.5h1.6c.9 0 1.5.5 1.5 1.3 0 .6-.3 1-.8 1.2.7.2 1.1.7 1.1 1.4 0 .9-.7 1.5-1.7 1.5H13v-5.4zm1.3 2.2h.9c.4 0 .7-.2.7-.6s-.3-.6-.7-.6h-.9v1.2zm0 2.3h1c.4 0 .8-.3.8-.7 0-.4-.4-.7-.8-.7h-1v1.4zM18.4 12.5h1.2v5.4h-1.2v-5.4z"
+          fill="currentColor"
+        />
+        <circle cx="16" cy="16" r="12.6" stroke="currentColor" strokeWidth=".7" opacity=".28" />
+      </svg>
+    </span>
+  );
+}
 
 export function Wordmark({ light = false }) {
   return (
     <Link
       to="/"
-      aria-label="AUB homepage"
+      aria-label={`${BRAND_NAME} homepage`}
       className="flex shrink-0 items-center gap-2.5"
     >
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-800 text-gold-400 shadow-soft">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden>
-          <path
-            d="M5 24L16 7l11 17M10 18h12M16 7v17"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
+      <BrandMark light={light} />
       <span>
         <span
-          className={`block text-xl font-bold tracking-[.12em] ${light ? "text-white" : "text-foreground"}`}
+          className={`block text-xl font-bold leading-none tracking-[.14em] ${light ? "text-white" : "text-foreground"}`}
         >
-          AUB
+          {BRAND}
         </span>
         <span
-          className={`block text-[9px] font-semibold uppercase tracking-[.2em] ${light ? "text-white/55" : "text-muted-foreground"}`}
+          className={`mt-1 block text-[8.5px] font-semibold uppercase leading-none tracking-[.2em] ${light ? "text-white/55" : "text-muted-foreground"}`}
         >
-          Account platform
+          All Africans Union Bank
         </span>
       </span>
     </Link>
@@ -160,7 +197,8 @@ export default function PublicShell() {
             <div className="lg:col-span-2">
               <Wordmark />
               <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-                Accounts, records and support—together in one place.
+                {BRAND_NAME} — {BRAND_TAGLINE} Verified accounts, dual-currency
+                balances, virtual cards and passkey security in one place.
               </p>
               <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />{" "}
@@ -209,7 +247,7 @@ export default function PublicShell() {
             </div>
           </div>
           <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-border pt-5 text-2xs text-muted-foreground">
-            <p>© AUB · Built for Ghana</p>
+            <p>© {BRAND_NAME}</p>
             <Link to="/terms" className="underline underline-offset-2">
               Terms of use
             </Link>

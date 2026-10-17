@@ -33,3 +33,30 @@ export function money(value, code) {
   const groups = whole.replace(/\B(?=([0-9]{3})+(?![0-9]))/g, ",");
   return `${c.code} ${sign}${c.symbol}${groups}.${cents}`;
 }
+
+/* ── Indicative FX (information only, never a transaction) ────────────────
+   AAUB keeps GHS and USD in strictly separate accounts: no balance, hold,
+   deposit, transfer, card or advance is ever converted. These rates exist
+   only so a customer can see what a foreign-currency amount is "about" worth
+   when comparing the two sides of their account. The pair is defined as
+   1 USD = X GHS. Nothing in the ledger reads this table.                  */
+export const FX_RATES = Object.freeze({
+  USD_GHS: 12.85,
+});
+export const FX_UPDATED = "2026-10-16";
+export function indicativeRate(from, to) {
+  if (!from || !to || from === to) return null;
+  requireCurrency(from);
+  requireCurrency(to);
+  if (from === "USD" && to === "GHS") return FX_RATES.USD_GHS;
+  if (from === "GHS" && to === "USD") return 1 / FX_RATES.USD_GHS;
+  return null;
+}
+/** Information-only preview. Returns null when no pair is defined. */
+export function convert(amount, from, to) {
+  const rate = indicativeRate(from, to);
+  if (rate === null) return null;
+  const value = typeof amount === "number" ? amount : Number(amount);
+  if (!Number.isFinite(value)) return null;
+  return value * rate;
+}

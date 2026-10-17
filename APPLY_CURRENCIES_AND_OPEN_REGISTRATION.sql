@@ -2,7 +2,7 @@
 -- Additive GHS/USD evaluation ledger + explicit opening of customer signup.
 -- Old records remain unchanged; no real cash or FX is activated.
 
--- AUB GHS/USD evaluation ledger, additive upgrade after 202610140001.
+-- AAUB GHS/USD evaluation ledger, additive upgrade after 202610140001.
 -- Preserves every original unit-wallet/transaction. DOES NOT convert old units
 -- into cedis/dollars. New GHS and USD accounts start at zero; no FX or real payout.
 BEGIN;
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS public.aub_money_accounts (
 CREATE UNIQUE INDEX IF NOT EXISTS aub_money_system_account ON public.aub_money_accounts(kind,currency) WHERE kind IN ('treasury','issuance');
 CREATE TABLE IF NOT EXISTS public.aub_money_transactions (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
- reference text NOT NULL UNIQUE DEFAULT 'AUB-TST-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,12)),
+ reference text NOT NULL UNIQUE DEFAULT 'AAUB-TST-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,12)),
  actor_id uuid NOT NULL REFERENCES public.aub_profiles(id), idempotency_key uuid NOT NULL,
  currency text NOT NULL CHECK(currency IN ('GHS','USD')),kind text NOT NULL,
  amount numeric NOT NULL CHECK(amount>0 AND amount::text NOT IN('NaN','Infinity','-Infinity') AND amount=round(amount,2)),note text NOT NULL DEFAULT '' CHECK(length(note)<=500),
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS public.aub_money_advances (
 );
 CREATE OR REPLACE FUNCTION aub_private.money_number() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
- IF NEW.account_number IS NULL OR NEW.account_number='' THEN NEW.account_number:='AUB-TST-'||NEW.currency||'-'||lpad(nextval('aub_private.money_account_sequence')::text,10,'0'); END IF;
+ IF NEW.account_number IS NULL OR NEW.account_number='' THEN NEW.account_number:='AAUB-TST-'||NEW.currency||'-'||lpad(nextval('aub_private.money_account_sequence')::text,10,'0'); END IF;
  RETURN NEW;
 END; $$;
 DROP TRIGGER IF EXISTS aub_money_number ON public.aub_money_accounts;
@@ -295,7 +295,7 @@ BEGIN;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM aub_private.settings WHERE id = true) THEN
-    RAISE EXCEPTION 'Install the AUB database setup first.';
+    RAISE EXCEPTION 'Install the AAUB database setup first.';
   END IF;
   IF NOT (SELECT registration_open FROM aub_private.settings WHERE id = true) THEN
     UPDATE aub_private.settings SET registration_open = true WHERE id = true;

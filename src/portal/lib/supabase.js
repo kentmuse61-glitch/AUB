@@ -52,7 +52,7 @@ export const supabase = backendConfigured
         detectSessionInUrl: true,
         flowType: "implicit",
       },
-      global: { headers: { "X-Client-Info": "aub-account-platform" } },
+      global: { headers: { "X-Client-Info": "aaub-account-platform" } },
     })
   : null;
 
@@ -81,7 +81,7 @@ const messages = {
   REGISTRATION_CLOSED: "Registration is currently closed.",
   MAINTENANCE_ACTIVE: "Account operations are paused for maintenance.",
   INSUFFICIENT_CREDITS: "There are not enough available GHS/USD test balances.",
-  RECIPIENT_NOT_FOUND: "No approved account matches that AUB account ID.",
+  RECIPIENT_NOT_FOUND: "No approved account matches that AAUB account ID.",
   ACCOUNT_NOT_FOUND: "An approved credit account could not be found.",
   DECISION_REASON_REQUIRED: "A reason of at least five characters is required.",
   CUSTOMER_EMAIL_NOT_VERIFIED:
@@ -90,19 +90,56 @@ const messages = {
   DAILY_REQUEST_LIMIT: "Today’s request limit has been reached.",
   INVALID_TRANSFER:
     "Enter a valid amount with at most two decimal places and a different recipient.",
+  // ── Virtual cards ──────────────────────────────────────────────────────
+  CARD_NOT_FOUND:
+    "That card is not available on your account. Refresh and try again.",
+  CARD_PIN_INCORRECT:
+    "That card PIN is not correct. Five incorrect attempts lock the card for 15 minutes.",
+  CARD_PIN_LOCKED:
+    "Too many incorrect PIN attempts. Card details are locked for 15 minutes.",
+  CARD_PIN_FORMAT: "A card PIN is exactly four digits.",
+  CARD_LIMIT_REACHED:
+    "You have reached the maximum of eight live cards on this account. Close a card first.",
+  CARD_TYPE_INVALID: "Choose one of the AAUB virtual card types.",
+  CARD_STATUS_INVALID: "Choose active, frozen, blocked or closed.",
+  CARD_ALREADY_CLOSED: "A closed or expired card cannot be changed.",
+  CARD_LIMIT_INVALID:
+    "Enter a positive spending limit of at most 10,000,000 with two decimal places.",
+  CARD_NOT_ACTIVE:
+    "This card is frozen, blocked or closed. Reactivate it before spending.",
+  CARD_EXPIRED: "This card has expired. Issue a replacement card.",
+  CARD_ONLINE_DISABLED:
+    "Online spending is switched off for this card. Enable it in card controls.",
+  CARD_LIMIT_EXCEEDED:
+    "This amount is above the per-transaction limit set for this card.",
+  CARD_MONTHLY_LIMIT_EXCEEDED:
+    "This would take the card past its monthly spending limit.",
+  CARD_MERCHANT_LOCKED:
+    "This card is locked to a single merchant and cannot be used here.",
+  CARD_SECRETS_UNAVAILABLE:
+    "Card details could not be read for this card. Contact support.",
+  CARD_NUMBER_INVALID: "That card number could not be generated.",
+  // ── Passkeys / biometrics ──────────────────────────────────────────────
+  PASSKEY_INVALID: "That passkey could not be registered. Try again.",
+  PASSKEY_ALG_UNSUPPORTED:
+    "This authenticator uses an algorithm AAUB does not support.",
+  PASSKEY_LIMIT_REACHED:
+    "You have reached the maximum of ten passkeys on this account.",
+  PASSKEY_NOT_FOUND:
+    "That passkey is not registered on your account. Add one in Security → Biometrics.",
 };
 export function friendlyError(error) {
   const text = error?.message || String(error);
   if (/email.*not confirmed/i.test(text))
-    return "Verify the AUB email before signing in. Use the link in your AUB confirmation email; never send it to chat or support.";
+    return "Verify the AAUB email before signing in. Use the link in your AAUB confirmation email; never send it to chat or support.";
   if (/invalid login credentials/i.test(text))
-    return "Email or password not recognised. Please try again or reset your AUB password.";
+    return "Email or password not recognised. Please try again or reset your AAUB password.";
   if (
     /email address.*not authorized|email.*rate limit|rate.*email|over_email_send_rate_limit/i.test(
       text,
     )
   )
-    return "We could not send the email right now. Please wait before trying again, or contact AUB support.";
+    return "We could not send the email right now. Please wait before trying again, or contact AAUB support.";
   if (/database error saving new user/i.test(text))
     return "We could not complete this account request. Please check your details or contact support.";
   return (

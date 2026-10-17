@@ -5,11 +5,11 @@ import { WHATSAPP_URL } from "../lib/config.js";
 const sections = {
   "/terms": {
     title: "Terms of use",
-    intro: "Understand the purpose and boundaries of the AUB account platform.",
+    intro: "Understand the purpose and boundaries of the AAUB account platform.",
     items: [
       [
         "Currency denominations and test funds",
-        "GHS/USD test balances are non-redeemable internal accounting units with no cash value. They are denominated in Ghana cedi or US dollar for evaluation, not backed deposits, redeemable funds or legal tender in this platform. AUB does not claim a banking licence or deposit protection.",
+        "GHS/USD test balances are non-redeemable internal accounting units with no cash value. They are denominated in Ghana cedi or US dollar for evaluation, not backed deposits, redeemable funds or legal tender in this platform. AAUB does not claim a banking licence or deposit protection.",
       ],
       [
         "Top-ups, advances and withdrawals",
@@ -25,7 +25,7 @@ const sections = {
       ],
       [
         "Credit transfers",
-        "Approved users may transfer available units to approved AUB account IDs. Check the recipient before confirming. A balance is a record of internal units only and is not proof of funds or an entitlement to cash.",
+        "Approved users may transfer available units to approved AAUB account IDs. Check the recipient before confirming. A balance is a record of internal units only and is not proof of funds or an entitlement to cash.",
       ],
       [
         "Responsible use",
@@ -114,7 +114,7 @@ export default function Information() {
         caption="Clear purpose. Responsible access."
       />
       <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-gold-600">
-        AUB policies
+        AAUB policies
       </p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight">{data.title}</h1>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">

@@ -15,7 +15,7 @@ export async function enableLocalAI() {
     useRobot.getState().set({
       modelStatus: "unsupported",
       error:
-        "This browser does not provide WebGPU. The AUB guide still works. Try current Chrome or Edge on a compatible device for on-device AI.",
+        "This browser does not provide WebGPU. The AAUB guide still works. Try current Chrome or Edge on a compatible device for on-device AI.",
     });
     return null;
   }
@@ -31,7 +31,7 @@ export async function enableLocalAI() {
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter)
       throw new Error(
-        "No compatible WebGPU adapter is available. The AUB guide remains available.",
+        "No compatible WebGPU adapter is available. The AAUB guide remains available.",
       );
     if (token !== generation) return null;
     // No SDK worker, model file or inference resource loads before consent.
@@ -84,9 +84,9 @@ export async function enableLocalAI() {
         error: /cache|fetch|network|request failed/i.test(
           String(error?.message || error),
         )
-          ? "The model files could not be downloaded. Your network or the model host may require human verification. No AI model was activated; the AUB guide still works."
+          ? "The model files could not be downloaded. Your network or the model host may require human verification. No AI model was activated; the AAUB guide still works."
           : (error?.message || String(error) || "The model could not load.") +
-            " The AUB guide remains available.",
+            " The AAUB guide remains available.",
       });
     }
     return null;

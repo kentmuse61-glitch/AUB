@@ -1,15 +1,15 @@
-# Connect your AUB accounts — no new paid hosting
+# Connect your AAUB accounts — no new paid hosting
 
 ## Current connection status
 
 - Project **fhmfwnctitkujqycmedl** is reachable with the supplied public key.
-- The AUB SQL is installed (`schema_version: 1`). Anonymous profile reads and owner controls are denied.
+- The AAUB SQL is installed (`schema_version: 1`). Anonymous profile reads and owner controls are denied.
 - The website uses the public connection settings saved on Render. Public customer registration remains **closed**.
 - Email confirmation is required. Actual owner-account creation, email delivery and MFA completion still require the owner; they have not been performed or asserted by the assistant.
 
-**Your next step is https://aub-bank.onrender.com/owner-setup**, not another project or another SQL run. Use the designated owner email, choose an AUB password, confirm your email and complete the authenticator. If an email link has an unconfigured return address, the owner page can confirm that same project's link privately without bypassing token verification. For invitation/recovery links it routes to password setup.
+**Your next step is https://aub-bank.onrender.com/owner-setup**, not another project or another SQL run. Use the designated owner email, choose an AAUB password, confirm your email and complete the authenticator. If an email link has an unconfigured return address, the owner page can confirm that same project's link privately without bypassing token verification. For invitation/recovery links it routes to password setup.
 
-A Supabase dashboard user is separate from an AUB application Auth user. If the latter already exists, use its actual password or password recovery. Before outside users, configure redirect URLs, real SMTP delivery and recovery as described below.
+A Supabase dashboard user is separate from an AAUB application Auth user. If the latter already exists, use its actual password or password recovery. Before outside users, configure redirect URLs, real SMTP delivery and recovery as described below.
 
 The remaining creation/SQL instructions are retained as reference; those project/schema steps are already complete.
 
@@ -28,15 +28,15 @@ Practice with a fictional customer:
 
 Do **not** enter real personal information, bring in real cash, or use the exported test records as financial evidence. Practice records stay in this browser only and do not change any verified account.
 
-**Private sign-in is now connected.** Your next step is to create/verify your AUB Auth account at `/owner-setup`, or sign in with its existing AUB password. Email verification and the authenticator are still required; there is no hidden CEO PIN.
+**Private sign-in is now connected.** Your next step is to create/verify your AAUB Auth account at `/owner-setup`, or sign in with its existing AAUB password. Email verification and the authenticator are still required; there is no hidden CEO PIN.
 
-**Current next step:** activate the designated owner email, confirm the real AUB email and complete the authenticator. The project/schema/public-settings steps below are completed reference instructions, not steps you need to repeat. Real cash-deposit operations would need a separate authorized, reviewed cash ledger; the existing connected-account schema remains non-redeemable credits.
+**Current next step:** activate the designated owner email, confirm the real AAUB email and complete the authenticator. The project/schema/public-settings steps below are completed reference instructions, not steps you need to repeat. Real cash-deposit operations would need a separate authorized, reviewed cash ledger; the existing connected-account schema remains non-redeemable credits.
 
 ---
 
 ## What is ready
 
-- Public AUB homepage, privacy/terms pages, and support.
+- Public AAUB homepage, privacy/terms pages, and support.
 - WhatsApp Business support: **+233 53 909 6310**.
 - An automated **website** assistant with human handoff.
 - Supabase sign-in, email verification, owner MFA, customer review, an internal-credit ledger, requests, transfers, advances, credit returns and account support conversations.
@@ -44,7 +44,7 @@ Do **not** enter real personal information, bring in real cash, or use the expor
 
 **Database connected:** your project and schema are installed. Sign-in and owner activation are available; customer registration stays closed. Email delivery and owner completion still need operator verification. There are no shared sample accounts, admin PINs, fabricated OTPs, preset balances or usable payment cards.
 
-AUB credits are **non-redeemable internal accounting units with no cash value**. Deposits/top-ups allocate units; withdrawals return units. Do not accept or send real money through this system.
+AAUB credits are **non-redeemable internal accounting units with no cash value**. Deposits/top-ups allocate units; withdrawals return units. Do not accept or send real money through this system.
 
 ---
 
@@ -52,7 +52,7 @@ AUB credits are **non-redeemable internal accounting units with no cash value**.
 
 1. Open **https://supabase.com/dashboard**.
 2. Sign up using **tlbutly@gmail.com** so you control the project and receive its setup messages.
-3. Create a **Free** project named **AUB**. Do not select a paid plan unless you choose to do so later.
+3. Create a **Free** project named **AAUB**. Do not select a paid plan unless you choose to do so later.
 4. Choose an appropriate available region and save the database password privately in your password manager. **Do not send it in chat.**
 5. Wait for the project to finish provisioning.
 
@@ -129,7 +129,7 @@ After the site's public project settings are connected:
 
 1. In **Authentication → Users**, invite **tlbutly@gmail.com**.
 2. Open the actual invitation email in your Gmail inbox. This proves mailbox access; simply typing the address never grants ownership.
-3. The link opens the AUB callback page. Set a new, unique **AUB account password**—not your Gmail password.
+3. The link opens the AAUB callback page. Set a new, unique **AAUB account password**—not your Gmail password.
 4. Continue to **https://aub-bank.onrender.com/admin**.
 5. Choose **Set up my authenticator**, scan the QR with your authenticator app, and enter its current six-digit code.
 6. Owner records and controls unlock only after the provider verifies that code.
@@ -175,4 +175,4 @@ npm run smoke             # public homepage + closed-registration/security gates
 
 The SQL test database contains test fixtures only. There is no test-data or credential fallback in the public application.
 
-**Current activation status: database connected; owner must create/verify the AUB account and complete MFA. Customer registration remains closed.**
+**Current activation status: database connected; owner must create/verify the AAUB account and complete MFA. Customer registration remains closed.**

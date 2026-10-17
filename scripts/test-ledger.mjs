@@ -60,7 +60,7 @@ await test("a confirmed owner gets the designated role; MFA is still required", 
   await db.exec("RESET ROLE");
   await db.query(
     "INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data) VALUES($1,'tlbutly@gmail.com',now(),$2)",
-    [owner, JSON.stringify({ full_name: "AUB owner", role: "customer" })],
+    [owner, JSON.stringify({ full_name: "AAUB owner", role: "customer" })],
   );
   await principal(owner);
   assert.equal(
@@ -143,7 +143,7 @@ await test("pending users cannot transfer; unverified email cannot be approved",
   await principal(alice);
   await rejected(
     "SELECT public.aub_transfer($1,10,$2,$3)",
-    ["AUB-0000000000", "No approval", randomUUID()],
+    ["AAUB-0000000000", "No approval", randomUUID()],
     /ACCOUNT_APPROVAL_REQUIRED/,
   );
   await principal(owner, "aal2");
@@ -369,7 +369,7 @@ await test("support conversations are private and owner replies are recorded", a
   await principal(owner, "aal2");
   await db.query("SELECT public.aub_send_message($1,$2)", [
     ticket,
-    "AUB credits have no cash value. We can help with your account.",
+    "AAUB credits have no cash value. We can help with your account.",
   ]);
   await principal(alice);
   const messages = (
@@ -401,10 +401,32 @@ await test("posted entries, transactions and audit events reject edits", async (
   assert.equal(inconsistent.length, 0);
 });
 await test("the support assistant distinguishes credits, cash and human escalation", () => {
-  assert.match(helpReply("withdraw money"), /test funds/);
   assert.match(helpReply("withdraw my credits"), /not a cash-out/);
   assert.match(helpReply("approval"), /cannot be granted/);
   assert.match(helpReply("1234567812345678"), /do not share/);
+  // Money replies must never imply a real deposit or a convertible balance.
+  for (const question of [
+    "withdraw money",
+    "how much money do I have",
+    "what is my dollar balance",
+    "can I convert my cedis to dollars",
+  ]) {
+    const reply = helpReply(question);
+    assert.match(reply, /evaluation funds|not bank deposits|no automatic conversion/);
+    assert.doesNotMatch(reply, /guaranteed|interest-bearing|insured deposit/i);
+  }
+  // GHS and USD are described as separate, never combined.
+  const currency = helpReply("what about my dollar account");
+  assert.match(currency, /separate Ghana cedi/);
+  assert.match(currency, /never mixed/);
+  // New AAUB services are covered by the assistant.
+  const cardHelp = helpReply("how do virtual cards work");
+  assert.match(cardHelp, /freez/i);
+  assert.match(cardHelp, /biometric|authenticator/i);
+  assert.match(cardHelp, /GHS|USD/i);
+  const bioHelp = helpReply("can I use my fingerprint");
+  assert.match(bioHelp, /WebAuthn|passkey/i);
+  assert.match(bioHelp, /fingerprint|face|screen lock/i);
 });
 await db.close();
 console.log(`\n${passed} PostgreSQL and support checks passed.\n`);

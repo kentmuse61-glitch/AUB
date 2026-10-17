@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import fs from "node:fs";
-import path from "node:path";
-import { homedir } from "node:os";
 import { loadEnv } from "vite";
+import { findChromium } from "./browser.mjs";
 const args = process.argv.slice(2),
   BASE = (
     args.find((a) => !a.startsWith("--")) || "http://localhost:4220"
@@ -15,12 +13,8 @@ assert.ok(
   project,
   "Public project URL is required for these isolated network interceptions.",
 );
-const root = path.join(homedir(), ".cache/ms-playwright"),
-  dir = fs
-    .readdirSync(root)
-    .find((d) => d.startsWith("chromium_headless_shell"));
 const browser = await chromium.launch({
-  executablePath: path.join(root, dir, "chrome-linux/headless_shell"),
+  executablePath: findChromium(),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const context = await browser.newContext({
@@ -80,7 +74,7 @@ try {
     async () => {
       await page.goto(BASE + "/login", { waitUntil: "networkidle" });
       await page.getByLabel("Email address", { exact: true }).waitFor();
-      await page.getByLabel("AUB password", { exact: true }).waitFor();
+      await page.getByLabel("AAUB password", { exact: true }).waitFor();
       assert.equal(
         await page
           .getByText("Secure account database connected.", { exact: false })
@@ -107,7 +101,7 @@ try {
       await page.getByLabel("Full name", { exact: true }).waitFor();
       assert.equal(
         await page
-          .getByLabel("Create an AUB password", { exact: true })
+          .getByLabel("Create an AAUB password", { exact: true })
           .getAttribute("minlength"),
         "12",
       );
@@ -146,7 +140,7 @@ try {
         waitUntil: "networkidle",
       });
       await page
-        .getByText("Open your AUB email link first", { exact: true })
+        .getByText("Open your AAUB email link first", { exact: true })
         .waitFor();
       assert.equal(
         await page

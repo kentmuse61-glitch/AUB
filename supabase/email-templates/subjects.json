@@ -1,22 +1,22 @@
 [
   {
     "file": "confirm-signup.html",
-    "subject": "Confirm your AUB email",
+    "subject": "Confirm your AAUB email",
     "verification_type": "email"
   },
   {
     "file": "invite-user.html",
-    "subject": "Your invitation to AUB",
+    "subject": "Your invitation to AAUB",
     "verification_type": "invite"
   },
   {
     "file": "reset-password.html",
-    "subject": "Reset your AUB password",
+    "subject": "Reset your AAUB password",
     "verification_type": "recovery"
   },
   {
     "file": "magic-link.html",
-    "subject": "Your AUB sign-in link",
+    "subject": "Your AAUB sign-in link",
     "verification_type": "email"
   }
 ]
