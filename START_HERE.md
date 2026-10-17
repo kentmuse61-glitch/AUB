@@ -60,18 +60,30 @@ No project or paid resource has been created by the assistant on your behalf.
 
 ## 2. Apply the database setup
 
-In your Supabase project:
+In your Supabase project, open **SQL Editor → New query** and run **all three
+migrations, in this order**. Each is additive and safe to re-run.
 
-1. Open **SQL Editor → New query**.
-2. Open this project file:
+| Order | File | Adds |
+|---|---|---|
+| 1 | `supabase/migrations/202610140001_aub_accounts.sql` | Accounts, auth, support, legacy unit ledger |
+| 2 | `supabase/migrations/202610140002_ghs_usd.sql` | Separate GHS / USD currency ledger |
+| 3 | `supabase/migrations/202610160001_aaub_cards_biometrics.sql` | **Virtual cards, encrypted card secrets, passkeys** |
 
-   **`supabase/migrations/202610140001_aub_accounts.sql`**
+Use a new project or review each migration before applying it to an existing
+one. They create only `aub_` account tables/functions and the private
+`aub_private` schema. No sample customer or balance is inserted. Registration
+stays closed by default.
 
-3. Copy the complete file, paste it into the editor, and click **Run**.
+The migrations add database access policies, role-checked functions, balanced
+ledger posting, anti-overdraft checks, retry protection, customer approval,
+credit requests, private support messages, AES-encrypted card secrets, PIN
+lockout and passkey storage. Direct customer writes to balances, roles, card
+secrets or audit records are never granted.
 
-Use a new project or review the migration before applying it to an existing one. It creates only `aub_` account tables/functions and the private `aub_private` schema. No sample customer or balance is inserted. Registration stays closed by default.
-
-The migration adds database access policies, role-checked functions, balanced ledger posting, anti-overdraft checks, retry protection, customer approval, credit requests and private support messages. Direct customer writes to balances, roles or audit records are not granted.
+> **If you have already applied migrations 1 and 2**, run only
+> `202610160001_aaub_cards_biometrics.sql`. Until it is applied, the app shows an
+> upgrade notice on the Cards page and every other feature keeps working.
+> `aub_health` reports `schema_version`, `cards_ready` and `biometrics_ready`.
 
 ## 3. Send only the public connection settings
 

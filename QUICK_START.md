@@ -22,6 +22,28 @@ This is public staff evaluation, not a verified bank login. **Use fictional nick
 
 No payout provider or actual bank account is used. Test records are saved only in your browser and can be reset. Exports are marked as evaluation.
 
+## What approved customers get
+
+Once your account is approved and you sign in:
+
+- **GHS and USD accounts**, kept strictly separate — never combined or converted.
+- **Virtual cards** in either currency (`/dashboard/cards`): issue a standard,
+  travel, subscription or single-use burner card, freeze or block it instantly,
+  set per-transaction and monthly limits, or lock it to one merchant.
+- **Passkey biometrics** (`/dashboard/security`): register your fingerprint,
+  face or screen lock, then confirm sensitive actions with one gesture.
+- **Security log**: every card reveal, failed PIN, control change and passkey
+  use is recorded and cannot be edited.
+
+Card numbers, CVV and PIN are encrypted in a private database schema and are
+released only after your card PIN **plus** a biometric confirmation. Five wrong
+PINs lock the card for 15 minutes.
+
+> Cards and biometrics need the v3 migration
+> (`supabase/migrations/202610160001_aaub_cards_biometrics.sql`) applied in the
+> Supabase SQL Editor. Until then the Cards page shows an upgrade notice and
+> everything else keeps working.
+
 ## Finish your private owner activation
 
 Your Supabase project and AAUB schema have now been checked: the account database responds, email confirmation is required, and anonymous customer/owner access is denied. Public customer registration remains closed.
