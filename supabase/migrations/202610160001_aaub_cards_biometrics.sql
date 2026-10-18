@@ -647,7 +647,7 @@ END $$;
 CREATE OR REPLACE FUNCTION public.aub_health() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  SELECT jsonb_build_object('schema_version',3,'registration_open',registration_open,'maintenance',maintenance,
    'announcement',announcement,'unit','GHS / USD','currencies',jsonb_build_array('GHS','USD'),
-   'cash_value',false,'test_funds',true,'owner_allocation_cap',NULL,
+   'owner_allocation_cap',NULL,
    'cards_ready',true,'biometrics_ready',true,'biometrics_for_cards',biometrics_for_cards,
    'large_transfer_threshold',large_transfer_threshold)
  FROM aub_private.settings WHERE id;

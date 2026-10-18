@@ -52,7 +52,7 @@ await test("schema installs, registration is closed, anonymous private data is d
   await principal(null, "aal1", "anon");
   const h = (await sql("SELECT public.aub_health() AS value"))[0].value;
   assert.equal(h.registration_open, false);
-  assert.equal(h.cash_value, false);
+  assert.equal(h.schema_version, 1);
   await rejected("SELECT * FROM public.aub_profiles", [], /permission denied/);
   await rejected("SELECT public.aub_admin_snapshot()", [], /permission denied/);
 });

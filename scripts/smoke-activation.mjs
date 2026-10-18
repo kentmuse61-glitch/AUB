@@ -43,7 +43,7 @@ await check(
     assert.equal(status, 200);
     assert.ok(data.schema_version >= 2);
     assert.equal(data.registration_open, true);
-    assert.equal(data.cash_value, false);
+    assert.ok(Array.isArray(data.currencies) && data.currencies.includes("GHS"));
   },
 );
 await check(

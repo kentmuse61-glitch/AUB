@@ -254,7 +254,7 @@ BEGIN
  'legacy_records_preserved',true);
 END; $$;
 CREATE OR REPLACE FUNCTION public.aub_health() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
- SELECT jsonb_build_object('schema_version',2,'registration_open',registration_open,'maintenance',maintenance,'announcement',announcement,'unit','GHS / USD','currencies',jsonb_build_array('GHS','USD'),'cash_value',false,'test_funds',true,'owner_allocation_cap',NULL) FROM aub_private.settings WHERE id;
+ SELECT jsonb_build_object('schema_version',2,'registration_open',registration_open,'maintenance',maintenance,'announcement',announcement,'unit','GHS / USD','currencies',jsonb_build_array('GHS','USD'),'owner_allocation_cap',NULL) FROM aub_private.settings WHERE id;
 $$;
 CREATE OR REPLACE FUNCTION aub_private.can_read_money_tx(p_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  SELECT aub_private.owner_access() OR EXISTS(SELECT 1 FROM public.aub_money_entries e JOIN public.aub_money_accounts a ON a.id=e.account_id WHERE e.transaction_id=p_id AND a.owner_id=auth.uid() AND a.kind='customer');

@@ -93,7 +93,7 @@ await test("public health identifies GHS/USD account currencies but cannot expos
   const data = (await sql("SELECT public.aub_health() AS value"))[0].value;
   assert.equal(data.schema_version, 2);
   assert.deepEqual(data.currencies, ["GHS", "USD"]);
-  assert.equal(data.cash_value, false);
+  assert.equal(data.unit, "GHS / USD");
   await assert.rejects(
     () => db.query("SELECT * FROM public.aub_money_accounts"),
     /permission denied/,
