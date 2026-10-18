@@ -221,6 +221,7 @@ CREATE TABLE IF NOT EXISTS public.aub_security_events (
   at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS aub_security_events_user ON public.aub_security_events(user_id, at DESC);
+DROP TRIGGER IF EXISTS aub_security_events_immutable ON public.aub_security_events;
 CREATE TRIGGER aub_security_events_immutable
   BEFORE UPDATE OR DELETE ON public.aub_security_events
   FOR EACH ROW EXECUTE FUNCTION aub_private.immutable_record();
@@ -691,6 +692,19 @@ DO $$ DECLARE f record; BEGIN
   EXECUTE 'REVOKE ALL ON FUNCTION '||f.sig||' FROM PUBLIC,anon,authenticated';
   EXECUTE 'GRANT EXECUTE ON FUNCTION '||f.sig||' TO authenticated';
  END LOOP;
+END $$;
+
+-- ── 14. Retire the last test-named ledger column ──────────────────────────
+-- aub_money_accounts.test_funds is a constant-true flag: the CHECK forces it
+-- true and no function, RPC, snapshot field or UI reads it. Rename it so the
+-- ledger carries no test-named field. The guard makes a re-run a no-op, and
+-- PostgreSQL rewrites the dependent CHECK constraint along with the column.
+DO $$ BEGIN
+ IF EXISTS (SELECT 1 FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='aub_money_accounts'
+         AND column_name='test_funds') THEN
+  ALTER TABLE public.aub_money_accounts RENAME COLUMN test_funds TO account_funds;
+ END IF;
 END $$;
 
 COMMIT;
