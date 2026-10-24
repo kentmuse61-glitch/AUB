@@ -14,6 +14,8 @@ const Information = lazy(() => import("./pages/Information.jsx"));
 const CustomerWorkspace = lazy(() => import("./pages/CustomerWorkspace.jsx"));
 const OwnerWorkspace = lazy(() => import("./pages/OwnerWorkspace.jsx"));
 const Conversations = lazy(() => import("./pages/Conversations.jsx"));
+const Insights = lazy(() => import("./pages/Insights.jsx"));
+const Payments = lazy(() => import("./pages/Payments.jsx"));
 const Assistant = lazy(() => import("./pages/Assistant.jsx"));
 function PageUnavailable() {
   return (
@@ -104,6 +106,8 @@ export default function PortalApp() {
               <Route key={path} path={path} element={<CustomerWorkspace />} />
             ))}
             <Route path="support" element={<Conversations />} />
+            <Route path="insights" element={<Insights />} />
+            <Route path="payments" element={<Payments />} />
           </Route>
           <Route path="/admin" element={<RequireAccount owner />}>
             <Route index element={<OwnerWorkspace />} />

@@ -11,7 +11,7 @@ import {
   Trash2,
   Unlock,
 } from "lucide-react";
-import { useAction, useCapabilities } from "../lib/usePortal.js";
+import { useAction, useCapabilities, useSnapshot } from "../lib/usePortal.js";
 import { rpc, friendlyError } from "../lib/supabase.js";
 import { money, CURRENCIES, indicativeRate } from "../lib/currency.js";
 import { date } from "../lib/config.js";
@@ -19,7 +19,7 @@ import { panel } from "../components/Common.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Input } from "../../components/ui/Input.jsx";
 import { Button } from "../../components/ui/Button.jsx";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Plane, PlaneLanding, X } from "lucide-react";
 import VirtualCard, { CardRow } from "../components/VirtualCard.jsx";
 import BiometricGate from "../components/BiometricGate.jsx";
 import { confirmAuthenticator, listFactors, normaliseCode } from "../lib/mfa.js";
@@ -535,7 +535,167 @@ function CardControls({ card }) {
           <strong className="text-foreground">{card.merchant_lock}</strong>.
         </p>
       ) : null}
+
+      <TravelNotice card={card} />
     </section>
+  );
+}
+
+/* ── Travel notice ─────────────────────────────────────────────────────── */
+/* A declared window during which this card is expected to be used away from
+   home. Its one real effect is to lift the merchant lock for that window: a
+   customer travelling with a card pinned to one descriptor would be declined
+   everywhere, which is the failure a travel notice exists to prevent. Every
+   other control, including the spending limits, still applies. */
+function TravelNotice({ card }) {
+  const haptic = useHaptics();
+  const { data: snapshot } = useSnapshot();
+  const notices = (snapshot?.card_travel || []).filter(
+    (n) => n.card_id === card.id,
+  );
+  const live = notices.find((n) => n.active) || null;
+
+  const [destination, setDestination] = useState("");
+  const [starts, setStarts] = useState(() => new Date().toISOString().slice(0, 10));
+  const [ends, setEnds] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    return d.toISOString().slice(0, 10);
+  });
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await rpc("aub_card_travel_set", {
+        p_card: card.id,
+        p_destination: destination,
+        p_starts: starts,
+        p_ends: ends,
+        p_note: note,
+      });
+      setDestination("");
+      setNote("");
+      haptic("success");
+    } catch (e) {
+      setError(friendlyError(e));
+      haptic("error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const clear = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await rpc("aub_card_travel_clear", { p_card: card.id });
+      haptic("success");
+    } catch (e) {
+      setError(friendlyError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const locked = card.status === "closed" || card.status === "expired";
+
+  return (
+    <div className="mt-5 border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h4 className="flex items-center gap-2 text-sm font-semibold">
+          <Plane className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          Travel notice
+        </h4>
+        {live ? <Badge tone="success">Active now</Badge> : null}
+      </div>
+
+      {live ? (
+        <div className="mt-3 rounded-xl border border-emerald-300/50 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+          <p className="font-medium">
+            Declared for {live.destination}, {live.starts_on} to {live.ends_on}.
+          </p>
+          <p className="mt-1">
+            {card.merchant_lock
+              ? `The lock to ${card.merchant_lock} is lifted for this window. Your spending limits still apply.`
+              : "Purchases during this window are labelled as travel in your notifications."}
+          </p>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="mt-2"
+            disabled={busy}
+            onClick={clear}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            End travel notice
+          </Button>
+        </div>
+      ) : (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Tell AAUB before you travel. A notice lifts this card&rsquo;s merchant
+          lock for the dates you give, so a card pinned to one merchant still
+          works abroad. Limits and freezes are unaffected.
+        </p>
+      )}
+
+      {error ? (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+
+      {!live ? (
+        <form
+          className="mt-3 grid items-end gap-3 sm:grid-cols-[1fr_auto_auto_auto]"
+          onSubmit={submit}
+        >
+          <Input
+            label="Destination"
+            value={destination}
+            maxLength={60}
+            required
+            disabled={locked || busy}
+            placeholder="Lagos, Nigeria"
+            onChange={(e) => setDestination(e.target.value)}
+          />
+          <Input
+            label="From"
+            type="date"
+            value={starts}
+            max={ends}
+            required
+            disabled={locked || busy}
+            onChange={(e) => setStarts(e.target.value)}
+            containerClassName="w-36"
+          />
+          <Input
+            label="To"
+            type="date"
+            value={ends}
+            min={starts}
+            required
+            disabled={locked || busy}
+            onChange={(e) => setEnds(e.target.value)}
+            containerClassName="w-36"
+          />
+          <Button type="submit" variant="outline" disabled={locked || busy || destination.trim().length < 2}>
+            <PlaneLanding className="h-3.5 w-3.5" aria-hidden="true" />
+            Add notice
+          </Button>
+        </form>
+      ) : null}
+
+      {notices.length > 1 ? (
+        <p className="mt-2 text-2xs text-muted-foreground">
+          {notices.length - 1} earlier notice{notices.length - 1 === 1 ? "" : "s"} on this card.
+        </p>
+      ) : null}
+    </div>
   );
 }
 

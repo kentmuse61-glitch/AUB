@@ -177,6 +177,11 @@ function Transfer({ snapshot, wallet, currency }) {
     [key, setKey] = useState(() => crypto.randomUUID());
   const allowed =
     snapshot.currency_ready && snapshot.profile.status === "approved" && wallet;
+  // Only recipients in the currency being sent, and only ones that still
+  // resolve -- a stale entry is shown, but flagged.
+  const saved = (snapshot.recipients || []).filter(
+    (r) => r.currency === currency && r.resolved?.found,
+  );
   const lookup = async () => {
     setError("");
     try {
@@ -225,6 +230,40 @@ function Transfer({ snapshot, wallet, currency }) {
           }
         }}
       >
+        {saved.length ? (
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+              Saved recipients
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {saved.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  disabled={!allowed}
+                  onClick={() => {
+                    setRecipient(r.account_number);
+                    setResolved(null);
+                    setError("");
+                  }}
+                  title={
+                    r.resolved?.found
+                      ? `${r.name} · ${r.account_number}`
+                      : `${r.name} · account not found`
+                  }
+                  className={`rounded-full border px-3 py-1 text-xs ${
+                    recipient === r.account_number
+                      ? "border-navy-800 bg-navy-800 text-white dark:border-gold-500 dark:bg-gold-500 dark:text-navy-950"
+                      : "border-border text-foreground hover:bg-muted"
+                  } ${r.resolved?.found ? "" : "opacity-60"}`}
+                >
+                  {r.name}
+                  {r.resolved?.found ? "" : " · not found"}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <Input
           label={`Recipient ${currency} account ID`}
           value={recipient}

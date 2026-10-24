@@ -8,6 +8,8 @@ import {
 } from "react-router-dom";
 import {
   ArrowLeftRight,
+  BarChart3,
+  CalendarClock,
   ClipboardCheck,
   CreditCard,
   FileText,
@@ -27,6 +29,7 @@ import { supabase } from "../lib/supabase.js";
 import { isOwner } from "../lib/config.js";
 import { Wordmark, ThemeButton } from "./PublicShell.jsx";
 import { CreditNotice, DataState, SupportingPhoto } from "./Common.jsx";
+import { NotificationBell } from "./Notifications.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
 import MfaGate from "./MfaGate.jsx";
 import SupportWidget from "./SupportWidget.jsx";
@@ -37,6 +40,8 @@ const customerNav = [
   ["/dashboard/transfer", "Transfers", ArrowLeftRight],
   ["/dashboard/requests", "Deposits & withdrawals", Wallet],
   ["/dashboard/transactions", "Transactions", FileText],
+  ["/dashboard/payments", "Recipients & schedules", CalendarClock],
+  ["/dashboard/insights", "Insights", BarChart3],
   ["/dashboard/security", "Security & biometrics", Fingerprint],
   ["/dashboard/support", "Account support", MessageCircle],
   ["/dashboard/profile", "Profile", User],
@@ -88,6 +93,8 @@ export default function AccountShell({ owner }) {
   const location = useLocation();
   const connection = useConnection();
   const query = useSnapshot(owner);
+  // Only customers have notifications; the owner console has its own audit view.
+  const unread = owner ? 0 : Number(query.data?.notifications?.unread || 0);
   const nav = owner ? ownerNav : customerNav;
   const signOut = async () => {
     useSession
@@ -105,6 +112,12 @@ export default function AccountShell({ owner }) {
             <Badge tone={owner ? "gold" : "navy"} size="sm">
               {owner ? "Owner" : session.profile.status}
             </Badge>
+            {owner ? null : (
+              <NotificationBell
+                unread={unread}
+                onClick={() => navigate("/dashboard/insights")}
+              />
+            )}
             <ThemeButton />
             <button
               onClick={signOut}

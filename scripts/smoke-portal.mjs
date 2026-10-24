@@ -362,6 +362,30 @@ await step(
     await page.waitForURL(BASE + "/login");
   },
 );
+// The engagement routes are real features, so they must resolve to the account
+// route and bounce an anonymous visitor to sign-in -- never render anyone's
+// notifications, recipients, spending or statements.
+for (const route of ["/dashboard/insights", "/dashboard/payments"]) {
+  await step(`the ${route} route is live but gated behind sign-in`, async () => {
+    await page.goto(BASE + route, { waitUntil: "networkidle" });
+    await page.waitForURL(BASE + "/login");
+    const body = await page.locator("body").innerText();
+    for (const leaked of [
+      "Notifications",
+      "Saved recipients",
+      "Standing orders",
+      "Spending by category",
+      "Opening",
+      "Closing",
+    ])
+      assert.equal(
+        body.includes(leaked),
+        false,
+        `${route} must not render ${leaked} to a signed-out visitor`,
+      );
+  });
+}
+
 await browser.close();
 console.log(`\n${passed} public launch checks passed`);
 if (errors.length) {
