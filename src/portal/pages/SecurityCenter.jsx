@@ -20,6 +20,7 @@ import {
   registerPasskey,
 } from "../lib/biometrics.js";
 import { useHaptics } from "../../hooks/useHaptics.js";
+import AuthenticatorCard from "../components/AuthenticatorCard.jsx";
 
 export default function SecurityCenter({ snapshot }) {
   const capabilities = useCapabilities();
@@ -180,6 +181,10 @@ export default function SecurityCenter({ snapshot }) {
           </p>
         ) : null}
       </section>
+
+      {/* A server-side second factor. A passkey already satisfies this, but not
+          every device offers one, so the authenticator app is always available. */}
+      <AuthenticatorCard />
 
       <PasswordCard />
 

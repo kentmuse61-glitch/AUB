@@ -19,8 +19,10 @@ import { panel } from "../components/Common.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Input } from "../../components/ui/Input.jsx";
 import { Button } from "../../components/ui/Button.jsx";
+import { KeyRound } from "lucide-react";
 import VirtualCard, { CardRow } from "../components/VirtualCard.jsx";
 import BiometricGate from "../components/BiometricGate.jsx";
+import { confirmAuthenticator, listFactors, normaliseCode } from "../lib/mfa.js";
 import {
   CARD_TYPES,
   canSpend,
@@ -624,6 +626,11 @@ function CardSecrets({ card, capabilities }) {
   const [stepUp, setStepUp] = useState(false);
   const [pan, setPan] = useState(null);
   const [error, setError] = useState("");
+  // "required" once the server refuses a PIN reset without an aal2 assertion.
+  const [pinStepUp, setPinStepUp] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [pinStepUpFactor, setPinStepUpFactor] = useState(null);
+  const [pinStepUpCode, setPinStepUpCode] = useState("");
   const needsBiometric = Boolean(capabilities?.biometricsForCards);
 
   const reveal = async (pinValue) => {
@@ -800,6 +807,7 @@ function CardSecrets({ card, capabilities }) {
           className="mt-4 flex flex-wrap items-end gap-3"
           onSubmit={async (e) => {
             e.preventDefault();
+            setPinStepUp("");
             const gate = await requireStepUp("resetting this card's PIN");
             if (!gate.ok) {
               setError(gate.error);
@@ -813,7 +821,27 @@ function CardSecrets({ card, capabilities }) {
             if (r.ok) {
               setNewPin("");
               haptic("success");
-            } else haptic("error");
+              return;
+            }
+            // The server, not the browser, decides whether this session is
+            // trusted for a PIN reset. When it refuses, offer the authenticator
+            // path rather than a dead end.
+            if (/STEP_UP_REQUIRED/.test(r.error?.message || "")) {
+              try {
+                const { verified } = await listFactors();
+                if (verified.length) {
+                  setPinStepUpFactor(verified[0].id);
+                  setPinStepUp("required");
+                } else {
+                  setPinStepUp("none");
+                }
+              } catch {
+                setPinStepUp("none");
+              }
+              haptic("error");
+              return;
+            }
+            haptic("error");
           }}
         >
           <Input
@@ -839,6 +867,75 @@ function CardSecrets({ card, capabilities }) {
           {error}
         </p>
       ) : null}
+      {pinStepUp === "required" ? (
+        <form
+          className="mt-4 rounded-lg border border-border bg-muted/40 p-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setError("");
+            setConfirming(true);
+            try {
+              const upgraded = await confirmAuthenticator(pinStepUpFactor, pinStepUpCode);
+              if (!upgraded) {
+                setError(
+                  "The code was accepted but this session is still not confirmed. Sign out and back in, then try again.",
+                );
+                return;
+              }
+              const r = await execute(
+                "aub_card_reset_pin",
+                { p_card: card.id, p_new: newPin },
+                "Card PIN reset",
+              );
+              if (r.ok) {
+                setNewPin("");
+                setPinStepUp("");
+                haptic("success");
+              } else haptic("error");
+            } catch {
+              setError(
+                "That code was not accepted. Use the current six digits from your authenticator app.",
+              );
+              haptic("error");
+            } finally {
+              setConfirming(false);
+            }
+          }}
+        >
+          <p className="flex items-start gap-2 text-xs text-foreground">
+            <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            AAUB requires a second factor before a card PIN can change. Enter the
+            current six digits from your authenticator app.
+          </p>
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <Input
+              label="Authenticator code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={pinStepUpCode}
+              onChange={(e) => setPinStepUpCode(normaliseCode(e.target.value))}
+              containerClassName="w-40"
+            />
+            <Button type="submit" disabled={confirming || pinStepUpCode.length !== 6}>
+              Confirm and reset
+            </Button>
+          </div>
+        </form>
+      ) : null}
+
+      {pinStepUp === "none" ? (
+        <p className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-foreground">
+          <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          This session has no second factor, so the PIN cannot be changed here.
+          Set up an authenticator app or a passkey in{" "}
+          <Link to="/dashboard/security" className="underline">
+            Security
+          </Link>
+          , then come back.
+        </p>
+      ) : null}
+
       <p className="mt-4 text-[10px] leading-relaxed text-muted-foreground">
         {hasFreshStepUp()
           ? "A biometric confirmation is active for this tab."

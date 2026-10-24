@@ -127,6 +127,11 @@ const messages = {
     "You have reached the maximum of ten passkeys on this account.",
   PASSKEY_NOT_FOUND:
     "That passkey is not registered on your account. Add one in Security → Biometrics.",
+  // ── Step-up and ledger integrity ───────────────────────────────────
+  STEP_UP_REQUIRED:
+    "Confirm your authenticator code first. AAUB requires a second factor before a card PIN can be changed, because resetting it removes the only secret protecting the card.",
+  TREASURY_UNAVAILABLE:
+    "This currency has no treasury account configured, so card payments cannot settle. Contact AAUB support.",
 };
 export function friendlyError(error) {
   const text = error?.message || String(error);
@@ -142,9 +147,13 @@ export function friendlyError(error) {
     return "We could not send the email right now. Please wait before trying again, or contact AAUB support.";
   if (/database error saving new user/i.test(text))
     return "We could not complete this account request. Please check your details or contact support.";
-  return (
-    Object.entries(messages).find(([code]) => text.includes(code))?.[1] || text
-  );
+  const known = Object.entries(messages).find(([code]) => text.includes(code))?.[1];
+  if (known) return known;
+  // An unmapped message is raw driver or Supabase text, which can carry table
+  // names, constraint names and SQL fragments. A customer cannot act on any of
+  // that, so show something they can and keep the detail out of the page.
+  if (typeof console !== "undefined") console.warn("Unmapped AAUB error:", text);
+  return "That action could not be completed. Please try again, or contact AAUB support if it keeps happening.";
 }
 export async function rpc(name, args = {}) {
   if (!supabase)

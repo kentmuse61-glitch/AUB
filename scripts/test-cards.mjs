@@ -351,8 +351,8 @@ await test("a card PIN can be changed and the old PIN stops working", async () =
   await db.exec("RESET ROLE");
 });
 
-await test("a forgotten PIN can be reset with a biometric step-up", async () => {
-  await principal(alice);
+await test("a forgotten PIN can be reset after a server-verifiable step-up", async () => {
+  await principal(alice, "aal2");
   const card = await call("public.aub_card_issue", ["GHS", "standard", "PIN reset"]);
   // Five wrong attempts lock the card, proving the old PIN is unusable.
   for (let i = 0; i < 5; i++)
@@ -478,6 +478,139 @@ await test("a customer cannot act on another customer's card", async () => {
   await rejected("SELECT public.aub_card_set_status($1,$2)", [aliceCard, "frozen"], /CARD_NOT_FOUND/);
   await rejected("SELECT public.aub_card_spend($1,$2,$3,$4)", [aliceCard, 5, "X", randomUUID()], /CARD_NOT_FOUND/);
   await rejected("SELECT public.aub_card_reveal($1,$2)", [aliceCard, "1234"], /CARD_NOT_FOUND/);
+  await db.exec("RESET ROLE");
+});
+
+// ── Regression tests for the security audit fixes ────────────────────────
+// F3: a card PIN reset must be gated by a server-verifiable aal2 assertion,
+// not by a browser-only check that anyone holding a token can skip.
+await test("a PIN reset is refused without a server-verifiable step-up", async () => {
+  await principal(alice);
+  const card = await call("public.aub_card_issue", ["GHS", "standard", "Step-up gate"]);
+  await rejected("SELECT public.aub_card_reset_pin($1,$2)", [card.id, "4242"], /STEP_UP_REQUIRED/);
+  // The PIN must be untouched, and the refusal must be audited.
+  const stillOld = await call("public.aub_card_reveal", [card.id, card.pin]);
+  assert.equal(stillOld.ok, true, "the original PIN must survive a refused reset");
+  await closeCard(card.id);
+  await db.exec("RESET ROLE");
+});
+
+// F4: an operator freezing the platform must freeze card operations too, not
+// just transfers and requests.
+await test("maintenance mode blocks card writes", async () => {
+  await principal(alice);
+  const before = await call("public.aub_card_issue", ["GHS", "standard", "Maintenance"]);
+  await db.exec("RESET ROLE");
+  await principal(owner, "aal2");
+  await db.query("SELECT public.aub_save_settings(true,true,'audit window')");
+  await db.exec("RESET ROLE");
+  await principal(alice);
+  for (const [, fn, args] of [
+    ["issue", "public.aub_card_issue", ["GHS", "standard", "Blocked"]],
+    ["spend", "public.aub_card_spend", [before.id, "5", "AAUB MARKET", randomUUID()]],
+    ["pin", "public.aub_card_set_pin", [before.id, before.pin, "1111"]],
+    ["status", "public.aub_card_set_status", [before.id, "frozen"]],
+  ])
+    await rejected(`SELECT ${fn}(${args.map((_, i) => `$${i + 1}`).join(",")})`, args, /MAINTENANCE_ACTIVE/);
+  await db.exec("RESET ROLE");
+  await principal(owner, "aal2");
+  await db.query("SELECT public.aub_save_settings(true,false,'')");
+  await db.exec("RESET ROLE");
+  await principal(alice);
+  await closeCard(before.id);
+  await db.exec("RESET ROLE");
+});
+
+// F2: card secrets must come from a cryptographic source, not random().
+await test("card CVV and PIN are drawn from cryptographic entropy", async () => {
+  // crypto_random is an internal helper, correctly revoked from customers, so
+  // probe it as the definer role and assert the digits are neither degenerate
+  // nor skewed -- a broken source collapses onto a handful of values.
+  await db.exec("RESET ROLE");
+  const bytes = await call("aub_private.crypto_random", [7]);
+  assert.equal(bytes.length, 7, "crypto_random must return the requested length");
+  const digits = [];
+  for (let i = 0; i < 400; i++) {
+    const b = await call("aub_private.crypto_random", [7]);
+    for (let j = 0; j < 7; j++) digits.push(b[j] % 10);
+  }
+  const counts = new Map();
+  for (const d of digits) counts.set(d, (counts.get(d) || 0) + 1);
+  assert.equal(counts.size, 10, `every digit must appear, saw ${counts.size}`);
+  for (const [d, n] of counts)
+    assert.ok(
+      n > digits.length / 10 / 3 && n < (digits.length / 10) * 3,
+      `digit ${d} appeared ${n} times -- source looks skewed`,
+    );
+  // And the real thing: issued cards carry a 4-digit PIN and 3-digit CVV.
+  await principal(alice);
+  const card = await call("public.aub_card_issue", ["GHS", "standard", "Entropy"]);
+  assert.match(card.pin, /^[0-9]{4}$/, "PIN must be four digits");
+  const revealed = await call("public.aub_card_reveal", [card.id, card.pin]);
+  assert.match(revealed.cvv, /^[0-9]{3}$/, "CVV must be three digits");
+  await closeCard(card.id);
+  await db.exec("RESET ROLE");
+});
+
+// F6: a missing currency treasury must fail loudly, not as ACCOUNT_NOT_FOUND.
+await test("a card spend without a treasury account fails explicitly", async () => {
+  // Wrapped in a transaction so the deleted treasury row is restored on exit;
+  // nothing else in the fixture observes the gap.
+  await db.exec("BEGIN");
+  await principal(alice);
+  const card = await call("public.aub_card_issue", ["USD", "standard", "No treasury"]);
+  // Direct deletes are denied to customers by RLS, which is itself correct;
+  // take the definer role only for the row removal.
+  await db.exec("RESET ROLE");
+  await db.query(
+    "DELETE FROM public.aub_money_accounts WHERE kind='treasury' AND currency='USD'",
+  );
+  await principal(alice);
+  await rejected(
+    "SELECT public.aub_card_spend($1,$2,$3,$4)",
+    [card.id, "5", "AAUB MARKET", randomUUID()],
+    /TREASURY_UNAVAILABLE/,
+  );
+  await db.exec("ROLLBACK");
+  await db.exec("RESET ROLE");
+});
+
+// F1: the reveal lockout must not be bypassable by re-reading stale state.
+// A dedicated user keeps this clear of the per-day reveal rate limit that the
+// earlier tests consume.
+await test("the reveal lockout holds once engaged", async () => {
+  const locked = randomUUID();
+  await db.exec("RESET ROLE");
+  await db.query(
+    "INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data) VALUES($1,'card.locked@example.com',now(),$2)",
+    [locked, JSON.stringify({ full_name: "Locked", terms_accepted: true })],
+  );
+  await principal(owner, "aal2");
+  await db.query("SELECT public.aub_decide_customer($1,'approved','lockout test')", [locked]);
+  await db.exec("RESET ROLE");
+  await principal(locked);
+  const card = await call("public.aub_card_issue", ["GHS", "standard", "Lockout"]);
+  for (let i = 0; i < 5; i++) await call("public.aub_card_reveal", [card.id, "9999"]);
+  const r = await call("public.aub_card_reveal", [card.id, card.pin]);
+  assert.equal(r.error, "CARD_PIN_LOCKED", "the correct PIN must not bypass a lockout");
+  const attempts = (
+    await sql(
+      "SELECT count(*)::int AS n FROM public.aub_security_events WHERE user_id=$1 AND event='card.reveal_blocked'",
+      [locked],
+    )
+  )[0].n;
+  assert.ok(attempts >= 1, "a blocked attempt must be audited");
+  // The lock is time-based, not permanent: once its window passes the real PIN
+  // works again, which also proves the FOR UPDATE fix did not wedge the row.
+  await db.exec("RESET ROLE");
+  await db.query(
+    "UPDATE aub_private.card_secrets SET locked_until = now() - interval '1 minute' WHERE card_id=$1",
+    [card.id],
+  );
+  await principal(locked);
+  const after = await call("public.aub_card_reveal", [card.id, card.pin]);
+  assert.equal(after.ok, true, "the lock must lapse once its window passes");
+  await closeCard(card.id);
   await db.exec("RESET ROLE");
 });
 

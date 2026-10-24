@@ -103,6 +103,20 @@ BEGIN
   RETURN coalesce(result, false);
 END $$;
 
+-- Cryptographic entropy for card secrets. gen_random_bytes() is pgcrypto and
+-- may be absent, so fall back to gen_random_uuid(), which PostgreSQL 13+
+-- backs with a CSPRNG. Either way the caller never sees random().
+CREATE OR REPLACE FUNCTION aub_private.crypto_random(p_len int DEFAULT 7) RETURNS bytea LANGUAGE plpgsql VOLATILE SET search_path='' AS $$
+DECLARE schema_name text; result bytea;
+BEGIN
+  schema_name := aub_private.crypto_schema();
+  IF schema_name IS NOT NULL THEN
+    EXECUTE format('SELECT %I.gen_random_bytes(%L)', schema_name, p_len) INTO result;
+    IF result IS NOT NULL THEN RETURN result; END IF;
+  END IF;
+  RETURN decode(replace(gen_random_uuid()::text, '-', ''), 'hex');
+END $$;
+
 -- ── 3. Luhn + card numbering ─────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION aub_private.luhn_check_digit(p_base text) RETURNS text LANGUAGE plpgsql IMMUTABLE SET search_path='' AS $$
 DECLARE digits text := regexp_replace(p_base, '[^0-9]', '', 'g');
@@ -251,11 +265,12 @@ END $$;
 CREATE OR REPLACE FUNCTION public.aub_card_issue(p_currency text, p_type text DEFAULT 'standard', p_label text DEFAULT 'Virtual card') RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
   uid uuid; acct public.aub_money_accounts; live int;
-  base text; pan text; cvv text; pin text; expiry text; seq bigint;
+  base text; pan text; cvv text; pin text; expiry text; seq bigint; entropy bytea;
   card_id uuid; number text; label text;
 BEGIN
   uid := aub_private.require_customer();
   PERFORM aub_private.require_currency(p_currency);
+  PERFORM aub_private.check_writes();
   PERFORM aub_private.rate_limit('card_issue', 30);
   IF p_type NOT IN ('standard','travel','subscription','burner') THEN RAISE EXCEPTION 'CARD_TYPE_INVALID'; END IF;
 
@@ -273,8 +288,15 @@ BEGIN
   seq := nextval('aub_private.card_sequence');
   base := '408512' || lpad(seq::text, 12, '0');
   pan := base || aub_private.luhn_check_digit(base);
-  cvv := lpad((floor(random() * 1000))::int::text, 3, '0');
-  pin := lpad((floor(random() * 10000))::int::text, 4, '0');
+  -- random() is not a cryptographic PRNG. gen_random_bytes() is (pgcrypto);
+  -- gen_random_uuid() is CSPRNG-backed in PostgreSQL 13+. Prefer bytes, fall
+  -- back to uuid entropy, and reduce each byte mod 10 so the digits stay
+  -- close to uniform.
+  entropy := aub_private.crypto_random(7);
+  cvv := lpad(((get_byte(entropy,0)%10)*100 + (get_byte(entropy,1)%10)*10
+             + (get_byte(entropy,2)%10))::text, 3, '0');
+  pin := lpad(((get_byte(entropy,3)%10)*1000 + (get_byte(entropy,4)%10)*100
+             + (get_byte(entropy,5)%10)*10 + (get_byte(entropy,6)%10))::text, 4, '0');
   expiry := to_char(now() + interval '4 years', 'MM/YY');
 
   card_id := gen_random_uuid();
@@ -303,6 +325,7 @@ CREATE OR REPLACE FUNCTION public.aub_card_set_status(p_card uuid, p_status text
 DECLARE uid uuid; c public.aub_cards;
 BEGIN
   uid := aub_private.require_customer();
+  PERFORM aub_private.check_writes();
   PERFORM aub_private.rate_limit('card_status', 200);
   IF p_status NOT IN ('active','frozen','blocked','closed') THEN RAISE EXCEPTION 'CARD_STATUS_INVALID'; END IF;
   SELECT * INTO c FROM public.aub_cards WHERE id = p_card AND owner_id = uid FOR UPDATE;
@@ -326,6 +349,7 @@ CREATE OR REPLACE FUNCTION public.aub_card_set_controls(
 DECLARE uid uuid; c public.aub_cards; lock_text text;
 BEGIN
   uid := aub_private.require_customer();
+  PERFORM aub_private.check_writes();
   PERFORM aub_private.rate_limit('card_controls', 300);
   SELECT * INTO c FROM public.aub_cards WHERE id = p_card AND owner_id = uid FOR UPDATE;
   IF c.id IS NULL THEN RAISE EXCEPTION 'CARD_NOT_FOUND'; END IF;
@@ -358,6 +382,7 @@ CREATE OR REPLACE FUNCTION public.aub_card_set_pin(p_card uuid, p_current text, 
 DECLARE uid uuid; c public.aub_cards; s aub_private.card_secrets;
 BEGIN
   uid := aub_private.require_customer();
+  PERFORM aub_private.check_writes();
   PERFORM aub_private.rate_limit('card_pin', 20);
   SELECT * INTO c FROM public.aub_cards WHERE id = p_card AND owner_id = uid FOR UPDATE;
   IF c.id IS NULL THEN RAISE EXCEPTION 'CARD_NOT_FOUND'; END IF;
@@ -372,12 +397,20 @@ BEGIN
 END $$;
 
 -- A forgotten PIN must not brick a card, but it must not be resettable by
--- anyone who merely has a session either. The browser requires a fresh WebAuthn
--- biometric step-up before calling this, and every reset is audited.
+-- anyone who merely has a session either. This requires a server-verifiable
+-- aal2 assertion -- a browser-only biometric check is not authority, because
+-- anyone holding a stolen token could simply skip the browser. Every reset is
+-- audited.
 CREATE OR REPLACE FUNCTION public.aub_card_reset_pin(p_card uuid, p_new text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE uid uuid; c public.aub_cards; s aub_private.card_secrets;
 BEGIN
   uid := aub_private.require_customer();
+  -- Resetting a PIN throws away the only server-side secret protecting the
+  -- card, so it may not be gated by a browser-only check. aal2 comes from a
+  -- signed Supabase JWT claim, so the server can verify it; the in-browser
+  -- passkey step-up remains the convenient path to obtaining that claim.
+  PERFORM aub_private.require_step_up();
+  PERFORM aub_private.check_writes();
   PERFORM aub_private.rate_limit('card_pin', 20);
   SELECT * INTO c FROM public.aub_cards WHERE id = p_card AND owner_id = uid FOR UPDATE;
   IF c.id IS NULL THEN RAISE EXCEPTION 'CARD_NOT_FOUND'; END IF;
@@ -408,7 +441,10 @@ BEGIN
   PERFORM aub_private.rate_limit('card_reveal', 20);
   SELECT * INTO c FROM public.aub_cards WHERE id = p_card AND owner_id = uid;
   IF c.id IS NULL THEN RAISE EXCEPTION 'CARD_NOT_FOUND'; END IF;
-  SELECT * INTO s FROM aub_private.card_secrets WHERE card_id = c.id;
+  -- FOR UPDATE is load-bearing: without it two concurrent wrong-PIN calls both
+  -- read the same failed_attempts and locked_until, and the five-attempt
+  -- lockout can be raced straight past.
+  SELECT * INTO s FROM aub_private.card_secrets WHERE card_id = c.id FOR UPDATE;
   IF s.card_id IS NULL THEN RAISE EXCEPTION 'CARD_SECRETS_UNAVAILABLE'; END IF;
 
   IF s.locked_until IS NOT NULL AND s.locked_until > now() THEN
@@ -456,13 +492,22 @@ DECLARE
   descriptor text; reason text := ''; seq bigint;
 BEGIN
   uid := aub_private.require_customer();
+  PERFORM aub_private.check_writes();
   PERFORM aub_private.rate_limit('card_spend', 300);
   IF p_key IS NULL THEN RAISE EXCEPTION 'INVALID_TRANSFER'; END IF;
   SELECT * INTO c FROM public.aub_cards WHERE id = p_card AND owner_id = uid FOR UPDATE;
   IF c.id IS NULL THEN RAISE EXCEPTION 'CARD_NOT_FOUND'; END IF;
 
-  SELECT * INTO acct FROM public.aub_money_accounts WHERE id = c.account_id FOR UPDATE;
-  SELECT * INTO treasury FROM public.aub_money_accounts WHERE kind = 'treasury' AND currency = c.currency FOR UPDATE;
+  -- Lock both ledger rows in one id-ordered statement. money_post locks by id,
+  -- so taking them separately could invert that order and deadlock against a
+  -- concurrent transfer or withdrawal.
+  PERFORM id FROM public.aub_money_accounts
+   WHERE id IN (c.account_id, (SELECT id FROM public.aub_money_accounts
+                                WHERE kind='treasury' AND currency=c.currency))
+   ORDER BY id FOR UPDATE;
+  SELECT * INTO acct FROM public.aub_money_accounts WHERE id = c.account_id;
+  SELECT * INTO treasury FROM public.aub_money_accounts WHERE kind='treasury' AND currency = c.currency;
+  IF treasury.id IS NULL THEN RAISE EXCEPTION 'TREASURY_UNAVAILABLE'; END IF;
 
   descriptor := left(upper(regexp_replace(coalesce(p_merchant, 'AAUB MERCHANT'), '[^A-Za-z0-9 ]', '', 'g')), 60);
   IF length(trim(descriptor)) < 2 THEN descriptor := 'AAUB MERCHANT'; END IF;
@@ -514,6 +559,17 @@ BEGIN
     'card_status', (SELECT status FROM public.aub_cards WHERE id = c.id));
 END $$;
 
+-- Step-up authority the server can actually verify. auth.jwt() is the signed
+-- Supabase token, and its aal claim is only 'aal2' after a completed second
+-- factor -- exactly how the owner path already gates itself.
+CREATE OR REPLACE FUNCTION aub_private.require_step_up() RETURNS uuid LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+  IF coalesce(auth.jwt()->>'aal','') <> 'aal2' THEN
+    RAISE EXCEPTION 'STEP_UP_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  RETURN auth.uid();
+END $$;
+
 -- ── 10. Passkey RPCs ─────────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION public.aub_passkey_challenge() RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE uid uuid; challenge text;
@@ -538,6 +594,7 @@ CREATE OR REPLACE FUNCTION public.aub_passkey_register(
 DECLARE uid uuid; existing int; new_id uuid;
 BEGIN
   uid := aub_private.require_customer(true);
+  PERFORM aub_private.check_writes();
   PERFORM aub_private.rate_limit('passkey_register', 20);
   IF p_credential_id IS NULL OR length(p_credential_id) < 16 OR length(p_credential_id) > 512 THEN
     RAISE EXCEPTION 'PASSKEY_INVALID';
