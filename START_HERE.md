@@ -52,7 +52,7 @@ No project or paid resource has been created by the assistant on your behalf.
 
 ## 2. Apply the database setup
 
-In your Supabase project, open **SQL Editor → New query** and run **all three
+In your Supabase project, open **SQL Editor → New query** and run **all four
 migrations, in this order**. Each is additive and safe to re-run.
 
 | Order | File | Adds |
@@ -60,6 +60,7 @@ migrations, in this order**. Each is additive and safe to re-run.
 | 1 | `supabase/migrations/202610140001_aub_accounts.sql` | Accounts, auth, support, legacy unit ledger |
 | 2 | `supabase/migrations/202610140002_ghs_usd.sql` | Separate GHS / USD currency ledger |
 | 3 | `supabase/migrations/202610160001_aaub_cards_biometrics.sql` | **Virtual cards, encrypted card secrets, passkeys** |
+| 4 | `supabase/migrations/202610240001_aaub_engagement.sql` | **Notifications, travel notices, saved recipients, standing orders, spending reports, statements** |
 
 Use a new project or review each migration before applying it to an existing
 one. They create only `aub_` account tables/functions and the private
@@ -69,13 +70,20 @@ stays closed by default.
 The migrations add database access policies, role-checked functions, balanced
 ledger posting, anti-overdraft checks, retry protection, customer approval,
 credit requests, private support messages, AES-encrypted card secrets, PIN
-lockout and passkey storage. Direct customer writes to balances, roles, card
-secrets or audit records are never granted.
+lockout, passkey storage, customer notifications, travel notices, saved
+recipients, standing orders, spending reports and statements. Direct customer
+writes to balances, roles, card secrets, notifications or audit records are
+never granted — every mutation goes through a role-checked function that also
+honours the maintenance gate.
 
-> **If you have already applied migrations 1 and 2**, run only
-> `202610160001_aaub_cards_biometrics.sql`. Until it is applied, the app shows an
-> upgrade notice on the Cards page and every other feature keeps working.
-> `aub_health` reports `schema_version`, `cards_ready` and `biometrics_ready`.
+> **If you have already applied migrations 1 and 2**, run 3 and then 4. Until
+> they are applied, the app shows an upgrade notice on the Cards page and every
+> other feature keeps working. `aub_health` reports `schema_version` plus a
+> `*_ready` flag per capability — `cards_ready`, `biometrics_ready`,
+> `notifications_ready`, `recipients_ready`, `standing_orders_ready`,
+> `travel_ready`, `spending_reports_ready`, `statements_ready` — and the UI gates
+> each feature on its own flag, so a deployment never advertises something the
+> database cannot honour.
 
 ## 3. Send only the public connection settings
 

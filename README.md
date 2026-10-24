@@ -19,8 +19,14 @@ virtual cards, and passkey biometric security.
 | Separate GHS & USD accounts | `/dashboard` | Never combined, never converted |
 | Internal transfers | `/dashboard/transfer` | Same-currency only, double-entry |
 | Deposits / advances / withdrawals | `/dashboard/requests` | Holds reserve funds immediately |
-| **Virtual cards** | `/dashboard/cards` | 4 types, freeze/block/close, limits, merchant lock |
+| **Virtual cards** | `/dashboard/cards` | 4 types, freeze/block/close, limits, merchant lock, travel notices |
 | **Passkey biometrics** | `/dashboard/security` | WebAuthn step-up for sensitive actions |
+| **Authenticator app** | `/dashboard/security` | TOTP second factor; the server-verifiable path to `aal2` |
+| **Notifications** | `/dashboard/insights` | Per-customer alerts for money, cards, security and low balance |
+| **Spending reports** | `/dashboard/insights` | By merchant category and by month |
+| **Statements** | `/dashboard/insights` | Any period up to two years; CSV download |
+| **Saved recipients** | `/dashboard/payments` | Address book, resolved live on every send |
+| **Standing orders** | `/dashboard/payments` | Scheduled transfers, settled on sign-in |
 | Security log | `/dashboard/security` | Append-only; every reveal and decline recorded |
 | Owner console | `/admin` | Requires authenticator code (aal2) |
 | Robot assistant | `/assistant` | Grounded, no account access, no money tools |
@@ -32,16 +38,32 @@ virtual cards, and passkey biometric security.
 | 1 | Legacy unit wallets, auth, support | `202610140001_aub_accounts.sql` |
 | 2 | GHS/USD currency ledger | `202610140002_ghs_usd.sql` |
 | 3 | **Virtual cards, encrypted secrets, passkeys** | `202610160001_aaub_cards_biometrics.sql` |
+| 4 | **Notifications, travel, recipients, standing orders, reports, statements** | `202610240001_aaub_engagement.sql` |
 
-`aub_health` reports the live `schema_version` plus `cards_ready` and
-`biometrics_ready`. The UI gates each feature on those flags, so a deployment
+`aub_health` reports the live `schema_version` plus `cards_ready`,
+`biometrics_ready`, `notifications_ready`, `recipients_ready`,
+`standing_orders_ready`, `travel_ready`, `spending_reports_ready` and
+`statements_ready`. The UI gates each feature on those flags, so a deployment
 never advertises a capability the database cannot honour.
 
-### Applying the v3 upgrade
+### Applying the upgrades
 
-Run `supabase/migrations/202610160001_aaub_cards_biometrics.sql` once in the
-Supabase SQL Editor. It is **additive and idempotent** — safe to re-run, converts
-nothing, and renumbers nothing.
+Run these once each in the Supabase SQL Editor, in order:
+
+1. `supabase/migrations/202610160001_aaub_cards_biometrics.sql`
+2. `supabase/migrations/202610240001_aaub_engagement.sql`
+
+Both are **additive and idempotent** — safe to re-run, they convert nothing and
+renumber nothing. Until they run, the live schema stays at v2 and the card,
+biometric and engagement features stay gated off.
+
+### How scheduled money moves
+
+A static site has no background worker, so standing orders are settled lazily:
+`aub_currency_customer_snapshot()` calls `aub_private.standing_orders_settle()`,
+which runs every due order inside the caller's transaction. It is idempotent
+because `next_run` advances past today, and it is skipped entirely while
+maintenance is on, so an operator freeze genuinely stops money moving.
 
 ---
 
