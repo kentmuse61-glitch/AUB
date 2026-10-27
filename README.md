@@ -123,7 +123,8 @@ security event.
 ```bash
 npm ci
 npm run lint          # oxlint — 0 warnings, 0 errors
-npm test              # 59 checks: ledger, currencies, branding, cards, Luhn
+npm test              # 131 checks: ledger, currencies, branding, cards,
+                      # engagement, external reference data, Luhn
 npm run build
 npm run preview       # then, in another shell:
 npm run smoke -- http://localhost:4173 --connected
@@ -136,8 +137,48 @@ legacy preservation, card issuance, PIN lockout, spend declines, passkey
 lifecycles and snapshot contents — plus a SQL-vs-browser Luhn cross-check so a
 server-issued PAN is never rejected by the client.
 
+`scripts/test-external.mjs` covers the public reference-data layer with recorded
+responses, so a provider changing its shape fails here rather than in front of a
+customer. It also pins the resilience contract: a provider that is down, slow,
+returns 404, returns JSONP, returns malformed JSON or answers with a
+non-finite number must yield `null` — never an exception, and never `0.00`.
+
 Tests use isolated Auth/JWT fixtures. **No release test creates an account,
 sends email, or uses a live verification token.**
+
+## External reference data
+
+AAUB has no server tier, so a few public, keyless services are called directly
+from the browser. They are all listed in `src/portal/lib/external.js` and shown
+to the customer on the Security page, with what each one is sent:
+
+| Source | Used for |
+| --- | --- |
+| Exchangerate.dev | Indicative GHS/USD rate (the reference floor in `currency.js` is the fallback) |
+| GeoJS | Approximate location of the current session |
+| ipwho.is | Network owner and timezone of the current session |
+| HackMyIP | VPN / proxy / datacenter risk for the current session |
+| Nager.Date | Public holidays, to pick the next settlement day |
+| Nominatim | Resolves a travel destination to a city and country |
+| Open-Meteo | Current weather at a travel destination |
+| Graph Countries | Capital, currency and language of a destination |
+| MathJS | Evaluates arithmetic typed into the amount helper |
+| Waldrand Avatar | Deterministic avatar from a hashed user id |
+
+Three rules are load-bearing, and a change that breaks any of them is a defect:
+
+1. **Nothing here is authoritative.** Balances, holds, ledger entries and card
+   settlements come only from PostgreSQL. External values are labelled
+   indicative and never written to the ledger.
+2. **The bank must never break.** Every call has a timeout, is cached, and
+   returns `null` on failure. A dead third party removes one hint from one
+   panel; it cannot block a payment, a card issue or a transfer.
+3. **No customer data leaves.** Requests carry only what the customer typed or
+   what the browser already knows about itself. No account number, name,
+   balance, PAN or token is ever sent, and the avatar seed is hashed first.
+
+Adding a source means one registry entry and one wrapper; no other file may call
+`fetch()` directly.
 
 ## Configuration
 

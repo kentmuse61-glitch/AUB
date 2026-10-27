@@ -6,6 +6,8 @@ import { rpc } from "../lib/supabase.js";
 import { money, CURRENCIES } from "../lib/currency.js";
 import { date } from "../lib/config.js";
 import { panel } from "../components/Common.jsx";
+import AmountHelper from "../components/AmountHelper.jsx";
+import { avatarUrl } from "../lib/external.js";
 import CurrencySelect from "../components/CurrencySelect.jsx";
 import CurrencyLedgerNotice from "../components/CurrencyLedgerNotice.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
@@ -297,6 +299,11 @@ function Transfer({ snapshot, wallet, currency }) {
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           disabled={!allowed}
+        />
+        <AmountHelper
+          currency={currency}
+          disabled={!allowed}
+          onUse={(value) => setAmount(String(value))}
         />
         <Input
           label="Note (optional)"
@@ -609,7 +616,26 @@ function Profile({ profile }) {
     [phone, setPhone] = useState(profile.phone || "");
   return (
     <section className={`${panel} max-w-2xl`}>
-      <h2 className="text-base font-semibold">Your minimum account details</h2>
+      <div className="flex items-center gap-4">
+        {/* A deterministic face for this account. The seed is a one-way hash of
+            the user id, so the provider is handed something stable but not
+            something it can trace back to an account. */}
+        <img
+          src={avatarUrl(profile.id)}
+          alt=""
+          width={56}
+          height={56}
+          loading="lazy"
+          decoding="async"
+          className="h-14 w-14 shrink-0 rounded-2xl border border-border bg-secondary object-cover"
+        />
+        <div>
+          <h2 className="text-base font-semibold">Your minimum account details</h2>
+          <p className="mt-1 text-2xs text-muted-foreground">
+            {profile.email}
+          </p>
+        </div>
+      </div>
       <p className="mt-2 text-xs text-muted-foreground">
         Email, account permissions and balances are not editable here. Do not
         submit identity-document or card information.

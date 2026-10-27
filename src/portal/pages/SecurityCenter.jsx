@@ -4,6 +4,8 @@ import {
   KeyRound,
   Laptop,
   Lock,
+  MapPin,
+  Network,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -20,6 +22,8 @@ import {
   registerPasskey,
 } from "../lib/biometrics.js";
 import { useHaptics } from "../../hooks/useHaptics.js";
+import { useSessionContext } from "../../hooks/useExternal.js";
+import { SOURCES } from "../lib/external.js";
 import AuthenticatorCard from "../components/AuthenticatorCard.jsx";
 
 export default function SecurityCenter({ snapshot }) {
@@ -245,7 +249,139 @@ export default function SecurityCenter({ snapshot }) {
           </div>
         </div>
       </section>
+
+      <SessionCard />
+      <DataSourcesCard />
     </div>
+  );
+}
+
+/* ── This session ───────────────────────────────────────────────────────────
+   Where the browser says it is calling from. Every value comes from a public
+   keyless source and describes the NETWORK the session arrived on — never the
+   identity behind it. It is advisory context for the customer, not an access
+   control: nothing in the ledger or in an RPC reads it, so a customer behind a
+   VPN is not treated differently.                                        */
+function SessionCard() {
+  const { location, network, risk, ready } = useSessionContext();
+  const tone = risk?.isVpn || risk?.isProxy || risk?.isDatacenter ? "warning" : "success";
+
+  return (
+    <section className={panel}>
+      <div className="flex items-start gap-3">
+        <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-gold-600" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base font-semibold">This session</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Shown so you can recognise a sign-in you did not make. It describes
+            the network your browser reached us from, not who you are, and it
+            never affects what you are allowed to do.
+          </p>
+
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">
+            <Stat
+              icon={<MapPin className="h-3 w-3" />}
+              label="Approximate location"
+              value={
+                ready
+                  ? [location?.city, location?.country].filter(Boolean).join(", ") ||
+                    "Not resolvable"
+                  : "Checking…"
+              }
+            />
+            <Stat
+              icon={<Network className="h-3 w-3" />}
+              label="Network"
+              value={
+                ready
+                  ? network?.isp || network?.domain || "Not resolvable"
+                  : "Checking…"
+              }
+            />
+            <Stat
+              icon={<ShieldCheck className="h-3 w-3" />}
+              label="Privacy signals"
+              value={
+                ready ? (
+                  <span className={tone === "warning" ? "text-warning" : undefined}>
+                    {risk ? `${risk.grade || "—"} · risk ${risk.riskScore}/100` : "Not resolvable"}
+                  </span>
+                ) : (
+                  "Checking…"
+                )
+              }
+            />
+          </div>
+
+          {risk && (risk.isVpn || risk.isProxy || risk.isDatacenter) ? (
+            <p className="mt-3 rounded-xl border border-warning/30 bg-warning/8 px-3 py-2 text-xs leading-relaxed">
+              This connection looks like{" "}
+              {[
+                risk.isVpn ? "a VPN" : null,
+                risk.isProxy ? "a proxy" : null,
+                risk.isDatacenter ? "a datacenter" : null,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              . That is allowed, but if you are on an ordinary home or mobile
+              connection it is worth checking your own network before signing in.
+            </p>
+          ) : null}
+
+          <p className="mt-3 text-2xs text-muted-foreground">
+            {ready
+              ? "Sources: GeoJS, ipwho.is and HackMyIP. Each is optional — if one is unreachable its row simply says so."
+              : "Contacting three public reference sources…"}
+            {location?.timezone || network?.timezone
+              ? ` Local timezone reported: ${location?.timezone || network?.timezone}.`
+              : ""}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Data sources ─────────────────────────────────────────────────────────
+   The honest counterpart to using third parties at all: a plain list of who is
+   contacted, why, and what leaves the browser. If a source is ever added to
+   external.js without an entry here, that is a bug — the registry and this
+   panel must agree.                                                    */
+function DataSourcesCard() {
+  const entries = Object.entries(SOURCES);
+  return (
+    <section className={panel}>
+      <div className="flex items-start gap-3">
+        <Network className="mt-0.5 h-5 w-5 shrink-0 text-gold-600" />
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold">Reference data AAUB fetches</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            AAUB has no server of its own for these, so a few public, keyless
+            services are called directly from your browser. None of them can
+            change your balance: every figure below is decorative, and the
+            ledger is the only authority on your money.
+          </p>
+          <ul className="mt-4 space-y-2">
+            {entries.map(([id, s]) => (
+              <li
+                key={id}
+                className="rounded-xl border border-border px-3 py-2 text-xs leading-relaxed"
+              >
+                <span className="font-semibold text-foreground">{s.name}</span>
+                <span className="text-muted-foreground"> — {s.purpose}.</span>
+                <span className="mt-0.5 block text-2xs text-muted-foreground">
+                  Sends: {s.sends}.
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-2xs text-muted-foreground">
+            No account number, name, balance, card number, password or sign-in
+            token is ever sent to any of them.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 

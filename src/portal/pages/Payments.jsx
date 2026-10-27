@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CalendarClock,
   CircleSlash,
@@ -16,6 +16,7 @@ import { useHaptics } from "../../hooks/useHaptics.js";
 import { money, CURRENCIES } from "../lib/currency.js";
 import { date } from "../lib/config.js";
 import { friendlyError, rpc } from "../lib/supabase.js";
+import { nextSettlementDay } from "../lib/external.js";
 
 // Fixed at module load: a standing order's earliest first payment is "today",
 // and reading the clock during render would make the component impure.
@@ -32,6 +33,40 @@ const CADENCES = [
    server still resolves the account number and still enforces every limit, so
    a stale address-book entry can never move money to the wrong place -- it
    simply fails to resolve. */
+/* Advisory: the first real settlement day for a chosen date.
+   Standing orders run when the customer next opens their account, so the date
+   they pick is a request, not a guarantee. Weekends and Ghanaian public
+   holidays are not settlement days, and saying so up front is the difference
+   between "why did my rent not go out on Sunday" and a plan. The hint is
+   optional — with no holiday source reachable it simply says nothing.      */
+function SettlementHint({ date: chosen }) {
+  const [state, setState] = useState({ for: null, settles: null });
+
+  useEffect(() => {
+    let alive = true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(chosen || "")) return undefined;
+    nextSettlementDay(chosen, "GH").then((next) => {
+      if (alive) setState({ for: chosen, settles: next === chosen ? null : next });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [chosen]);
+
+  // Tagged comparison keeps a stale hint from a previous date off the screen
+  // without clearing state from inside the effect.
+  const settles = state.for === chosen ? state.settles : null;
+  if (!settles) return null;
+  return (
+    <p className="sm:col-span-2 text-2xs leading-relaxed text-muted-foreground">
+      <span className="font-semibold text-foreground">{chosen}</span> is a weekend
+      or a Ghanaian public holiday, so this order would first settle on{" "}
+      <span className="font-semibold text-foreground">{settles}</span>. Pick
+      whichever date you prefer — the date you choose is used as given.
+    </p>
+  );
+}
+
 export default function Payments({ snapshot, currency, onRefresh }) {
   const haptic = useHaptics();
   const [busy, setBusy] = useState(false);
@@ -334,6 +369,7 @@ export default function Payments({ snapshot, currency, onRefresh }) {
             placeholder="Monthly rent"
             containerClassName="sm:col-span-2"
           />
+          <SettlementHint date={orderDate} />
           <div className="sm:col-span-2">
             <Button type="submit" disabled={busy || !orderAmount || Number(orderAmount) <= 0}>
               <Plus className="h-4 w-4" aria-hidden="true" />

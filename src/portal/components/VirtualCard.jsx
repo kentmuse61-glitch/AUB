@@ -8,7 +8,7 @@ import {
   cardBrand,
   statusLabel,
 } from "../lib/cards.js";
-import { currencyMeta } from "../lib/cards.js";
+import { currencyMeta, cardTypeLabel } from "../lib/cards.js";
 
 /**
  * AAUB virtual card.
@@ -21,7 +21,9 @@ import { currencyMeta } from "../lib/cards.js";
 export default function VirtualCard({
   card,
   pan,
+  cvv,
   revealed = false,
+  holder,
   onReveal,
   onHide,
   className,
@@ -121,7 +123,7 @@ export default function VirtualCard({
               CVV
             </p>
             <p className="num mt-1 text-xs font-semibold">
-              {revealed && pan ? "•••" : "•••"}
+              {revealed && cvv ? cvv : "•••"}
             </p>
           </div>
           <div>
@@ -129,7 +131,7 @@ export default function VirtualCard({
               Card holder
             </p>
             <p className="mt-1 max-w-[120px] truncate text-xs font-semibold">
-              AAUB CUSTOMER
+              {holder || "AAUB CUSTOMER"}
             </p>
           </div>
         </div>
@@ -168,7 +170,8 @@ export default function VirtualCard({
           {statusLabel(card?.status)}
         </span>
         <span className="text-[10px] text-white/50">
-          {card?.label} · expires {expiryLabel(card?.expiry)}
+          {cardTypeLabel(card?.card_type)} · {card?.label} · expires{" "}
+          {expiryLabel(card?.expiry)}
         </span>
         {card?.merchant_lock ? (
           <span className="ml-auto flex items-center gap-1 text-[10px] text-white/50">
@@ -212,8 +215,12 @@ export function CardRow({ card, spendTotal, onSelect, selected }) {
           {card?.label}
         </span>
         <span className="num mt-0.5 block text-2xs text-muted-foreground">
-          •••• {card?.last4} · {currency.code} ·{" "}
+          •••• {card?.last4} · {currency.code} · exp{" "}
+          {expiryLabel(card?.expiry)} ·{" "}
           {spendTotal ? `spent ${currency.symbol}${spendTotal}` : "unused"}
+        </span>
+        <span className="mt-1 block text-2xs text-muted-foreground">
+          {cardTypeLabel(card?.card_type)}
         </span>
       </span>
       <span

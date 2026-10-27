@@ -180,6 +180,8 @@ The automated guidance runs **on the website**. Replies inside the WhatsApp Busi
 npm ci
 npm run lint
 npm test                 # PostgreSQL permission/ledger tests, isolated from real customer data
+                         # plus the external reference-data suite (recorded responses,
+                         # resilience and privacy contracts)
 npm run build
 npm run preview
 npm run smoke             # public homepage + closed-registration/security gates

@@ -102,6 +102,15 @@ export const CARD_TYPES = Object.freeze([
     detail: "Closes automatically after one settlement",
   },
 ]);
+/* The four card types aub_card_issue accepts. Each one changes real server
+   behaviour, so the label must say what the type actually does rather than
+   decorate it: a subscription card is pinned to one merchant and a burner
+   closes itself after its first settlement. */
+export function cardTypeLabel(type) {
+  const found = CARD_TYPES.find((t) => t.id === type);
+  return found ? found.label : "Virtual card";
+}
+
 export const CARD_STATUS_TONES = Object.freeze({
   active: "success",
   frozen: "warning",

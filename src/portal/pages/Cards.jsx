@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   CreditCard,
@@ -14,7 +14,7 @@ import {
 import { useAction, useCapabilities, useSnapshot } from "../lib/usePortal.js";
 import { rpc, friendlyError } from "../lib/supabase.js";
 import { money, CURRENCIES, indicativeRate } from "../lib/currency.js";
-import { date } from "../lib/config.js";
+import { date, FX_UPDATED } from "../lib/config.js";
 import { panel } from "../components/Common.jsx";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Input } from "../../components/ui/Input.jsx";
@@ -36,6 +36,8 @@ import {
   clearStepUp,
 } from "../lib/biometrics.js";
 import { useHaptics } from "../../hooks/useHaptics.js";
+import { useLiveRate } from "../../hooks/useExternal.js";
+import { placeLookup, weather, countryInfo, fxDivergence } from "../lib/external.js";
 
 export default function Cards({ snapshot }) {
   const capabilities = useCapabilities();
@@ -64,7 +66,18 @@ export default function Cards({ snapshot }) {
     [spends.length, spends.map((s) => s.id).join(), selected?.id],
   );
   const other = CURRENCIES.find((c) => c.code !== currency);
+  // The static FX_RATES floor is what the app has always shown. A live rate
+  // only replaces the number on screen while it is fresh; when no source
+  // answers, `rate` falls straight back to the floor and nothing changes.
+  const liveRate = useLiveRate(currency, other?.code);
+  // Our own reference floor is the number this page has always shown. If a live
+  // rate has drifted a long way from it, the floor is the stale one and saying
+  // so is more useful than quietly replacing it.
+  const drift = liveRate && rate ? fxDivergence(liveRate.rate, rate) : null;
   const rate = indicativeRate(currency, other?.code);
+  // The card face prints the holder's name, which the server stores in the
+  // profile. A blank name falls back to the issuer line in VirtualCard.
+  const holder = (snapshot?.profile?.full_name || "").trim();
 
   if (!capabilities?.cardsReady)
     return (
@@ -133,17 +146,51 @@ export default function Cards({ snapshot }) {
 
       {/* Indicative FX — explicitly informational, never applied to a balance. */}
       {other && rate ? (
-        <p className="rounded-xl border border-border bg-card px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-          Your {currency} account holds{" "}
-          <strong className="text-foreground">
-            {money(wallet?.available, currency)}
-          </strong>
-          . For comparison only, that is about{" "}
-          <strong className="text-foreground">
-            {other.code} {(Number(wallet?.available || 0) * rate).toFixed(2)}
-          </strong>{" "}
-          at an indicative rate. Balances are never converted or combined.
-        </p>
+        <div className="rounded-xl border border-border bg-card px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p>
+            Your {currency} account holds{" "}
+            <strong className="text-foreground">
+              {money(wallet?.available, currency)}
+            </strong>
+            . For comparison only, that is about{" "}
+            <strong className="text-foreground">
+              {other.code}{" "}
+              {(Number(wallet?.available || 0) * (liveRate ? liveRate.rate : rate)).toFixed(2)}
+            </strong>{" "}
+            at an indicative rate. Balances are never converted or combined.
+          </p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="num">
+              1 {currency} = {(liveRate ? liveRate.rate : rate).toFixed(6)} {other.code}
+            </span>
+            {liveRate ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>
+                  live from {liveRate.source}
+                  {liveRate.at ? `, ${liveRate.at.slice(0, 10)}` : ""}
+                </span>
+                {liveRate.stale ? (
+                  <span className="text-warning">(provider flags this rate as stale)</span>
+                ) : null}
+                {drift !== null && drift > 0.15 ? (
+                  <span className="text-warning">
+                    (our reference rate of {rate.toFixed(4)} looks out of date —
+                    the live figure is {(drift * 100).toFixed(0)}% away)
+                  </span>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <span aria-hidden>·</span>
+                <span>
+                  reference rate{FX_UPDATED ? ` as of ${FX_UPDATED}` : ""}, no live
+                  source reachable
+                </span>
+              </>
+            )}
+          </p>
+        </div>
       ) : null}
 
       {issuing ? (
@@ -184,10 +231,10 @@ export default function Cards({ snapshot }) {
         <div className="space-y-4">
           {selected ? (
             <>
-              <VirtualCard card={selected} />
+              <VirtualCard card={selected} holder={holder} />
               <CardControls card={selected} />
               <CardSpend card={selected} />
-              <CardSecrets card={selected} capabilities={capabilities} />
+              <CardSecrets card={selected} capabilities={capabilities} holder={holder} />
             </>
           ) : (
             <div className={panel}>
@@ -303,6 +350,7 @@ function IssueCard({ currency, onDone, onCancel }) {
   const haptic = useHaptics();
   const [type, setType] = useState("standard");
   const [label, setLabel] = useState("");
+  const [merchant, setMerchant] = useState("");
   const meta = CARD_TYPES.find((t) => t.id === type);
 
   return (
@@ -317,6 +365,22 @@ function IssueCard({ currency, onDone, onCancel }) {
         );
         if (r.ok) {
           haptic("success");
+          // A subscription card is sold as "locked to one merchant", but
+          // aub_card_issue does not know which merchant — the lock is a
+          // control, so apply it straight away through the controls RPC. A
+          // failure here must not lose the card: the customer can still set
+          // the lock by hand from Card controls.
+          const lock = merchant.trim();
+          if (type === "subscription" && lock) {
+            try {
+              await rpc("aub_card_set_controls", {
+                p_card: r.data.id,
+                p_merchant_lock: lock,
+              });
+            } catch {
+              /* lock is optional; the card itself is already issued */
+            }
+          }
           onDone(r.data.pin);
         } else haptic("error");
       }}
@@ -355,6 +419,29 @@ function IssueCard({ currency, onDone, onCancel }) {
           maxLength={60}
         />
       </div>
+
+      {type === "subscription" ? (
+        <div className="mt-4">
+          <Input
+            label="Merchant to lock to"
+            value={merchant}
+            onChange={(e) => setMerchant(e.target.value)}
+            placeholder="e.g. NETFLIX"
+            maxLength={60}
+          />
+          <p className="mt-2 text-2xs text-muted-foreground">
+            This card will decline anywhere except that merchant. Leave it blank
+            and you can add the lock later under Card controls.
+          </p>
+        </div>
+      ) : null}
+
+      {type === "travel" ? (
+        <p className="mt-4 text-2xs text-muted-foreground">
+          After issuing, add a travel notice from the card so a merchant lock or
+          an unfamiliar location does not decline it abroad.
+        </p>
+      ) : null}
       <div className="mt-4 flex gap-2">
         <Button type="submit" loading={busy}>
           Issue card
@@ -541,6 +628,86 @@ function CardControls({ card }) {
   );
 }
 
+/* Destination context for a declared travel notice.
+   Purely informative: it turns the place the customer typed into the facts
+   they actually want while away — which country and city it resolved to, what
+   the local currency is, and what the weather is doing. All three lookups are
+   optional and the notice itself is stored server-side, so this renders
+   nothing at all when no source answers.                                   */
+function DestinationBrief({ destination }) {
+  // The brief is tagged with the destination it belongs to and compared during
+  // render, so switching destinations never needs a setState inside the effect.
+  const [state, setState] = useState({ for: null, brief: null });
+
+  useEffect(() => {
+    let alive = true;
+    const place = String(destination || "").trim();
+    if (place.length < 2) return undefined;
+    placeLookup(place).then(async (found) => {
+      if (!alive || !found) return;
+      const [sky, info] = await Promise.all([
+        found.latitude && found.longitude
+          ? weather(found.latitude, found.longitude)
+          : null,
+        found.countryCode ? countryInfo(found.countryCode) : null,
+      ]);
+      if (alive) setState({ for: place, brief: { place: found, sky, info } });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [destination]);
+
+  const place = String(destination || "").trim();
+  if (place.length < 2 || state.for !== place) return null;
+  const { place: resolved, sky, info } = state.brief;
+
+  return (
+    <dl className="mt-3 grid gap-2 sm:grid-cols-3">
+      <div className="rounded-xl border border-border px-3 py-2">
+        <dt className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Resolved to
+        </dt>
+        <dd className="mt-1 text-xs font-semibold">
+          {info?.emoji ? `${info.emoji} ` : ""}
+          {resolved.country || resolved.name}
+          {resolved.country && resolved.name && resolved.country !== resolved.name
+            ? ` · ${resolved.name}`
+            : ""}
+        </dd>
+      </div>
+      <div className="rounded-xl border border-border px-3 py-2">
+        <dt className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Local currency
+        </dt>
+        <dd className="mt-1 text-xs font-semibold">
+          {info?.currency || "—"}
+          {info?.languages?.length ? (
+            <span className="ml-1 font-normal text-muted-foreground">
+              · {info.languages.slice(0, 2).join(", ")}
+            </span>
+          ) : null}
+        </dd>
+      </div>
+      <div className="rounded-xl border border-border px-3 py-2">
+        <dt className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+          There now
+        </dt>
+        <dd className="mt-1 text-xs font-semibold">
+          {sky && Number.isFinite(sky.temperature)
+            ? `${sky.temperature.toFixed(0)}°C`
+            : "—"}
+          {sky && Number.isFinite(sky.windSpeed) ? (
+            <span className="ml-1 font-normal text-muted-foreground">
+              · wind {sky.windSpeed.toFixed(0)} km/h
+            </span>
+          ) : null}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 /* ── Travel notice ─────────────────────────────────────────────────────── */
 /* A declared window during which this card is expected to be used away from
    home. Its one real effect is to lift the merchant lock for that window: a
@@ -613,6 +780,8 @@ function TravelNotice({ card }) {
         </h4>
         {live ? <Badge tone="success">Active now</Badge> : null}
       </div>
+
+      {live ? <DestinationBrief destination={live.destination} /> : null}
 
       {live ? (
         <div className="mt-3 rounded-xl border border-emerald-300/50 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
@@ -777,7 +946,7 @@ function CardSpend({ card, capabilities }) {
 }
 
 /* ── Secrets: PIN + biometric reveal ───────────────────────────────────── */
-function CardSecrets({ card, capabilities }) {
+function CardSecrets({ card, capabilities, holder }) {
   const { execute, busy } = useAction();
   const haptic = useHaptics();
   const [pin, setPin] = useState("");
@@ -785,6 +954,10 @@ function CardSecrets({ card, capabilities }) {
   const [mode, setMode] = useState("reveal"); // reveal | change | reset
   const [stepUp, setStepUp] = useState(false);
   const [pan, setPan] = useState(null);
+  // aub_card_reveal returns the CVV alongside the PAN. It used to be dropped
+  // on the floor here, which left a generated card with no visible CVV — the
+  // number a merchant asks for first.
+  const [cvv, setCvv] = useState(null);
   const [error, setError] = useState("");
   // "required" once the server refuses a PIN reset without an aal2 assertion.
   const [pinStepUp, setPinStepUp] = useState("");
@@ -806,6 +979,7 @@ function CardSecrets({ card, capabilities }) {
         return;
       }
       setPan(data.pan);
+      setCvv(data.cvv);
       haptic("success");
     } catch (e) {
       setError(friendlyError(e));
@@ -840,6 +1014,7 @@ function CardSecrets({ card, capabilities }) {
               onClick={() => {
                 setMode(id);
                 setPan(null);
+                setCvv(null);
                 setError("");
                 setStepUp(false);
               }}
@@ -857,7 +1032,7 @@ function CardSecrets({ card, capabilities }) {
 
       {pan ? (
         <div className="mt-4">
-          <VirtualCard card={card} pan={pan} revealed />
+          <VirtualCard card={card} pan={pan} cvv={cvv} revealed holder={holder} />
           <p className="mt-3 text-2xs text-muted-foreground">
             Shown once and cleared when you leave this page. Every reveal is
             written to your security log.
@@ -866,7 +1041,10 @@ function CardSecrets({ card, capabilities }) {
             className="mt-3"
             size="sm"
             variant="outline"
-            onClick={() => setPan(null)}
+            onClick={() => {
+              setPan(null);
+              setCvv(null);
+            }}
           >
             Hide again
           </Button>

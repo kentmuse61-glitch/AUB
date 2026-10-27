@@ -614,5 +614,110 @@ await test("the reveal lockout holds once engaged", async () => {
   await db.exec("RESET ROLE");
 });
 
+/* ── Regression: the CVV aub_card_reveal returns must reach the screen ─────
+   aub_card_reveal has always returned the CVV. For a while the client dropped
+   it: CardSecrets called setPan(data.pan) and nothing else, and VirtualCard
+   rendered the same mask in both branches of its ternary, so a freshly issued
+   card could never show the three digits a merchant asks for first. The server
+   test above proves the value exists; these prove the wiring carries it.   */
+await test("the revealed CVV is carried from the server into the card face", async () => {
+  const cards = fs.readFileSync(
+    new URL("../src/portal/pages/Cards.jsx", import.meta.url),
+    "utf8",
+  );
+  const face = fs.readFileSync(
+    new URL("../src/portal/components/VirtualCard.jsx", import.meta.url),
+    "utf8",
+  );
+  // 1. the reveal response is read for cvv, not just pan
+  assert.match(cards, /setCvv\(data\.cvv\)/, "CardSecrets must capture data.cvv");
+  // 2. ...and passed to the component that prints it
+  assert.match(cards, /<VirtualCard[^>]*cvv=\{cvv\}/, "the CVV must reach VirtualCard");
+  // 3. the mask must not be printed in both branches of the ternary
+  const mask = '"\u2022\u2022\u2022"';
+  const maskBoth = new RegExp(
+    "\\{revealed\\s*&&\\s*pan\\s*\\?\\s*" + mask + "\\s*:\\s*" + mask + "\\}",
+  );
+  assert.ok(!maskBoth.test(face), "the CVV mask must not appear in both branches");
+  // 4. the revealed branch prints the real value
+  assert.match(face, new RegExp("\\{revealed\\s*&&\\s*cvv\\s*\\?\\s*cvv\\s*:"));
+  // 5. clearing the PAN must also clear the CVV
+  assert.match(cards, /setPan\(null\);\s*\n\s*setCvv\(null\);/);
+});
+
+await test("the card face prints the holder, not a hardcoded issuer line", async () => {
+  const face = fs.readFileSync(
+    new URL("../src/portal/components/VirtualCard.jsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(face, /\{holder\s*\|\|\s*"AAUB CUSTOMER"\}/);
+  assert.ok(
+    !/>\s*AAUB CUSTOMER\s*</.test(face),
+    "the holder must come from a prop, never a literal",
+  );
+  const cards = fs.readFileSync(
+    new URL("../src/portal/pages/Cards.jsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(cards, /const holder = \(snapshot\?\.profile\?\.full_name/, "the holder comes from the profile");
+});
+
+await test("a subscription card is locked to its merchant at issue time", async () => {
+  const cards = fs.readFileSync(
+    new URL("../src/portal/pages/Cards.jsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    cards,
+    /type === "subscription"[\s\S]*?aub_card_set_controls[\s\S]*?p_merchant_lock/,
+    "issuing a subscription card must apply the merchant lock",
+  );
+  // A failure to set the lock must not lose the card that was already issued.
+  assert.match(cards, /\}\s*catch\s*\{\s*\n\s*\/\* lock is optional/);
+});
+
+await test("a merchant lock set alone leaves every other control untouched", async () => {
+  await db.exec("RESET ROLE");
+  await principal(alice);
+  const card = await call("public.aub_card_issue", [
+    "GHS",
+    "standard",
+    "Controls guard",
+  ]);
+  // First switch some controls off and set a limit, so there is state to clobber.
+  await call("public.aub_card_set_controls", [
+    card.id,
+    false,
+    true,
+    false,
+    250,
+  ]);
+  const before = await call("public.aub_card_set_controls", [card.id]);
+  // Now set only the merchant lock, passing nothing else.
+  const after = await call("public.aub_card_set_controls", [
+    card.id,
+    null,
+    null,
+    null,
+    null,
+    "NETFLIX",
+  ]);
+  assert.equal(after.merchant_lock, "NETFLIX", "the lock must be applied");
+  assert.equal(after.online_enabled, before.online_enabled, "online must be preserved");
+  assert.equal(after.atm_enabled, before.atm_enabled, "atm must be preserved");
+  assert.equal(
+    after.contactless_enabled,
+    before.contactless_enabled,
+    "contactless must be preserved",
+  );
+  assert.equal(
+    Number(after.spend_limit),
+    Number(before.spend_limit),
+    "the spend limit must be preserved",
+  );
+  await closeCard(card.id);
+  await db.exec("RESET ROLE");
+});
+
 await db.close();
 console.log(`\n${passed} card, secret and passkey checks passed.\n`);
